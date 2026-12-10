@@ -1,7 +1,8 @@
 """Command line entry point (run from collector/): python -m scrapcast.cli <command>
 
 Commands: collect (world prices), report (data/evidence.md),
-site [--record-signals] (data/site-data.json for the web app; the daily job also logs signals).
+site [--record-signals] (data/site-data.json for the web app; the daily job also logs signals),
+backfill --from YYYY-MM-DD (one-off: past SHFE days + final Vietcombank rates).
 """
 from __future__ import annotations
 
@@ -60,6 +61,22 @@ def cmd_collect(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_backfill(args: argparse.Namespace) -> int:
+    first = date.fromisoformat(args.from_date)
+
+    def show(r) -> None:
+        print(f"{r.status:<10} {r.source:<24} rows={r.rows:<3} {r.detail}", flush=True)
+    results = collector.backfill(first, on_result=show)
+    if results and results[-1].source == "backfill":
+        show(results[-1])
+    stored = sum(r.status in ("OK", "PARTIAL") for r in results)
+    bad = [r.source for r in results if r.status in ("FAILED", "PARTIAL")]
+    print(f"done: {len(results)} requests, {stored} days stored, {len(bad)} failed or partial"
+          + (f" ({', '.join(bad[:10])}{' ...' if len(bad) > 10 else ''})" if bad else "")
+          + ". Run it again to retry; stored days are skipped.")
+    return 1 if bad else 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="scrapcast")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -75,6 +92,9 @@ def main(argv: list[str] | None = None) -> int:
     p_site.add_argument("--record-signals", action="store_true",
                         help="also log today's signals in data/signals.csv (daily data job only)")
     p_site.set_defaults(func=cmd_site)
+    p_back = sub.add_parser("backfill", help="one-off: fill past SHFE days and final Vietcombank rates")
+    p_back.add_argument("--from", dest="from_date", required=True, help="first day, YYYY-MM-DD")
+    p_back.set_defaults(func=cmd_backfill)
     args = parser.parse_args(argv)
     return args.func(args)
 

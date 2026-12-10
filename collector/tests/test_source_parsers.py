@@ -1,8 +1,11 @@
 """Parser tests on real responses saved on 2026-12-10 (tests/fixtures)."""
+import json
 from datetime import date
 from pathlib import Path
 
-from scrapcast.sources import fred_brent, shfe_daily, vietcombank_fx, westmetall_lme, yahoo_comex
+import pytest
+
+from scrapcast.sources import fred_brent, shfe_daily, vietcombank_history, westmetall_lme, yahoo_comex
 
 FIX = Path(__file__).parent / "fixtures"
 
@@ -40,13 +43,28 @@ def test_shfe_picks_main_contract_and_keeps_prev_settlement():
     assert got["SHFE_AL"].contract == "2702"
 
 
-def test_vietcombank_usd_and_cny_sell():
-    rows = vietcombank_fx.parse(read("vietcombank_fx.xml"))
+def test_vietcombank_history_usd_and_cny_sell():
+    rows = vietcombank_history.parse(read("vietcombank_rates_20261209.json"), date(2026, 12, 9))
     got = {r.series_key: r for r in rows}
     assert set(got) == {"USDVND_VCB_SELL", "CNYVND_VCB_SELL"}
-    assert got["USDVND_VCB_SELL"].as_of_date == "2026-12-10"
-    assert 20000 < got["USDVND_VCB_SELL"].value < 30000
-    assert 3000 < got["CNYVND_VCB_SELL"].value < 5000
+    # values read by hand on 2026-12-10 (final rates of 2026-12-09)
+    assert got["USDVND_VCB_SELL"].value == 26140.0 and got["USDVND_VCB_SELL"].unit == "VND/USD"
+    assert got["CNYVND_VCB_SELL"].value == 3949.53 and got["CNYVND_VCB_SELL"].unit == "VND/CNY"
+    assert all(r.as_of_date == "2026-12-09" and r.source == "vietcombank" for r in rows)
+
+
+def test_vietcombank_history_refuses_another_days_rates():
+    with pytest.raises(ValueError, match="asked for 2026-12-08"):
+        vietcombank_history.parse(read("vietcombank_rates_20261209.json"), date(2026, 12, 8))
+
+
+def test_vietcombank_history_skips_missing_rates():
+    data = json.loads(read("vietcombank_rates_20261209.json"))
+    for row in data["Data"]:
+        if row["currencyCode"] == "CNY":
+            row["sell"] = "-"
+    rows = vietcombank_history.parse(json.dumps(data), date(2026, 12, 9))
+    assert [r.series_key for r in rows] == ["USDVND_VCB_SELL"]       # no CNY invented
 
 
 def test_fred_skips_missing_and_respects_since():

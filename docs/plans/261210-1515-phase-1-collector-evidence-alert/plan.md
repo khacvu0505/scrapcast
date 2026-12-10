@@ -37,6 +37,8 @@ No web app, no database, no LLM in this phase.
 | 5 | [Price dashboard web page](phase-05-price-dashboard-web-page.md) | ~3h | LIVE 2026-12-10 at khacvu0505.github.io/scrapcast (1 public repo, GitHub Pages) |
 | 6 | [Next.js web app (customisable UI)](phase-06-nextjs-web-app.md) | ~4–6h | built locally 2026-12-10 (no DB, GH Pages, Chart.js); review running; waiting user push |
 | 7 | [Signal log + 3/5/7/10-day scoring + market block](phase-07-signal-log-and-short-horizons.md) | ~3h | draft, waiting for review |
+| 8 | [Backfill SHFE 2026 + FX history](phase-08-backfill-shfe-and-fx-history.md) | ~2h | code done 2026-12-10 (105 tests); user runs backfill + pushes |
+| 9 | [Group report page (outlook 3/5/7/10 days by group)](phase-09-group-report-ui.md) · [mockup](phase-09-mockup.html) | ~5–6h | **not started** — 2026-12-10 only the mockup was made (user); plan is a draft for later |
 
 ## Item → world driver
 | Yard item | Driver (VND/kg) | Cross-check |

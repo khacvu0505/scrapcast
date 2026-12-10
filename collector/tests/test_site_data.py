@@ -75,6 +75,17 @@ def test_source_status_fresh_late_failed_and_skips_dont_hide_results(tmp_path):
     assert status["shfe"] == ("OK", "fresh")
 
 
+def test_source_status_groups_vietcombank_days_into_one_row(tmp_path):
+    log = tmp_path / "log.csv"
+    log.write_text("run_at,source,status,rows,detail\n"
+                   "2026-12-19T00:00:00+00:00,vietcombank,OK,2,\n"                 # old XML entry
+                   "2026-12-20T00:00:00+00:00,vietcombank:2026-12-18,OK,2,\n"
+                   "2026-12-20T00:00:05+00:00,vietcombank:2026-12-19,PARTIAL,1,missing=CNYVND_VCB_SELL\n",
+                   encoding="utf-8")
+    status = [(s["source"], s["status"]) for s in site_data.source_status(log, NOW)]
+    assert status == [("vietcombank", "PARTIAL")]              # one row, latest day wins
+
+
 def test_signal_uses_the_rounded_value_shown_on_the_page(tmp_path):
     rows = world_rows(dec(1, 19, lambda d: 100.0 if d < 15 else 98.04))         # -1.96% -> shown as -2.0%
     card = site_data.build({"Nhôm": [("2026-12-10", 52.0)]}, [], rows, tmp_path / "l.csv", NOW)["items"][0]

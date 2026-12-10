@@ -88,6 +88,9 @@ def _evidence(ev: evidence_report.ItemEvidence) -> dict:
             "by_source": {k: list(v) for k, v in ev.match_by_source().items()}}
 
 
+DAILY_SOURCES = ("shfe", "vietcombank")
+
+
 def source_status(log_path: Path, now: datetime) -> list[dict]:
     """Latest run per source (SHFE days grouped) with fresh / late / failed."""
     if not log_path.exists():
@@ -95,7 +98,8 @@ def source_status(log_path: Path, now: datetime) -> list[dict]:
     latest: dict[str, dict] = {}
     with log_path.open(encoding="utf-8", newline="") as fh:
         for r in csv.DictReader(fh):
-            name = "shfe" if r["source"].startswith("shfe") else r["source"]
+            # one fetch per day ("shfe:2026-12-18", "vietcombank:2026-12-18") -> one row per source
+            name = r["source"].split(":")[0] if r["source"].startswith(DAILY_SOURCES) else r["source"]
             if r["status"] in ("SKIPPED", "NO_TRADING") and name in latest:
                 continue                                   # keep the last real fetch result
             latest[name] = r

@@ -119,6 +119,8 @@ jobs:
   # 3) Publish.
   deploy:
     needs: build
+    # always(): on push runs `data` is skipped, and a skipped job up the chain would skip deploy too
+    if: always() && needs.build.result == 'success'
     runs-on: ubuntu-latest
     permissions:
       pages: write

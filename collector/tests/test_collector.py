@@ -18,9 +18,20 @@ def paths(tmp_path):
     return tmp_path / "p.csv", tmp_path / "l.csv"
 
 
-def patch_sources(monkeypatch, *, shfe=None, calls=None):
+def final_fx(day):
+    url = collector.vietcombank_history.URL.format(day=day.isoformat())
+    return [Observation(k, day.isoformat(), 1.0, "VND/X", "vietcombank", url) for k in sorted(collector.FX_SERIES)]
+
+
+def patch_sources(monkeypatch, *, shfe=None, calls=None, fx=None, fx_calls=None):
     monkeypatch.setattr(collector.westmetall_lme, "fetch", lambda m: [fake_obs(f"LME_{m}_3M")])
-    monkeypatch.setattr(collector.vietcombank_fx, "fetch", lambda: [fake_obs("USDVND_VCB_SELL")])
+
+    def fx_wrapper(day):
+        if fx_calls is not None:
+            fx_calls.append(day)
+        return (fx or final_fx)(day)
+    monkeypatch.setattr(collector.vietcombank_history, "fetch", fx_wrapper)
+    monkeypatch.setattr(collector, "FX_PAUSE_SECONDS", 0)
     monkeypatch.setattr(collector.fred_brent, "fetch", lambda since=None: [fake_obs("BRENT_FRED")])
     monkeypatch.setattr(collector.yahoo_comex, "fetch", lambda s: [fake_obs(f"Y_{s}")])
 
@@ -33,7 +44,6 @@ def patch_sources(monkeypatch, *, shfe=None, calls=None):
         return (shfe or default_shfe)(day)
     monkeypatch.setattr(collector.shfe_daily, "fetch", shfe_wrapper)
     monkeypatch.setattr(collector, "SHFE_PAUSE_SECONDS", 0)
-    monkeypatch.setattr(collector, "VCB_MIN_GAP_SECONDS", 0)   # most tests run collect twice
 
 
 def status_of(results):
@@ -94,18 +104,57 @@ def test_partial_shfe_file_is_flagged_and_refetched(paths, monkeypatch):
 
 
 def test_zero_rows_counts_as_failure(paths, monkeypatch):
-    patch_sources(monkeypatch)
-    monkeypatch.setattr(collector.vietcombank_fx, "fetch", lambda: [])
-    vcb = next(r for r in collector.collect(date(2026, 12, 10), *paths) if r.source == "vietcombank")
+    patch_sources(monkeypatch, fx=lambda day: [])
+    vcb = next(r for r in collector.collect(date(2026, 12, 10), *paths) if r.source == "vietcombank:2026-12-09")
     assert vcb.status == "FAILED" and "0 rows" in vcb.detail
 
 
-def test_vietcombank_skipped_when_called_less_than_5_minutes_ago(paths, monkeypatch):
-    patch_sources(monkeypatch)
-    monkeypatch.setattr(collector, "VCB_MIN_GAP_SECONDS", 300)
+def test_fx_only_closed_days_and_only_missing_ones(paths, monkeypatch):
+    fx_calls = []
+    patch_sources(monkeypatch, fx_calls=fx_calls)
     collector.collect(date(2026, 12, 10), *paths)
-    second = collector.collect(date(2026, 12, 10), *paths)
-    assert status_of(second)["vietcombank"] == "SKIPPED"
+    # every calendar day (weekends too) of the 5 days BEFORE today; today's rate is not final yet
+    assert fx_calls == [date(2026, 12, d) for d in (5, 6, 7, 8, 9)]
+    fx_calls.clear()
+    collector.collect(date(2026, 12, 10), *paths)
+    assert fx_calls == []                                      # stored days are never asked again
+
+
+def test_intraday_xml_rate_is_replaced_by_final_rate(paths, monkeypatch):
+    from scrapcast import world_price_store as store
+    store.upsert([Observation("USDVND_VCB_SELL", "2026-12-10", 26160.0, "VND/USD", "vietcombank",
+                              "https://portal.vietcombank.com.vn/Usercontrols/TVPortal.TyGia/pXML.aspx")], paths[0])
+    fx_calls = []
+    patch_sources(monkeypatch, fx_calls=fx_calls)
+    collector.collect(date(2026, 12, 11), *paths)
+    assert date(2026, 12, 10) in fx_calls
+    row = store.load_rows(paths[0])[("USDVND_VCB_SELL", "2026-12-10")]
+    assert row["source_url"].startswith(collector.FX_FINAL_URL) and float(row["value"]) == 1.0
+
+
+def test_fx_partial_day_is_flagged_and_refetched(paths, monkeypatch):
+    fx_calls = []
+    patch_sources(monkeypatch, fx=lambda day: final_fx(day)[:1], fx_calls=fx_calls)
+    first = collector.collect(date(2026, 12, 10), *paths)
+    assert status_of(first)["vietcombank:2026-12-09"] == "PARTIAL"
+    fx_calls.clear()
+    collector.collect(date(2026, 12, 10), *paths)
+    assert date(2026, 12, 9) in fx_calls
+
+
+def test_fx_stops_at_first_refusal(paths, monkeypatch):
+    fx_calls = []
+    def refused(day):
+        raise http_client.ClientError("HTTP 429")
+    patch_sources(monkeypatch, fx=refused, fx_calls=fx_calls)
+    results = collector.collect(date(2026, 12, 10), *paths)
+    assert len(fx_calls) == 1                                  # no hammering after a 4xx
+    assert status_of(results)["vietcombank:2026-12-05"] == "FAILED"
+
+
+def test_vietnam_today_on_utc_runner():
+    # 23:30 UTC on 12-09 = 06:30 on 12-10 in Vietnam -> 12-09 is the last closed day
+    assert collector.vietnam_today(datetime(2026, 12, 9, 23, 30, tzinfo=timezone.utc)) == date(2026, 12, 10)
 
 
 def test_unexpected_error_still_writes_log(paths, monkeypatch):
@@ -120,3 +169,32 @@ def test_shanghai_today_on_utc_runner():
     # GitHub cron 23:30 UTC on 12-09 = 07:30 on 12-10 in Shanghai -> yesterday's (12-09) session is due
     assert collector.shanghai_today(datetime(2026, 12, 9, 23, 30, tzinfo=timezone.utc)) == date(2026, 12, 10)
     assert collector.shanghai_today(datetime(2026, 12, 9, 10, 0, tzinfo=timezone.utc)) == date(2026, 12, 9)
+
+
+def test_backfill_fills_shfe_weekdays_and_every_fx_day_up_to_yesterday(paths, monkeypatch):
+    calls, fx_calls = [], []
+    patch_sources(monkeypatch, calls=calls, fx_calls=fx_calls)
+    now = datetime(2026, 12, 9, 23, 30, tzinfo=timezone.utc)          # 06:30 on 12-10 in Vietnam
+    shown = []
+    collector.backfill(date(2026, 12, 3), *paths, now=now, on_result=shown.append)
+    assert calls == [date(2026, 12, d) for d in (3, 4, 7, 8, 9)]       # weekdays only, before today
+    assert fx_calls == [date(2026, 12, d) for d in range(3, 10)]       # every day, before today
+    assert len(shown) == 12 and "shfe:2026-12-03" in paths[1].read_text()
+    calls.clear(); fx_calls.clear()
+    collector.backfill(date(2026, 12, 3), *paths, now=now)
+    assert calls == [] and fx_calls == []                               # run again: nothing left to ask
+
+
+def test_backfill_keeps_shfe_holidays_as_no_trading_and_logs_on_interrupt(paths, monkeypatch):
+    def shfe(day):
+        if day == date(2026, 12, 4):
+            raise http_client.NotFound("holiday")
+        return [fake_obs(k, day.isoformat()) for k in SHFE_KEYS]
+    def stop(day):
+        raise KeyboardInterrupt
+    patch_sources(monkeypatch, shfe=shfe, fx=stop)
+    now = datetime(2026, 12, 9, 23, 30, tzinfo=timezone.utc)
+    with pytest.raises(KeyboardInterrupt):
+        collector.backfill(date(2026, 12, 3), *paths, now=now)
+    log = paths[1].read_text()
+    assert "shfe:2026-12-04,NO_TRADING" in log and "shfe:2026-12-09,OK" in log   # Ctrl+C still writes the log

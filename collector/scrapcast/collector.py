@@ -1,12 +1,11 @@
 """Daily collection: run every source independently, store prices, log the outcome.
 
-Statuses: OK, PARTIAL (some expected series missing), FAILED, NO_TRADING (SHFE 404 only),
-SKIPPED (rate limit). A failing source never blocks the others, nothing is invented, and
-the log is written even if something unexpected breaks.
+Statuses: OK, PARTIAL (some expected series missing), FAILED, NO_TRADING (SHFE 404 only).
+A failing source never blocks the others, nothing is invented, and the log is written
+even if something unexpected breaks.
 """
 from __future__ import annotations
 
-import csv
 import time
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -16,19 +15,27 @@ from zoneinfo import ZoneInfo
 from scrapcast import http_client
 from scrapcast import world_price_store as store
 from scrapcast.models import FetchLogEntry, Observation
-from scrapcast.sources import fred_brent, shfe_daily, vietcombank_fx, westmetall_lme, yahoo_comex
+from scrapcast.sources import fred_brent, shfe_daily, vietcombank_history, westmetall_lme, yahoo_comex
 
 SHFE_LOOKBACK_DAYS = 5          # weekdays in this window are retried until stored
 SHFE_PAUSE_SECONDS = 1.0
 SHFE_SERIES = set(shfe_daily.PRODUCTS.values())
 FRED_SINCE = "2026-01-01"       # keep the CSV small; backfill can go further
-VCB_MIN_GAP_SECONDS = 300       # Vietcombank: max one request per 5 minutes
+FX_LOOKBACK_DAYS = 5            # closed days in this window are fetched until stored
+FX_PAUSE_SECONDS = 5.0          # Vietcombank API limit unknown: stay slow
+FX_SERIES = set(vietcombank_history.CURRENCIES.values())
+FX_FINAL_URL = vietcombank_history.URL.split("?")[0]   # rows from this API hold the day's final rate
 PROTECT_DAYS = 7                # rows older than this must not be mass-rewritten
 
 
 def shanghai_today(now: datetime | None = None) -> date:
     """SHFE trading date. On a UTC runner at 23:30 this is already the next day."""
     return (now or datetime.now(timezone.utc)).astimezone(ZoneInfo("Asia/Shanghai")).date()
+
+
+def vietnam_today(now: datetime | None = None) -> date:
+    """Vietcombank's day: only days BEFORE this one are over (final rate known)."""
+    return (now or datetime.now(timezone.utc)).astimezone(ZoneInfo("Asia/Ho_Chi_Minh")).date()
 
 
 def _run(name: str, fetch: Callable[[], list[Observation]], prices: Path, *,
@@ -49,37 +56,69 @@ def _run(name: str, fetch: Callable[[], list[Observation]], prices: Path, *,
     return FetchLogEntry(name, status, rows=len(rows), detail=detail)
 
 
-def _shfe_days_to_fetch(today: date, prices: Path) -> list[date]:
-    """Weekdays in the lookback window that do not yet have all SHFE series."""
+def shfe_days_to_fetch(first: date, end: date, prices: Path) -> list[date]:
+    """Weekdays first..end-1 that do not yet have all SHFE series."""
     stored: dict[str, set[str]] = {}
     for key, day in store.load_rows(prices):
         if key in SHFE_SERIES:
             stored.setdefault(day, set()).add(key)
-    days = []
-    for back in range(SHFE_LOOKBACK_DAYS, 0, -1):   # today's session is not closed at 06:30
-        day = today - timedelta(days=back)
+    days, day = [], first
+    while day < end:
         if day.weekday() < 5 and stored.get(day.isoformat(), set()) != SHFE_SERIES:
             days.append(day)
+        day += timedelta(days=1)
     return days
 
 
-def _vcb_called_recently(log: Path, now: datetime) -> bool:
-    if not log.exists():
-        return False
-    with log.open(encoding="utf-8", newline="") as fh:
-        times = [r["run_at"] for r in csv.DictReader(fh)
-                 if r["source"] == "vietcombank" and r["status"] != "SKIPPED"]
-    return bool(times) and (now - datetime.fromisoformat(times[-1])).total_seconds() < VCB_MIN_GAP_SECONDS
+def fx_days_to_fetch(first: date, end: date, prices: Path) -> list[date]:
+    """Days first..end-1 (every calendar day) without both final VCB rates.
+    A row from the old intraday XML source counts as missing, so it is replaced by the final rate."""
+    final: dict[str, set[str]] = {}
+    for (key, day), row in store.load_rows(prices).items():
+        if key in FX_SERIES and row.get("source_url", "").startswith(FX_FINAL_URL):
+            final.setdefault(day, set()).add(key)
+    days, day = [], first
+    while day < end:
+        if final.get(day.isoformat(), set()) != FX_SERIES:
+            days.append(day)
+        day += timedelta(days=1)
+    return days
 
 
-def _collect_shfe(today: date, prices: Path, protect: str) -> list[FetchLogEntry]:
-    days = _shfe_days_to_fetch(today, prices)
+def _fetch_days(name: str, fetch: Callable[[date], list[Observation]], days: list[date], pause: float,
+                prices: Path, protect: str | None, expected: set[str], not_found: str = "FAILED",
+                on_result: Callable[[FetchLogEntry], None] | None = None) -> list[FetchLogEntry]:
+    """One request per day, with a pause between requests. Stops at the first 4xx refusal."""
     results = []
     for i, day in enumerate(days):
         if i:
-            time.sleep(SHFE_PAUSE_SECONDS)
-        results.append(_run(f"shfe:{day.isoformat()}", lambda d=day: shfe_daily.fetch(d), prices,
-                            protect_before=protect, not_found="NO_TRADING", expected=SHFE_SERIES))
+            time.sleep(pause)
+        entry = _run(f"{name}:{day.isoformat()}", lambda d=day: fetch(d), prices,
+                     protect_before=protect, not_found=not_found, expected=expected)
+        results.append(entry)
+        if on_result:
+            on_result(entry)
+        if entry.detail.startswith("ClientError"):
+            break                       # the site refused us: stop instead of hammering it
+    return results
+
+
+def fetch_fx_days(days: list[date], prices: Path, protect: str | None,
+                  on_result: Callable[[FetchLogEntry], None] | None = None) -> list[FetchLogEntry]:
+    return _fetch_days("vietcombank", vietcombank_history.fetch, days, FX_PAUSE_SECONDS, prices, protect,
+                       FX_SERIES, on_result=on_result)
+
+
+def fetch_shfe_days(days: list[date], prices: Path, protect: str | None,
+                    on_result: Callable[[FetchLogEntry], None] | None = None) -> list[FetchLogEntry]:
+    return _fetch_days("shfe", shfe_daily.fetch, days, SHFE_PAUSE_SECONDS, prices, protect, SHFE_SERIES,
+                       not_found="NO_TRADING", on_result=on_result)
+
+
+def _collect_shfe(today: date, prices: Path, protect: str) -> list[FetchLogEntry]:
+    # today's session is not closed at 06:30 -> only earlier weekdays
+    days = shfe_days_to_fetch(today - timedelta(days=SHFE_LOOKBACK_DAYS), today, prices)
+    results = fetch_shfe_days(days, prices, protect)
     window = {(today - timedelta(days=b)).isoformat() for b in range(1, SHFE_LOOKBACK_DAYS + 1)}
     have_any = any(k in SHFE_SERIES and d in window for k, d in store.load_rows(prices))
     if days and not have_any and all(r.status == "NO_TRADING" for r in results):
@@ -90,8 +129,10 @@ def _collect_shfe(today: date, prices: Path, protect: str) -> list[FetchLogEntry
 
 def collect(today: date | None = None, prices: Path = store.PRICES_FILE,
             log: Path = store.FETCH_LOG_FILE) -> list[FetchLogEntry]:
-    """today: SHFE trading date to plan from (default: now in Asia/Shanghai)."""
+    """today: SHFE trading date to plan from (default: now in Asia/Shanghai); when given,
+    it is also the Vietnam day whose earlier days get their final exchange rate."""
     now = datetime.now(timezone.utc)
+    fx_today = today
     today = today or shanghai_today(now)
     protect = (today - timedelta(days=PROTECT_DAYS)).isoformat()
     results: list[FetchLogEntry] = []
@@ -99,10 +140,9 @@ def collect(today: date | None = None, prices: Path = store.PRICES_FILE,
         for metal in westmetall_lme.METALS:
             results.append(_run(f"westmetall:{metal}", lambda m=metal: westmetall_lme.fetch(m), prices,
                                 protect_before=protect))
-        if _vcb_called_recently(log, now):
-            results.append(FetchLogEntry("vietcombank", "SKIPPED", detail="called < 5 min ago"))
-        else:
-            results.append(_run("vietcombank", vietcombank_fx.fetch, prices, protect_before=protect))
+        fx_end = fx_today or vietnam_today(now)
+        results.extend(fetch_fx_days(fx_days_to_fetch(fx_end - timedelta(days=FX_LOOKBACK_DAYS), fx_end, prices),
+                                     prices, protect))
         results.append(_run("fred:brent", lambda: fred_brent.fetch(since=FRED_SINCE), prices,
                             protect_before=protect))
         for symbol in yahoo_comex.SYMBOLS:
@@ -113,4 +153,29 @@ def collect(today: date | None = None, prices: Path = store.PRICES_FILE,
         results.append(FetchLogEntry("collector", "FAILED", detail=f"{type(exc).__name__}: {exc}"[:300]))
     finally:
         store.append_log(results, log)
+    return results
+
+
+def backfill(first: date, prices: Path = store.PRICES_FILE, log: Path = store.FETCH_LOG_FILE,
+             now: datetime | None = None,
+             on_result: Callable[[FetchLogEntry], None] | None = None) -> list[FetchLogEntry]:
+    """One-off: fill SHFE (weekdays) and final VCB rates (every day) from `first` up to the
+    last closed day. Already-stored days are skipped, so it can be stopped and run again.
+    Only ADDS rows; changing more than a few old rows still aborts (store protection)."""
+    now = now or datetime.now(timezone.utc)
+    shfe_end, fx_end = shanghai_today(now), vietnam_today(now)
+    protect = (fx_end - timedelta(days=PROTECT_DAYS)).isoformat()
+    results: list[FetchLogEntry] = []
+
+    def keep(entry: FetchLogEntry) -> None:   # collect as we go, so Ctrl+C loses nothing
+        results.append(entry)
+        if on_result:
+            on_result(entry)
+    try:
+        fetch_shfe_days(shfe_days_to_fetch(first, shfe_end, prices), prices, protect, keep)
+        fetch_fx_days(fx_days_to_fetch(first, fx_end, prices), prices, protect, keep)
+    except Exception as exc:  # noqa: BLE001 — still leave a trace in the log
+        results.append(FetchLogEntry("backfill", "FAILED", detail=f"{type(exc).__name__}: {exc}"[:300]))
+    finally:
+        store.append_log(results, log)   # also on Ctrl+C: what was stored is logged
     return results
