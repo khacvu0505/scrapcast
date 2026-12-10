@@ -1,0 +1,30 @@
+// Vietnamese number/date formatting shared by server and client components.
+
+export const num = (x: number, digits = 1) =>
+  x.toLocaleString("vi-VN", { maximumFractionDigits: digits });
+
+/** "2026-12-05" -> "05/12" */
+export const dm = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
+
+/** "2026-12-05" -> "05/12/2026" */
+export const dmy = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
+
+export const pct = (x: number | null, digits = 1) =>
+  x === null ? "?" : `${x > 0 ? "+" : ""}${num(x, digits)}%`;
+
+export const arrow = (x: number | null) => (x === null ? "" : x > 0 ? "↑" : x < 0 ? "↓" : "→");
+
+/** Days between two ISO dates (b - a). */
+export const daysBetween = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 86_400_000);
+
+export const SOURCE_NAMES: Record<string, string> = {
+  "westmetall:CU": "LME đồng",
+  "westmetall:AL": "LME nhôm",
+  "westmetall:PB": "LME chì",
+  vietcombank: "Tỷ giá VCB",
+  "fred:brent": "Dầu Brent",
+  "yahoo:HG=F": "COMEX đồng",
+  "yahoo:ALI=F": "COMEX nhôm",
+  shfe: "SHFE",
+  collector: "Bộ thu thập",
+};

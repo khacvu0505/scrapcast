@@ -1,4 +1,4 @@
-# ScrapCast daily run: collect world prices -> evidence report -> price page -> GitHub Pages.
+# ScrapCast daily run: collect world prices -> evidence report -> web app -> GitHub Pages.
 # 23:30 UTC = 06:30 Vietnam time. Can also be started by hand (Actions tab -> Run workflow).
 name: daily
 
@@ -6,60 +6,123 @@ on:
   schedule:
     - cron: "30 23 * * *"
   workflow_dispatch:
+  push:                # your own code/UI changes go live right after you push (no data collection)
+    branches: [main]
+    paths: ["web/**", "collector/**", ".github/workflows/**"]
+    # The bot's daily data commit uses GITHUB_TOKEN, which never re-triggers workflows (no loop).
 
-permissions:
-  contents: write      # commit the updated data/*.csv and reports/evidence.md
-  pages: write         # publish the page
-  id-token: write      # required by deploy-pages
+permissions: {}        # each job asks only for what it needs
 
-concurrency:           # a manual run and the scheduled run never write at the same time
-  group: daily
+concurrency:           # push runs get their own group: a second push can never cancel a waiting daily run
+  group: ${{ github.event_name == 'push' && 'code-push' || 'daily-data' }}
   cancel-in-progress: false
 
 jobs:
-  build:
+  # 1) Collect + save data (Python in collector/, output in data/). Only on schedule / manual runs; the only job allowed to write to the repo.
+  data:
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
       - name: Install
-        run: pip install -r requirements.txt
+        run: pip install -r collector/requirements.txt
 
       - name: Tests (stop before touching data if something is broken)
+        working-directory: collector
         run: python -m pytest -q
 
       - name: Collect world prices
+        working-directory: collector
         run: python -m scrapcast.cli collect
 
-      - name: Evidence report
+      - name: Evidence report (data/evidence.md)
+        working-directory: collector
         run: python -m scrapcast.cli report
 
-      - name: Price page
-        run: python -m scrapcast.cli site
+      - name: Page data + today's signal log (one Sheet download, so they always match)
+        working-directory: collector
+        run: python -m scrapcast.cli site --record-signals
 
       - name: Save data in the repo
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data reports
+          git add data
           if git diff --cached --quiet; then
             echo "no data changes"
-          else
-            git commit -m "data: daily update $(date -u +%Y-%m-%d)"
-            git push
+            exit 0
           fi
+          git commit -m "data: daily update $(date -u +%Y-%m-%d)"
+          # someone may have pushed code meanwhile: replay our data commit on top, then push
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+  # 2) Build the web app. Read-only: npm packages run here and must not be able to push.
+  build:
+    needs: data
+    if: always() && (needs.data.result == 'success' || needs.data.result == 'skipped')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main                    # includes the data commit made by the job above
+          persist-credentials: false   # no token left in .git/config
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Python tests
+        working-directory: collector
+        run: |
+          pip install -r requirements.txt
+          python -m pytest -q
+
+      # Daily runs use the site-data.json the data job just committed (it matches the signal log).
+      # Push runs regenerate it, because the Python code itself may have changed.
+      - name: Page data (push runs only)
+        if: github.event_name == 'push'
+        working-directory: collector
+        run: python -m scrapcast.cli site
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Build web app (Next.js static export)
+        working-directory: web
+        env:
+          PAGES_BASE_PATH: /scrapcast   # the site is served at khacvu0505.github.io/scrapcast/
+        run: |
+          npm ci
+          npm test
+          npm run lint
+          npm run build
 
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: web/out
 
+  # 3) Publish.
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

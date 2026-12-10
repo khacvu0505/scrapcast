@@ -1,21 +1,28 @@
 # ScrapCast
 
 Theo dõi giá phế liệu ở vựa so với giá kim loại thế giới (LME, SHFE, COMEX, dầu Brent).
-Không phải lời khuyên mua bán.
+Không phải lời khuyên mua bán. Web: https://khacvu0505.github.io/scrapcast/
 
-## Mỗi ngày làm gì
+## Cấu trúc
 
-- **Trên máy:** `sh run-daily.sh` → lấy giá thế giới, đọc Google Sheet giá vựa, làm báo cáo, mở trang giá.
-- **Trên GitHub:** workflow `daily` tự chạy lúc 06:30 (giờ VN), lưu dữ liệu vào `data/` và đăng trang lên GitHub Pages.
+```
+collector/   Python: lấy giá thế giới, đọc Google Sheet giá vựa, tính mọi con số
+data/        dữ liệu: world_prices.csv, fetch_log.csv, signals.csv, site-data.json, evidence.md
+web/         Next.js: chỉ hiển thị data/site-data.json
+docs/        HANDOFF.md (đọc trước khi làm) + plans/
+.github/     workflow `daily`: 06:30 (giờ VN) thu thập → lưu data/ → build web → GitHub Pages
+```
 
 ## Lệnh
 
 ```sh
-python3 -m venv .venv && ./.venv/bin/pip install -r requirements.txt
-./.venv/bin/python -m scrapcast.cli collect   # lấy giá thế giới -> data/world_prices.csv
-./.venv/bin/python -m scrapcast.cli report    # so giá vựa với thế giới -> reports/evidence.md
-./.venv/bin/python -m scrapcast.cli site      # trang giá -> site/index.html
-./.venv/bin/python -m pytest -q               # kiểm thử
+python3 -m venv .venv && ./.venv/bin/pip install -r collector/requirements.txt
+cd collector
+../.venv/bin/python -m pytest -q                      # kiểm thử
+../.venv/bin/python -m scrapcast.cli collect           # giá thế giới -> data/world_prices.csv
+../.venv/bin/python -m scrapcast.cli report            # so giá vựa với thế giới -> data/evidence.md
+../.venv/bin/python -m scrapcast.cli site              # dữ liệu cho web -> data/site-data.json
+cd ../web && npm install && npm run dev               # xem web ở http://localhost:3000
 ```
 
 ## Nguồn dữ liệu
@@ -30,6 +37,4 @@ python3 -m venv .venv && ./.venv/bin/pip install -r requirements.txt
 | Google Sheet (người dùng tự nhập) | giá vựa |
 
 Nguyên tắc: không bao giờ tự bịa số. Nguồn lỗi thì ghi lại trong `data/fetch_log.csv`,
-không đoán; chỉ dùng giá thế giới có trước ngày vựa báo giá.
-
-Biểu đồ dùng Chart.js 4.4.1 (MIT License), nhúng sẵn trong `scrapcast/static/`.
+không đoán; chỉ dùng giá thế giới có trước ngày vựa báo giá. Biểu đồ: Chart.js (MIT License).

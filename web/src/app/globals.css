@@ -1,0 +1,84 @@
+@import "tailwindcss";
+
+/* Colour tokens from the original ScrapCast prompt; contrast checked (WCAG AA) on 2026-12-10.
+   Theme: system by default; the toggle adds .light or .dark on <html>. */
+:root {
+  --bg: #f8fafc;
+  --card: #ffffff;
+  --line: #e2e8f0;
+  --fg: #0f172a;
+  --fg2: #475569;
+  --accent: #0f766e;
+  --up-fg: #166534;
+  --up-bg: #dcfce7;
+  --down-fg: #9f1239;
+  --down-bg: #ffe4e6;
+  --flat-fg: #92400e;
+  --flat-bg: #fef3c7;
+  --line1: #2563eb;
+  --line2: #9333ea;
+  --line3: #c2410c;
+}
+
+:root.dark {
+  --bg: #0b0f17;
+  --card: #131a26;
+  --line: #232d3f;
+  --fg: #f1f5f9;
+  --fg2: #94a3b8;
+  --accent: #2dd4bf;
+  --up-fg: #86efac;
+  --up-bg: #052e16;
+  --down-fg: #fda4af;
+  --down-bg: #4c0519;
+  --flat-fg: #fcd34d;
+  --flat-bg: #451a03;
+  --line1: #60a5fa;
+  --line2: #c084fc;
+  --line3: #fb923c;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) {
+    --bg: #0b0f17;
+    --card: #131a26;
+    --line: #232d3f;
+    --fg: #f1f5f9;
+    --fg2: #94a3b8;
+    --accent: #2dd4bf;
+    --up-fg: #86efac;
+    --up-bg: #052e16;
+    --down-fg: #fda4af;
+    --down-bg: #4c0519;
+    --flat-fg: #fcd34d;
+    --flat-bg: #451a03;
+    --line1: #60a5fa;
+    --line2: #c084fc;
+    --line3: #fb923c;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-fg2: var(--fg2);
+  --color-accent: var(--accent);
+  --color-up-fg: var(--up-fg);
+  --color-up-bg: var(--up-bg);
+  --color-down-fg: var(--down-fg);
+  --color-down-bg: var(--down-bg);
+  --color-flat-fg: var(--flat-fg);
+  --color-flat-bg: var(--flat-bg);
+  --font-sans: var(--font-be-vietnam), system-ui, sans-serif;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
