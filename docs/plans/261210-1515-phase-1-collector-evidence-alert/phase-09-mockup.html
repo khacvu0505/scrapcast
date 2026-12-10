@@ -52,6 +52,9 @@
   .toggle { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; padding: 6px 0; }
 
   /* Chart */
+  .ivlist { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .iv { font-size: 12px; border-radius: 6px; padding: 3px 8px; border: 1px solid var(--line); }
+  .iv.same { background: rgba(34,197,94,.14); } .iv.opp { background: rgba(244,63,94,.14); } .iv.flat { background: rgba(148,163,184,.12); }
   .summary { margin: 10px 0 0; font-size: 15px; }
   .summary .cu { color: var(--up); } .summary .cd { color: var(--down); }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -128,8 +131,10 @@
   <section class="panel">
     <div class="seg" id="gtabs"></div>
     <p class="summary" id="summary"></p>
+    <p class="small" id="pending" style="margin:4px 0 0"></p>
     <div class="small" id="yTitle" style="margin-top:10px;font-weight:600"></div>
     <div class="chart-box" style="height:300px;margin-top:4px"><canvas id="chartW"></canvas></div>
+    <div class="ivlist" id="ivlist"></div>
     <div class="legend small muted" style="margin-top:8px">
       <span class="sw" style="background:rgba(34,197,94,.22)"></span> cùng chiều ·
       <span class="sw" style="background:rgba(244,63,94,.22)"></span> ngược chiều ·
@@ -373,6 +378,15 @@ function renderChart() {
     yardTxt = `vựa báo giá ${g.main} <b>${inside.length} lần</b>, ${fmt(y0[1])} → ${fmt(y1[1])} ${main.unit} (<b class="${cls(ypct)}">${signed(ypct)}</b>)`;
     var dirTxt = real.length < 2 ? "" : sgn(ypct, 0.5) === sgn(wpct, 1) ? " → <b>cùng chiều</b>." : sgn(wpct, 1) === 0 ? " → thế giới gần như đứng yên." : " → <b>ngược chiều</b>.";
   }
+  const pend = g.since == null
+    ? `chưa đo được — chưa có phiên ${w.label} nào sau ngày đó${g.driver === "BRENT_FRED" ? " (FRED thường trễ 1–2 ngày)" : ""}`
+    : `${w.label} <b class="${cls(g.since)}">${signed(g.since)}</b> → ${o.text.replace(/^[^ ]+ /, "")}`;
+  document.getElementById("pending").innerHTML =
+    `<span style="border:1.5px dashed var(--lean);border-radius:4px;padding:0 6px">Từ lần báo giá cuối (${dm(main.yard[main.yard.length - 1][0])}) đến nay</span> ${pend}`;
+  const kindTxt = { same: "cùng chiều", opp: "ngược chiều", flat: "thế giới gần như đứng yên" };
+  document.getElementById("ivlist").innerHTML = iv.length
+    ? iv.map((v) => `<span class="iv ${v.kind}">${dm(v.from)}→${dm(v.to)}: thế giới ${signed(v.wp)}, vựa ${signed(v.yp)} · <b>${kindTxt[v.kind]}</b></span>`).join("")
+    : `<span class="small muted">Trong kỳ này chưa có 2 lần báo giá liên tiếp để so.</span>`;
   document.getElementById("summary").innerHTML = `<b>Trong ${pLabel}:</b> ${yardTxt} · ${w.label} ${fmt(wa[1], 0)} → ${fmt(wz[1], 0)} (<b class="${cls(wpct)}">${signed(wpct)}</b>)${wLate}${dirTxt || "."}`;
   document.getElementById("yTitle").innerHTML = `${w.label} (${w.unit}) · chấm = vựa báo giá ${g.main} (${main.unit}) <span class="badge ${o.cls}" style="margin-left:8px">${state.horizon} ngày tới: ${o.text}</span>`;
 
@@ -381,6 +395,7 @@ function renderChart() {
   const lastQ = main.yard[main.yard.length - 1];
   const bands = { id: "bands", beforeDatasetsDraw(c) {
     const a = c.chartArea, x = c.scales.x, ctx = c.ctx; ctx.save();
+    let lastLabelEnd = -1e9;
     for (const v of iv) {
       const x0 = x.getPixelForValue(idx(v.from)), x1 = x.getPixelForValue(idx(v.to));
       ctx.fillStyle = v.kind === "same" ? "rgba(34,197,94,.16)" : v.kind === "opp" ? "rgba(244,63,94,.16)" : "rgba(148,163,184,.14)";
@@ -388,7 +403,8 @@ function renderChart() {
       if (c.canvas.id === "chartW") {
         ctx.fillStyle = cv("--fg"); ctx.font = "600 11px system-ui"; ctx.textAlign = "center";
         const mid = (x0 + x1) / 2, lab = v.kind === "same" ? "cùng chiều" : v.kind === "opp" ? "ngược chiều" : "thế giới đứng yên";
-        if (x1 - x0 > 70) {
+        if (x1 - x0 > 110 && x0 > lastLabelEnd) {
+          lastLabelEnd = x1;
           ctx.fillText(`Thế giới ${signed(v.wp)}`, mid, a.top + 14);
           ctx.fillText(`Vựa ${signed(v.yp)}`, mid, a.top + 28);
           ctx.font = "11px system-ui"; ctx.fillStyle = cv("--fg2"); ctx.fillText(lab, mid, a.top + 42);
@@ -402,11 +418,7 @@ function renderChart() {
     if (lastQ && lastQ[0] >= r.start && lastQ[0] < r.end) {     // since the last quote: what the forecast is based on
       const p0 = x.getPixelForValue(idx(lastQ[0])), p1 = x.getPixelForValue(idx(r.end));
       ctx.strokeStyle = o.col === "up" ? cv("--up") : o.col === "down" ? cv("--down") : cv("--lean"); ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]);
-      ctx.strokeRect(p0, a.top + 2, p1 - p0, a.bottom - a.top - 4); ctx.setLineDash([]); ctx.lineWidth = 1;
-      ctx.fillStyle = cv("--fg"); ctx.font = "600 11px system-ui"; ctx.textAlign = "right";
-      const txt1 = `Từ ${dm(lastQ[0])} đến nay`, txt2 = `${w.label} ${signed(g.since)}`, txt3 = `→ ${o.text.replace(/^[^ ]+ /, "")}`;
-      ctx.fillText(txt1, p1 - 6, a.top + 14); ctx.fillText(txt2, p1 - 6, a.top + 28);
-      ctx.font = "11px system-ui"; ctx.fillStyle = cv("--fg2"); ctx.fillText(txt3, p1 - 6, a.top + 42);
+      ctx.strokeRect(p0, a.top + 2, Math.max(p1 - p0, 4), a.bottom - a.top - 4); ctx.setLineDash([]); ctx.lineWidth = 1;
     }
     const firstW = w.points.find((p) => p[0] >= r.start);
     if (firstW && firstW[0] > addDays(r.start, 7)) {          // no world data at the start of the range

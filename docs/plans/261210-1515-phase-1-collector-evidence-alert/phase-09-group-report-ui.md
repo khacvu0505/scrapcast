@@ -45,6 +45,10 @@ Screenshot review of the current home page (10/12, localhost:3001):
    - (user 10/12, Sắt chart looked broken) **Minimum y range ±4%** around the middle, so a −0,4% move does not look like a crash;
      Vietnamese number format on the axis; where the world series starts after the range start: grey area "Chưa có giá {world} trước dd/mm"
      and the summary says "(chỉ có từ dd/mm)".
+   - (user 10/12, labels overlapped once Nhớt 09/12 was added) Band labels are drawn **inside the chart only when there is room** (≥ ~110 px, never overlapping);
+     **every** interval is always listed under the chart as a colored chip ("01/12→09/12: thế giới +2,2%, vựa +2,6% · cùng chiều").
+     The "since the last quote" box is an outline only; its text is a line under the summary
+     ("Từ lần báo giá cuối (09/12) đến nay: chưa đo được — chưa có phiên Dầu Brent nào sau ngày đó (FRED thường trễ 1–2 ngày)").
    - Later ideas (not chosen yet): dim the part before the first yard quote; world price in VND in the tooltip after the phase 08 backfill; "so với kỳ trước" either removed from this area or drawn as a faint line.
 4. **Group table** (5 rows, sorted up → down → watch → quiet): group yard change in period, number of change days, world change, outlook + reason, confidence. Click → expand item prices (last quote, date, change vs previous quote; link to `/item/[slug]/`).
 5. Short "Cách đọc" note. World price table ("Thị trường hôm nay") moves to `/sources/` (see open question 1).

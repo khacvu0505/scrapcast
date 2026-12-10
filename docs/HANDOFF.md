@@ -32,10 +32,10 @@ lệnh đưa tôi chạy trong zsh KHÔNG được có chú thích "#" (zsh hi�
 Phase 9 (trang báo cáo theo nhóm) CHƯA làm — chỉ có mockup docs/plans/.../phase-09-mockup.html + plan nháp; đừng code khi tôi chưa bảo.
 
 Việc tôi muốn làm hôm nay: <ghi vào đây — gợi ý: (a) xác nhận phase 8 + deploy OK; (b) cập nhật mockup phase 9 bằng dữ liệu
-mới (ĐÃ làm 12-10 23:1x, mockup đã dùng dữ liệu sau backfill); (c) bắt đầu phase 9 sau khi trả lời 3 câu hỏi mở cuối phase-09-group-report-ui.md>
+mới (ĐÃ làm 12-10 23:1x, mockup đã dùng dữ liệu sau backfill); (b2) kiểm tra Brent FRED 08/12 vs Yahoo (O8, xem "Việc tiếp theo"); (c) bắt đầu phase 9 sau khi trả lời 3 câu hỏi mở cuối phase-09-group-report-ui.md>
 ```
 
-Cập nhật lần cuối: **2026-12-10 ~23:20 (giờ VN)**. Khi kết thúc session, cập nhật mục "Trạng thái" và "Việc tiếp theo".
+Cập nhật lần cuối: **2026-12-10 ~23:40 (giờ VN)**. Khi kết thúc session, cập nhật mục "Trạng thái" và "Việc tiếp theo".
 Repo trên máy nằm ở `~/Documents/Mine/scrapcast` (`.venv` đã tạo lại 12-10, Python 3.13; web chưa `npm ci` nên `npm run lint` chưa chạy được).
 
 ---
@@ -45,8 +45,8 @@ Repo trên máy nằm ở `~/Documents/Mine/scrapcast` (`.venv` đã tạo lại
 | | |
 |---|---|
 | Repo | github.com/khacvu0505/scrapcast (**public**, branch `main`) |
-| Đã push | `c325c14` (Next.js + nhật ký tín hiệu + cấu trúc mới) + merge `ac409e6`, lúc 18:05 |
-| Web đang chạy | https://khacvu0505.github.io/scrapcast/ — **vẫn là bản HTML Python cũ**: lượt chạy push 48531834192 xanh nhưng job `deploy` bị **skipped** |
+| Đã push | `c325c14` + merge `ac409e6` (18:05) · **`bc5c6e6` phase 8 + sửa deploy (12-10 23:11)** |
+| Web đang chạy | https://khacvu0505.github.io/scrapcast/ — **bản Next.js** (đăng 12-10 23:12 VN, run 48589655279: build ✓, data skipped, **deploy ✓** → bản sửa `if:` đã chạy đúng) |
 | Lịch chạy | GitHub Actions `daily` 06:30 VN (23:30 UTC) + chạy khi push code (`web/**`, `collector/**`, workflow) |
 
 Giai đoạn (chi tiết: `docs/plans/261210-1515-phase-1-collector-evidence-alert/`):
@@ -56,22 +56,22 @@ Giai đoạn (chi tiết: `docs/plans/261210-1515-phase-1-collector-evidence-ale
 | 1 | Thu thập giá thế giới (LME, SHFE, COMEX, Brent, tỷ giá VCB) | xong, đã review |
 | 2 | Đọc Sheet giá vựa + báo cáo bằng chứng `data/evidence.md` | xong, đã review |
 | 3 | Cảnh báo Telegram | **hoãn** (user xem trên web trước) |
-| 4 | GitHub Actions | xong; sửa lỗi deploy khi push **trên máy, CHƯA push** |
+| 4 | GitHub Actions | xong; lỗi deploy khi push **đã sửa + kiểm chứng** (12-10) |
 | 5 | Trang tĩnh HTML từ Python | **đã bỏ** 12-10 |
-| 6 | Web Next.js trong `web/` | **đã push**, chờ deploy |
+| 6 | Web Next.js trong `web/` | **đang chạy** trên GitHub Pages |
 | 7 | Nhật ký tín hiệu + chấm 3/5/7/10 ngày | **đã push**; `data/signals.csv` bắt đầu từ lượt 06:30 đầu tiên |
-| 8 | Lấy bù SHFE 2026 + lịch sử tỷ giá (`phase-08-…md`) | **code xong, 105 test xanh; backfill XONG trên máy 12-10 23:05 (0 lỗi sau 1 lần chạy lại), `report` + `site` đã chạy — CHƯA commit/push** |
+| 8 | Lấy bù SHFE 2026 + lịch sử tỷ giá (`phase-08-…md`) | **xong + đã push `bc5c6e6`** (backfill 0 lỗi sau 1 lần chạy lại; 105 test xanh) |
 | 9 | Trang báo cáo theo nhóm (`phase-09-…md`) | **chưa làm** — chỉ có mockup + plan nháp |
 
 Phase 8 (12-10): tỷ giá chuyển sang API web Vietcombank theo ngày (`sources/vietcombank_history.py`), chỉ lưu
 **giá bán cuối ngày của ngày đã qua**; bỏ nguồn XML (giá trong ngày). Lệnh mới `backfill --from`. Đã thử thật
 (file tạm): 3 ngày SHFE + 3 ngày tỷ giá OK; SHFE trùng khớp dữ liệu bot.
 
-**Lỗi deploy khi push — đã sửa trên máy 12-10, CHƯA push:** job `deploy` thiếu `if:`, nên khi `data` bị skip (lượt push)
+**Lỗi deploy khi push — đã sửa và kiểm chứng 12-10 (run 48589655279 có deploy ✓):** job `deploy` thiếu `if:`, nên khi `data` bị skip (lượt push)
 thì `deploy` cũng bị skip (lượt 48531834192). Đã thêm `if: always() && needs.build.result == 'success'`
 (`.github/workflows/daily.yml`). Kiểm chứng: sau lần push tới, job `deploy` phải chạy (không còn "skipped").
 
-**Kết quả backfill 12-10 (trên máy, chưa push):** SHFE_* 2026-01-05 → 2026-12-10 (227 phiên; 19 ngày nghỉ TQ = NO_TRADING, bình thường;
+**Kết quả backfill 12-10 (đã push trong `bc5c6e6`):** SHFE_* 2026-01-05 → 2026-12-10 (227 phiên; 19 ngày nghỉ TQ = NO_TRADING, bình thường;
 27/05 lần đầu timeout, chạy lại OK). Tỷ giá VCB cuối ngày 2026-01-02 → 2026-12-09 (+ dòng XML 10/12, bot sẽ thay bằng giá cuối ngày).
 `data/evidence.md` hết "(chưa tính tỷ giá)"; % thế giới giờ theo VND → vài số đổi: Nhôm −1,6% (USD −1,1%), khớp chiều nhôm 2/3, bình 2/4.
 Nhớt hiện "?" vì Brent FRED chưa có phiên sau 08/12 (FRED trễ 1–2 ngày) — bình thường.
@@ -85,8 +85,14 @@ Không tính vào chấm 3/5/7/10 ngày (nhật ký tín hiệu bắt đầu 11/
 ## Việc tiếp theo & hạn chót
 
 - **Phase 9 (trang báo cáo theo nhóm) — CHƯA LÀM** (12-10 user chỉ yêu cầu mockup): plan nháp `phase-09-group-report-ui.md` + mockup `phase-09-mockup.html`. Khi làm: hỏi lại 3 câu mở cuối plan trước khi code. Đã chốt: 5 nhóm, mốc nhóm = **loại chính** (báo giá nhiều nhất), chỉ dự kiến **chiều** 3/5/7/10 ngày, không đoán giá.
-- **User chạy backfill + push phase 8** (lệnh trong phase-08 hoặc cuối session 12-10); tránh 06:00–07:00 VN.
-- **11/12 sáng:** kiểm tra lượt 06:30 xanh, web Next.js đã lên, chip SHFE xanh, có `data/signals.csv`.
+- **11/12 sáng:** kiểm tra lượt `daily` 06:30 (lần đầu chạy theo lịch — ghi lại giờ chạy thật): xanh, có `data/signals.csv`, fetch_log có `vietcombank:2026-12-10` (thay dòng XML), chip SHFE + VCB xanh.
+- Sửa nhỏ (đã ghi ở trên): ẩn "(chưa tính tỷ giá)" khi % = 0 và không có phiên ở giữa — web live 12-10 đang hiện ở 6 mặt hàng báo giá hôm nay.
+- **Kiểm tra Brent FRED quanh 08/12 (O8, phát hiện 12-10 23:3x) — làm sớm:** FRED `DCOILBRENTEU` nhảy **+6,5% trong 1 ngày**
+  (07/12 95,19 → 08/12 101,36) trong khi Yahoo BZ=F chỉ +1% (89,89 → 90,75). Cả đoạn 30/11 → 08/12: FRED **+2,2%** nhưng Yahoo **−5,1%**.
+  → Tín hiệu "Nhớt có thể tăng" ngày 10/12 và kết quả "cùng chiều" của nhớt 01/12→09/12 (vựa +2,6%) **dựa vào đúng 1 ngày FRED đó**.
+  Việc cần làm (chỉ đọc trước): (1) so số 08/12 của FRED với nguồn gốc EIA (spot Brent) — có bị sửa sau không;
+  (2) nếu nghi ngờ: lập plan thêm Yahoo BZ=F làm **nguồn đối chiếu theo % đổi** (không theo mức giá, vì lệch ~10%) để đánh dấu ngày Brent đáng ngờ — như cách LME có SHFE/COMEX đối chiếu.
+  Yahoo 09/12 = 89,70, 10/12 ≈ 89,5 (phiên chưa đóng) → sau 09/12 dầu hơi giảm; chờ FRED có số (trễ 1–2 ngày) để bot tính lại nhớt.
 - **~17/12:** user gửi giá nhôm vựa mới → kiểm tra dự đoán "giữ 53 hoặc xuống 52, không tăng" (đưa ra 10/12, world −1,1% từ 05/12).
 - **28–31/12 (bắt buộc):** phải có ít nhất 1 lần `collect` chạy (Westmetall chỉ hiện năm hiện tại). Workflow hằng ngày lo việc này nếu nó vẫn chạy.
 - **~02–03/2027 (≥ 15 lần đổi giá / nhóm):** làm **Giai đoạn 2–3** của "Lộ trình tăng độ chính xác" bên dưới; xem lại O1–O8 trong plan.md (sau backfill đo được O1 nhôm vs SHFE).
