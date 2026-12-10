@@ -1,0 +1,13 @@
+.DS_Store
+.venv/
+__pycache__/
+*.pyc
+*.tmp
+.env
+.pytest_cache/
+
+# Personal plans, reviews and observations stay on this Mac only (repo is public).
+plans/
+
+# Built by the daily GitHub Action and published with GitHub Pages; not stored in git.
+site/

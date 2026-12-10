@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>ScrapCast — Giá phế liệu</title>
+<style>
+  :root {
+    --bg: #F8FAFC; --card: #FFFFFF; --border: #E2E8F0; --text: #0F172A; --text2: #475569; --accent: #0F766E;
+    --up-fg: #166534; --up-bg: #DCFCE7; --down-fg: #9F1239; --down-bg: #FFE4E6; --flat-fg: #92400E; --flat-bg: #FEF3C7;
+    --line1: #2563EB; --line2: #9333EA; --line3: #C2410C; --grid: #E2E8F0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0B0F17; --card: #131A26; --border: #232D3F; --text: #F1F5F9; --text2: #94A3B8; --accent: #2DD4BF;
+      --up-fg: #86EFAC; --up-bg: #052E16; --down-fg: #FDA4AF; --down-bg: #4C0519; --flat-fg: #FCD34D; --flat-bg: #451A03;
+      --line1: #60A5FA; --line2: #C084FC; --line3: #FB923C; --grid: #232D3F;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 16px; }
+  header h1 { font-size: 20px; margin: 0 0 4px; }
+  .muted { color: var(--text2); font-size: 13px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; }
+  .chip { font-size: 12px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--text2); }
+  .chip.fresh::before { content: "● "; color: var(--up-fg); }
+  .chip.late::before { content: "● "; color: var(--flat-fg); }
+  .chip.failed { color: var(--down-fg); border-color: var(--down-fg); }
+  .chip.failed::before { content: "● "; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 12px; margin-top: 16px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; min-width: 0;
+          overflow-wrap: anywhere; }
+  .card h2 { font-size: 17px; margin: 0 0 6px; }
+  .price { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .price small { font-size: 13px; font-weight: 400; color: var(--text2); }
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 8px; font-weight: 600; font-size: 14px;
+           font-variant-numeric: tabular-nums; margin: 8px 0 4px; }
+  .badge.up { color: var(--up-fg); background: var(--up-bg); }
+  .badge.down { color: var(--down-fg); background: var(--down-bg); }
+  .badge.flat { color: var(--flat-fg); background: var(--flat-bg); }
+  .badge.neutral { color: var(--text2); background: transparent; border: 1px solid var(--border); font-weight: 500; }
+  .hint { font-size: 14px; margin: 2px 0 6px; }
+  .bar { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; margin: 8px 0 4px; }
+  .bar > span { display: block; height: 100%; background: var(--accent); }
+  .chart { position: relative; height: 180px; margin-top: 10px; }
+  footer { margin: 24px 0 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>ScrapCast — Giá phế liệu</h1>
+    <div class="muted" id="updated"></div>
+    <div class="chips" id="sources"></div>
+  </header>
+  <main class="grid" id="items"></main>
+  <footer class="muted" id="footer"></footer>
+</div>
+<script id="data" type="application/json">__SCRAPCAST_DATA__</script>
+<script>
+// Cards are drawn first and never depend on the chart library (inlined at the end of the page).
+(function () {
+  const D = JSON.parse(document.getElementById("data").textContent);
+  const NAMES = { LME_AL_3M: "Nhôm LME", COMEX_ALI: "Nhôm COMEX", SHFE_AL: "Nhôm SHFE", LME_CU_3M: "Đồng LME",
+    COMEX_HG: "Đồng COMEX", SHFE_CU: "Đồng SHFE", SHFE_RB: "Thép thanh SHFE", SHFE_HC: "Thép cuộn SHFE",
+    LME_PB_3M: "Chì LME", BRENT_FRED: "Dầu Brent" };
+  const SOURCES = { "westmetall:CU": "LME đồng", "westmetall:AL": "LME nhôm", "westmetall:PB": "LME chì",
+    vietcombank: "Tỷ giá VCB", "fred:brent": "Dầu Brent", "yahoo:HG=F": "COMEX đồng", "yahoo:ALI=F": "COMEX nhôm",
+    shfe: "SHFE", collector: "Bộ thu thập" };
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const num = (x, d = 1) => Number(x).toLocaleString("vi-VN", { maximumFractionDigits: d });
+  const dm = (iso) => iso.slice(8, 10) + "/" + iso.slice(5, 7);
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;     // never innerHTML: names come from the Sheet
+    return e;
+  }
+
+  document.getElementById("updated").textContent = "Cập nhật: " + D.generated_at + " (giờ VN)";
+  const src = document.getElementById("sources");
+  D.sources.forEach((s) => src.appendChild(el("span", "chip " + s.state,
+    (SOURCES[s.source] || s.source) + (s.state === "failed" ? " lỗi" : s.state === "late" ? " (cũ)" : ""))));
+
+  const grid = document.getElementById("items");
+  const chartJobs = [];
+  const ageDays = (iso) => Math.round((Date.parse(D.today) - Date.parse(iso)) / 86400000);
+  if (!D.items.length) grid.appendChild(el("p", "muted", "Chưa có dữ liệu giá vựa."));
+  D.items.forEach((it) => grid.appendChild(card(it)));
+  window.SC_drawCharts = () => chartJobs.forEach((job) => job());
+
+  function card(it) {
+    const c = el("section", "card");
+    c.appendChild(el("h2", null, it.item));
+    const p = el("div", "price", num(it.last_price) + " ");
+    p.appendChild(el("small", null, it.unit + " · ngày " + dm(it.last_day)));
+    c.appendChild(p);
+    if (!it.driver) { c.appendChild(el("div", "muted", "Chưa gắn giá thế giới cho mặt hàng này.")); return c; }
+
+    const s = it.since_last, name = NAMES[it.driver] || it.driver;
+    if (s.pct === null) {
+      c.appendChild(el("div", "badge neutral", "Thế giới: chưa đo được"));
+    } else {
+      const dir = s.signal > 0 ? "up" : s.signal < 0 ? "down" : "neutral";   // colour only at >= threshold
+      const arrow = s.pct > 0 ? "↑" : s.pct < 0 ? "↓" : "→";
+      c.appendChild(el("div", "badge " + dir, `${name} ${arrow} ${num(Math.abs(s.pct))}% từ ${dm(it.last_day)}`));
+      if (s.signal !== 0) {
+        c.appendChild(el("div", "hint", s.signal < 0 ? "Thế giới đã giảm ≥ " + num(D.threshold_pct) + "% → vựa có thể hạ giá"
+                                                     : "Thế giới đã tăng ≥ " + num(D.threshold_pct) + "% → vựa có thể tăng giá"));
+      }
+      if (!s.fx_included) c.appendChild(el("div", "muted", "(chưa tính tỷ giá)"));
+    }
+    if (s.reason) c.appendChild(el("div", "muted", s.reason));
+    if (s.latest) {
+      let line = `${name}: ${num(s.latest.value, 2)} ${s.latest.unit} (${dm(s.latest.day)})`;
+      if (s.latest.vnd) line += ` ≈ ${num(s.latest.vnd / 1000, 1)} ${it.unit}`;
+      if (ageDays(s.latest.day) > 4) line += " — dữ liệu cũ";
+      c.appendChild(el("div", "muted", line));
+    }
+
+    const e = it.evidence, target = e.targets[0];
+    const bar = el("div", "bar"), fill = el("span");
+    fill.style.width = Math.min(100, (e.changes / target) * 100) + "%";
+    bar.appendChild(fill); c.appendChild(bar);
+    let ev = `Bằng chứng: ${e.changes}/${target} lần đổi giá` + (e.changes < target ? " (chưa đủ dữ liệu)" : "");
+    if (e.match[1]) ev += ` · khớp chiều ${e.match[0]}/${e.match[1]}`;
+    if (e.window_match[1]) ev += ` · 14 ngày ${e.window_match[0]}/${e.window_match[1]}`;
+    if (e.lag) ev += ` · trễ ~${num(e.lag.median, 0)} ngày`;
+    c.appendChild(el("div", "muted", ev));
+
+    if (it.chart && it.chart.yard.length && Object.keys(it.chart.world).length) {
+      const box = el("div", "chart"), cv = el("canvas");
+      cv.setAttribute("aria-label", "Biểu đồ " + it.item + ": giá vựa và giá thế giới, chỉ số 100 = ngày báo giá đầu");
+      box.appendChild(cv); c.appendChild(box);
+      chartJobs.push(() => drawChart(cv, it));
+    }
+    return c;
+  }
+
+  function drawChart(canvas, it) {
+    if (typeof Chart === "undefined") { canvas.replaceWith(el("div", "muted", "Không tải được biểu đồ.")); return; }
+    const pts = (arr) => arr.map(([d, v]) => ({ x: Date.parse(d), y: v }));
+    const lines = [css("--line1"), css("--line2"), css("--line3")];
+    const datasets = [{ label: "Giá vựa", data: pts(it.chart.yard), stepped: true, borderColor: css("--accent"),
+                        backgroundColor: css("--accent"), pointRadius: 3, borderWidth: 2 }];
+    Object.entries(it.chart.world).forEach(([k, v], i) => datasets.push({ label: NAMES[k] || k, data: pts(v),
+      borderColor: lines[i % 3], pointRadius: 0, borderWidth: 1.5 }));
+    new Chart(canvas, { type: "line", data: { datasets },
+      options: { maintainAspectRatio: false, animation: false, interaction: { mode: "nearest", intersect: false },
+        plugins: { legend: { labels: { color: css("--text2"), boxWidth: 10, font: { size: 11 } } },
+                   tooltip: { callbacks: { title: (c) => dm(new Date(c[0].parsed.x).toISOString().slice(0, 10)) } } },
+        scales: { x: { type: "linear", ticks: { color: css("--text2"), maxTicksLimit: 5,
+                         callback: (v) => dm(new Date(v).toISOString().slice(0, 10)) }, grid: { color: css("--grid") } },
+                  y: { ticks: { color: css("--text2") }, grid: { color: css("--grid") },
+                       title: { display: true, text: "chỉ số", color: css("--text2"), font: { size: 11 } } } } } });
+  }
+
+  const f = document.getElementById("footer");
+  f.appendChild(el("p", null, "Không phải lời khuyên mua bán. Chỉ dùng giá thế giới có trước ngày vựa báo giá."));
+  f.appendChild(el("p", null, "Biểu đồ: chỉ số 100 = giá tại ngày vựa báo giá đầu tiên, để so giá vựa và giá thế giới trên cùng một trục."));
+  f.appendChild(el("p", null, "Nguồn: LME (qua Westmetall), SHFE, COMEX (Yahoo, không chính thức), dầu Brent (FRED/EIA), tỷ giá Vietcombank. Giá vựa: Google Sheet."));
+  if (D.skipped_count) f.appendChild(el("p", null, D.skipped_count + " dòng trong Sheet bị bỏ qua (xem reports/evidence.md)."));
+  f.appendChild(el("p", null, "Biểu đồ dùng Chart.js 4.4.1 (MIT License), nhúng sẵn trong trang."));
+})();
+</script>
+<script>/* Chart.js 4.4.1 — MIT License, https://www.chartjs.org */
+__SCRAPCAST_CHARTJS__
+</script>
+<script>window.SC_drawCharts && window.SC_drawCharts();</script>
+</body>
+</html>

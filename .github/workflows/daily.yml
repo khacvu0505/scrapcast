@@ -1,0 +1,68 @@
+# ScrapCast daily run: collect world prices -> evidence report -> price page -> GitHub Pages.
+# 23:30 UTC = 06:30 Vietnam time. Can also be started by hand (Actions tab -> Run workflow).
+name: daily
+
+on:
+  schedule:
+    - cron: "30 23 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write      # commit the updated data/*.csv and reports/evidence.md
+  pages: write         # publish the page
+  id-token: write      # required by deploy-pages
+
+concurrency:           # a manual run and the scheduled run never write at the same time
+  group: daily
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: pip install -r requirements.txt
+
+      - name: Tests (stop before touching data if something is broken)
+        run: python -m pytest -q
+
+      - name: Collect world prices
+        run: python -m scrapcast.cli collect
+
+      - name: Evidence report
+        run: python -m scrapcast.cli report
+
+      - name: Price page
+        run: python -m scrapcast.cli site
+
+      - name: Save data in the repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data reports
+          if git diff --cached --quiet; then
+            echo "no data changes"
+          else
+            git commit -m "data: daily update $(date -u +%Y-%m-%d)"
+            git push
+          fi
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

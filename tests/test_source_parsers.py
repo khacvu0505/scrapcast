@@ -1,0 +1,88 @@
+"""Parser tests on real responses saved on 2026-12-10 (tests/fixtures)."""
+from datetime import date
+from pathlib import Path
+
+from scrapcast.sources import fred_brent, shfe_daily, vietcombank_fx, westmetall_lme, yahoo_comex
+
+FIX = Path(__file__).parent / "fixtures"
+
+
+def read(name: str) -> str:
+    return (FIX / name).read_text(encoding="utf-8")
+
+
+def by_key(rows, key, day):
+    return [r for r in rows if r.series_key == key and r.as_of_date == day]
+
+
+def test_westmetall_parses_cash_3m_stock_for_whole_year():
+    rows = westmetall_lme.parse(read("westmetall_lme_al.html"), "AL")
+    keys = {r.series_key for r in rows}
+    assert keys == {"LME_AL_CASH", "LME_AL_3M", "LME_AL_STOCK"}
+    # values read by hand on 2026-12-10
+    assert by_key(rows, "LME_AL_CASH", "2026-11-25")[0].value == 2849.0
+    assert by_key(rows, "LME_AL_3M", "2026-11-25")[0].value == 2760.0
+    assert by_key(rows, "LME_AL_STOCK", "2026-11-25")[0].value == 219200.0
+    dates = sorted({r.as_of_date for r in rows})
+    assert dates[0] == "2026-01-02" and dates[-1] == "2026-12-09"
+    assert all(r.unit in ("USD/t", "t") for r in rows)
+
+
+def test_shfe_picks_main_contract_and_keeps_prev_settlement():
+    rows = shfe_daily.parse(read("shfe_kx20261209.json"), date(2026, 12, 9))
+    got = {r.series_key: r for r in rows}
+    assert set(got) == {"SHFE_CU", "SHFE_AL", "SHFE_RB", "SHFE_HC"}
+    for r in rows:
+        assert r.contract.isdigit() and len(r.contract) == 4
+        assert r.prev_value is not None and r.value > 0
+        assert r.unit == "CNY/t" and r.as_of_date == "2026-12-09"
+    # aluminium main contract had rolled to 2702 by 2026-12-03
+    assert got["SHFE_AL"].contract == "2702"
+
+
+def test_vietcombank_usd_and_cny_sell():
+    rows = vietcombank_fx.parse(read("vietcombank_fx.xml"))
+    got = {r.series_key: r for r in rows}
+    assert set(got) == {"USDVND_VCB_SELL", "CNYVND_VCB_SELL"}
+    assert got["USDVND_VCB_SELL"].as_of_date == "2026-12-10"
+    assert 20000 < got["USDVND_VCB_SELL"].value < 30000
+    assert 3000 < got["CNYVND_VCB_SELL"].value < 5000
+
+
+def test_fred_skips_missing_and_respects_since():
+    rows = fred_brent.parse(read("fred_brent.csv"))
+    assert rows and all(r.series_key == "BRENT_FRED" and r.unit == "USD/bbl" for r in rows)
+    assert rows[-1].as_of_date == "2026-12-08" and rows[-1].value == 101.36
+    later = fred_brent.parse(read("fred_brent.csv"), since="2026-12-07")
+    assert [r.as_of_date for r in later] == ["2026-12-07", "2026-12-08"]
+
+
+def test_fred_ignores_dot_and_empty_values():
+    raw = "observation_date,DCOILBRENTEU\n2026-12-01,.\n2026-12-02,\n2026-12-03,90.5\n"
+    rows = fred_brent.parse(raw)
+    assert [(r.as_of_date, r.value) for r in rows] == [("2026-12-03", 90.5)]
+
+
+def test_yahoo_copper_in_usd_per_pound_with_exchange_dates():
+    rows = yahoo_comex.parse(read("yahoo_hg.json"), "HG=F")
+    assert rows and all(r.series_key == "COMEX_HG" and r.unit == "USD/lb" for r in rows)
+    assert all(3 < r.value < 10 for r in rows)          # USD/lb range, not USD/t
+    assert len({r.as_of_date for r in rows}) == len(rows)
+
+
+def test_yahoo_summer_bars_keep_their_own_date():
+    # bars stamped at midnight New York time: 04:00 UTC in summer (EDT), 05:00 UTC in winter (EST)
+    import json
+    from datetime import datetime, timezone
+    ts = [int(datetime(2026, 7, 15, 4, tzinfo=timezone.utc).timestamp()),    # Wed 15 Jul (EDT)
+          int(datetime(2026, 12, 9, 5, tzinfo=timezone.utc).timestamp())]    # Wed 9 Dec (EST)
+    raw = json.dumps({"chart": {"result": [{
+        "meta": {"gmtoffset": -18000, "exchangeTimezoneName": "America/New_York"},
+        "timestamp": ts, "indicators": {"quote": [{"close": [2600.0, 2887.0]}]}}]}})
+    assert [r.as_of_date for r in yahoo_comex.parse(raw, "ALI=F")] == ["2026-07-15", "2026-12-09"]
+
+
+def test_yahoo_drops_bar_of_session_still_open():
+    # fixture saved 2026-12-10 03:33 New York time: the 12-10 session was still trading
+    rows = yahoo_comex.parse(read("yahoo_hg.json"), "HG=F")
+    assert [r.as_of_date for r in rows] == ["2026-12-07", "2026-12-08", "2026-12-09"]
