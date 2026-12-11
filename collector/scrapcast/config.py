@@ -48,6 +48,7 @@ ITEM_ALIASES: dict[str, str] = {
     "bố": "Bố thắng xe máy", "bố thắng": "Bố thắng xe máy",
     "xingfa": "Xingfa + sàn cont", "nhôm xingfa": "Xingfa + sàn cont",
     "sắt vụn": "Sắt", "sắt đặc": "Sắt",
+    "nhôm máy": "Nhôm", "nhôm xe máy": "Nhôm", "nhôm lốc máy": "Nhôm",   # user 12-11: nhôm máy = nhôm xe máy = Nhôm
 }
 
 # Yard price Google Sheet (public by link, read-only CSV export)

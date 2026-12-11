@@ -95,3 +95,10 @@ def test_separate_label_matching():
     import unicodedata
     assert reader.separate_label(unicodedata.normalize("NFD", "Hoàng Huân")) == "Hoàng Huân"
     assert reader.separate_label("Phế Liệu Sài Gòn") is None and reader.separate_label("") is None
+
+
+def test_nhom_may_is_nhom():
+    # user 12-11: "nhôm máy" = nhôm (đồ) xe máy = the "Nhôm" line (53 on 05/12, still 53 on 11/12)
+    raw = "Ngày áp dụng,Mặt hàng,Giá\n2026-12-05,Nhôm,53\n2026-12-11,Nhôm máy,53\n2026-12-12,nhôm xe máy,53\n"
+    prices, _ = reader.parse(raw)
+    assert {p.item for p in prices} == {"Nhôm"}

@@ -42,6 +42,10 @@ Repo trên máy nằm ở `~/Documents/scrapcast` (không phải `~/Documents/Mi
 
 ## Trạng thái (2026-12-11 chiều)
 
+**Sheet 12-11 chiều (Claude ghi theo lời user):** giá 11/12 — Xingfa 71 (Nhôm Trường Thành), Bình Honda 21,7, Bình tải 20,7, Đồng mô tơ 317, Nhớt 12,
+Sắt 8,1, Nhôm 53 (= "nhôm máy", nhôm xe máy; `config.ITEM_ALIASES` thêm "nhôm máy"/"nhôm xe máy"/"nhôm lốc máy" → Nhôm, CHƯA commit);
+điền Nguồn = Phế Liệu Sài Gòn cho 6 dòng 10/12; **bỏ dòng Máy lốc dầu 27/11** (user: không phải giá vựa mình). Lượt tay 48743441080 ✓ (bot `2c4685a`).
+
 **Phase 15 xong + đã push 12-11 (`7e06ed2`, run 48740320351 build + deploy ✓):** vựa thứ 2 **Phế liệu Hoàng Huân** (user vào nhóm báo giá, có giá từ đầu 12/2026, thấp hơn vựa mình
 ≈ 1 ở mọi loại khớp). `config.SEPARATE_SOURCES`: dòng Sheet có Nguồn = Hoàng Huân **không vào chuỗi giá chính** (mọi số, tín hiệu, điểm giữ nguyên —
 đã thử trên bản sao Sheet + 4 dòng: output giống hệt), chỉ hiện để so sánh ("vựa Hoàng Huân: 21 (10/12)" ở bảng nhóm + trang mặt hàng).
@@ -146,7 +150,7 @@ Trạng thái 12-11 chiều: phase 13 + 14 đã push và chạy trên web (phase
 Bài học 12-11: lệnh `git add` dài bị cắt khi dán → commit thiếu file, CI fail ở test (deploy bị bỏ, web không hỏng). Đưa lệnh git thành nhiều dòng ngắn.
 Vercel **đã tự deploy theo commit bot** (lượt tay 11/12 → trang có schema 4) → việc (2) ngày 12/12 coi như đã kiểm.
 
-- **Hằng ngày (user):** nhập Sheet **mọi lần báo giá, kể cả không đổi**, đúng ngày nghe giá, ưu tiên 5 loại chính, cố định 1 vựa nếu được.
+- **Hằng ngày (user):** nhập Sheet **mọi lần báo giá, kể cả không đổi**, đúng ngày nghe giá, mặt hàng chính (user 12-11): Đồng mô tơ, Đồng phế, Sắt, Bình nhỏ (= Bình Honda), Bình tải, Nhớt, Xingfa, **nhôm máy (= nhôm xe máy = dòng "Nhôm")**.
 - **12/12 sau 06:30:** (1) lượt `daily` có tự chạy theo lịch không (event `schedule`, commit "data: daily update 2026-12-12") — không thì bấm
   Run workflow; hay bị bỏ (2–3 lần/tuần) → đổi cron sang phút lẻ, vd `17 23 * * *`; vẫn bỏ → cron ngoài gọi `workflow_dispatch` (plan).
   (2) Vercel deploy theo commit bot: **đã thấy chạy 11/12** (lượt tay) — chỉ cần liếc ngày "Cập nhật".
@@ -263,6 +267,8 @@ khi < 15 lần tín hiệu; luôn so với mốc "không đổi" trên **cùng c
   Ngày giờ tin · Ngày áp dụng · Nguồn · Mặt hàng · Giá · Tin gốc · Ghi chú) cho user xem, user ok mới ghi, ghi xong đọc lại để kiểm.
   **Không** sửa / xoá / sắp xếp dòng cũ (sai thì báo user tự sửa). Trước khi thêm: đọc Sheet, bỏ dòng đã có (cùng ngày + mặt hàng + giá).
   Connector **Google Sheets** `append_values` ghi được (đã thử 12-11: dòng 33 Nhớt 10/12); Drive báo `canEdit: false` là của connector Drive, bỏ qua.
+  **Đừng xoá trắng dòng ở giữa Sheet:** `append_values` sẽ ghi vào chỗ trống đầu tiên (12-11: dòng Nhôm 11/12 rơi vào dòng 16 vừa xoá) — bot vẫn đọc đúng
+  (sắp theo ngày) nhưng Sheet lộn thứ tự. Sửa/xoá dòng cũ chỉ khi user nhờ rõ (12-11: user nhờ điền Nguồn 6 dòng, bỏ dòng Máy lốc dầu 27/11).
   Thiếu quyền ghi hoặc connector chưa kết nối → báo user, đưa dòng để dán tay. (Ngoại lệ riêng cho Sheet này so với quy tắc chung "không ghi dữ liệu".)
 - Repo dùng danh tính git **cá nhân** (cấu hình local của thư mục này); không đổi cấu hình global (email công ty).
 - Hook trên máy chặn lệnh Bash có chứa tên một số thư mục (thư mục gói npm, thư mục build output, `.venv`…) → dùng `../.venv/bin/python` từ `collector/`, công cụ Read/Write, hoặc tránh nhắc tên đó trong lệnh.
