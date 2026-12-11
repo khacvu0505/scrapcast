@@ -42,6 +42,11 @@ Repo trên máy nằm ở `~/Documents/scrapcast` (không phải `~/Documents/Mi
 
 ## Trạng thái (2026-12-11 chiều)
 
+**Phase 14 code xong 12-11 (CHƯA commit, chỉ web):** trang chủ gọn — ô DỰ KIẾN mỗi nhóm 1 dòng (badge, % thế giới, "đúng a/b"),
+bấm 1 nhóm → ô **Chi tiết** ngay dưới (3/5/7/10 ngày, biểu đồ nhỏ, lý do + Độ tin); bỏ phần lặp. Mục "Dự kiến các lần trước — đã đúng
+chưa?" ở cuối trang không còn nút riêng, đi theo ô DỰ KIẾN. Mockup v7 user duyệt (`phase-14-mockup-layout.html`, plan `phase-14-compact-home.md`).
+Kiểm: lint, 15 test web, build ✓; bấm thử 1280 px và 500 px, không lỗi JS, không cuộn ngang.
+
 **Phase 13 xong + đã push 12-11 chiều** (`c6e6ad1` Python + `c475ae5` web/test/docs + `e571ade` mockup; lượt tay 48731288857 ✓ → bot `15a242b` schema 4; **đã thấy trên GitHub Pages và Vercel**) — mục "Dự kiến giá vựa — hôm nay, các ngày tới, và các lần trước" dưới bảng nhóm
 (plan `phase-13-prediction-history.md`, mockup v6 user duyệt; user chốt: đặt dưới bảng nhóm, **giữ dòng "tính lại"**, giữ chấm đúng/sai):
 - Python `history.py` (mới): dự kiến mỗi sáng của loại chính (tính lại, không nhìn trước; ngày có trong `signals.csv` cùng mốc = "bot đã ghi"),
@@ -101,6 +106,7 @@ Giai đoạn (chi tiết: `docs/plans/261210-1515-phase-1-collector-evidence-ale
 | — | Tách phần tỷ giá trên web (12-11, sửa nhỏ, chưa push) | "USD −8,2% · tỷ giá +1,3%" dưới % theo VND: thẻ dự kiến, dòng "Từ lần báo giá cuối", cột Giá thế giới. `site_data.split_fx`: (1+VND) = (1+USD)(1+tỷ giá), chính xác |
 | 10 | Lưu Yahoo Brent BZ=F, chỉ dữ liệu (`phase-10-…md`, O8) | **xong + đã push** `75b71d9` (12-11) |
 | 13 | Dự kiến hôm nay / các ngày tới / các lần trước + 3 mức mạnh (`phase-13-…md`) | **xong + đã push** `c6e6ad1` + `c475ae5` (12-11), web ✓ |
+| 14 | Trang chủ gọn: ô Dự kiến 1 dòng/nhóm + ô Chi tiết, bỏ lặp (`phase-14-…md`) | **code xong 12-11, chưa commit** |
 
 Phase 8 (12-10): tỷ giá chuyển sang API web Vietcombank theo ngày (`sources/vietcombank_history.py`), chỉ lưu
 **giá bán cuối ngày của ngày đã qua**; bỏ nguồn XML (giá trong ngày). Lệnh mới `backfill --from`. Đã thử thật

@@ -2,10 +2,8 @@
 
 import type { ReactNode } from "react";
 import { dm, num, signed } from "@/lib/format";
-import { addDays } from "@/lib/group-view";
-import type { Group, GroupHistory, HistoryCall, HistoryRow, HistoryWaiting } from "@/lib/site-data";
-import { LevelBadge, OutlookBadge } from "./outlook-badge";
-import { WorldRecent } from "./world-recent";
+import type { Group, HistoryCall, HistoryRow, HistoryWaiting } from "@/lib/site-data";
+import { LevelBadge } from "./outlook-badge";
 
 const Hint = ({ children }: { children: ReactNode }) => <span className="mt-0.5 block text-xs text-fg2">{children}</span>;
 
@@ -80,62 +78,10 @@ function QuoteRow({ r, ccy }: { r: HistoryRow; ccy: string }) {
   );
 }
 
-/** Today's call for every horizon + the reasons + the recent world price. */
-function Today({ g, H, h, horizons, today }: { g: Group; H: GroupHistory; h: number; horizons: number[]; today: string }) {
-  const o = g.outlook[h];
-  const lag = g.lag;
-  const mainPrice = g.items.find((i) => i.item === g.main)?.last_price;
-  const reasons = o.bucket === "unknown" ? [<>{o.why}</>] : [
-    <><strong>Giá thế giới:</strong> {o.facts.world}{o.facts.fx && <> — theo VND, gồm <strong>{o.facts.fx}</strong></>} {mainPrice !== undefined && <> (lần vựa báo giá {g.main}: {num(mainPrice)})</>}.</>,
-    ...(o.level_note ? [<><strong>Mức đổi:</strong> {o.level_note}</>] : []),
-  ];
-  reasons.push(<><strong>Vựa thường chậm:</strong> {lag ? <>vựa thường đổi giá sau <strong>{o.facts.lag}</strong> khi thế giới đổi.</> : "chưa biết vựa thường đổi giá sau bao lâu."}</>);
-  reasons.push(<><strong>Trước đây:</strong> {o.facts.hist === "chưa có" ? "chưa có lần nào để so." : `vựa đi ${o.facts.hist} lần với thế giới.`}</>);
-
-  return (
-    <div className="mt-3 rounded-lg border border-accent p-3">
-      <h3 className="flex flex-wrap items-center gap-1.5 text-base font-semibold">
-        Hôm nay {dm(today)} — {g.name}: <OutlookBadge bucket={o.bucket} label={o.label} level={o.level} levelLabel={o.level_label} />
-      </h3>
-      <div className="mt-2 overflow-x-auto">
-        <table className="tabular w-full min-w-[640px] text-sm">
-          <tbody>
-            {horizons.map((n) => {
-              const x = g.outlook[n];
-              const s = H.summary[n];
-              const end = addDays(today, n);
-              return (
-                <tr key={n} className={`border-t border-line align-top ${n === h ? "bg-bg font-semibold" : ""}`}>
-                  <td className="p-2"><strong>{n} ngày tới</strong> <span className="text-fg2">→ {dm(end)}</span></td>
-                  <td className="p-2">
-                    <OutlookBadge bucket={x.bucket} label={x.label} level={x.level} levelLabel={x.level_label} />
-                    {lag && n < lag.min && <Hint>ngắn hơn thời gian vựa thường đổi giá ({lag.min}–{lag.max} ngày)</Hint>}
-                  </td>
-                  <td className="p-2 text-fg2">chấm nếu vựa báo giá ngày {dm(end)}</td>
-                  <td className="p-2">{s.n ? <>trước đây đúng <strong>{s.right}/{s.n}</strong></> : <span className="text-fg2">chưa chấm được lần nào</span>}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-      <WorldRecent recent={H.recent} label={g.world_label} unit={g.world_unit} />
-      <ul className="mt-2.5 list-disc space-y-1 pl-5 text-sm">
-        {reasons.map((r, i) => <li key={i}>{r}</li>)}
-      </ul>
-      <Hint>
-        Chiều giống nhau cho {horizons.join("/")} ngày: trang chỉ dựa vào giá thế giới <strong>đến hôm nay</strong>, không đoán thế giới sẽ đi
-        tiếp ra sao. Mỗi sáng tính lại khi có giá mới.
-      </Hint>
-    </div>
-  );
-}
-
-/** Phase 13: "Dự kiến giá vựa — hôm nay, các ngày tới, và các lần trước" (under the group table).
- *  Horizon and group are shared with the rest of the home page. Every number and verdict comes from Python. */
-export function PredictionHistory({ groups, horizons, horizon, selected, today, onHorizon, onGroup }: {
-  groups: Group[]; horizons: number[]; horizon: number; selected: string; today: string;
-  onHorizon: (h: number) => void; onGroup: (key: string) => void;
+/** "Dự kiến các lần trước — đã đúng chưa?" (phase 13, bottom of the home page). No pickers of its own (phase 14):
+ *  it follows the horizon and group chosen in the DỰ KIẾN panel. Every number and verdict comes from Python. */
+export function PredictionHistory({ groups, horizons, horizon, selected }: {
+  groups: Group[]; horizons: number[]; horizon: number; selected: string;
 }) {
   const withHistory = groups.filter((g) => g.history);
   if (!withHistory.length) return null;                     // schema 3 data: section appears after the next daily run
@@ -149,7 +95,7 @@ export function PredictionHistory({ groups, horizons, horizon, selected, today, 
 
   return (
     <section id="prediction-history" className="scroll-mt-16 rounded-xl border border-line bg-card p-4" aria-labelledby="history-title">
-      <h2 id="history-title" className="text-lg font-bold">Dự kiến giá vựa — hôm nay, các ngày tới, và các lần trước</h2>
+      <h2 id="history-title" className="text-lg font-bold">Dự kiến các lần trước — đã đúng chưa?</h2>
 
       <div className="mt-2 rounded-lg border border-line bg-bg p-3 text-sm">
         <strong>Cách đọc.</strong> <strong>Mốc</strong> = lần vựa báo giá. Mỗi sáng, giá thế giới được so với <strong>mốc</strong> (cộng dồn từ
@@ -174,35 +120,12 @@ export function PredictionHistory({ groups, horizons, horizon, selected, today, 
         quả khác nhau.
       </div>
 
-      <div className="mt-3 flex flex-wrap items-end gap-x-6 gap-y-3">
-        <div>
-          <p className="text-xs font-semibold tracking-wide text-fg2">SỐ NGÀY</p>
-          <div className="mt-1 flex flex-wrap gap-1" role="group" aria-label="Số ngày">
-            {horizons.map((x) => (
-              <button key={x} type="button" onClick={() => onHorizon(x)} aria-pressed={x === h}
-                className={`min-h-11 rounded-lg border px-3 text-sm ${x === h ? "border-accent font-semibold text-accent" : "border-line text-fg2"}`}>
-                {x} ngày
-              </button>
-            ))}
-          </div>
-        </div>
-        <div>
-          <p className="text-xs font-semibold tracking-wide text-fg2">NHÓM</p>
-          <div className="mt-1 flex flex-wrap gap-1" role="group" aria-label="Nhóm">
-            {withHistory.map((x) => (
-              <button key={x.key} type="button" onClick={() => onGroup(x.key)} aria-pressed={x.key === g.key}
-                className={`min-h-11 rounded-lg border px-3 text-sm ${x.key === g.key ? "border-accent font-semibold text-accent" : "border-line text-fg2"}`}>
-                {x.name}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
+      <p className="mt-3 text-sm text-fg2">
+        Số ngày và nhóm <strong>đi theo ô Dự kiến ở đầu trang</strong> — đang chọn: <strong className="text-fg">{h} ngày · {g.name}</strong>{" "}
+        (<a href="#outlook-title" className="text-accent underline">đổi ↑</a>).
+      </p>
 
-      <Today g={g} H={H} h={h} horizons={horizons} today={today} />
-
-      <p className="mt-4 text-xs font-semibold tracking-wide text-fg2">DỰ KIẾN CÁC LẦN TRƯỚC — ĐÃ ĐÚNG CHƯA?</p>
-      <div className="mt-1 rounded-lg border border-line bg-bg p-3 text-base">
+      <div className="mt-2 rounded-lg border border-line bg-bg p-3 text-base">
         {!s.n ? (
           <>
             <strong>{g.name}:</strong> chưa có lần vựa báo giá nào mà {h} ngày trước đó trang đã có dự kiến — chưa chấm được.

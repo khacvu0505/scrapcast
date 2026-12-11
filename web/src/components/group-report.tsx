@@ -9,7 +9,7 @@ import { OutlookPanel } from "./outlook-panel";
 import { PeriodPicker } from "./period-picker";
 import { PredictionHistory } from "./prediction-history";
 
-/** Home page body (phase 09): outlook by group → period → chart of one group → group table. */
+/** Home page body: outlook rows + detail of the selected group (phase 14) → period → chart → group table → past calls. */
 export function GroupReport({ groups, world, yards, horizons, today }: {
   groups: Group[]; world: Record<string, WorldSeries>; yards: Record<string, ItemYard>; horizons: number[]; today: string;
 }) {
@@ -31,8 +31,8 @@ export function GroupReport({ groups, world, yards, horizons, today }: {
 
   return (
     <div className="space-y-5">
-      <OutlookPanel groups={groups} horizons={horizons} horizon={horizon} today={today}
-        onHorizon={setHorizon} onSelect={(k) => { select(k); document.getElementById("group-chart")?.scrollIntoView({ behavior: "smooth" }); }} />
+      <OutlookPanel groups={groups} horizons={horizons} horizon={horizon} today={today} selected={group.key}
+        onHorizon={setHorizon} onSelect={setSelected} />
 
       <PeriodPicker periods={group.periods} period={period} compare={compare} onPeriod={setPeriod} onCompare={setCompare} />
 
@@ -51,8 +51,7 @@ export function GroupReport({ groups, world, yards, horizons, today }: {
       <GroupTable groups={groups} horizon={horizon} period={period} compare={compare} open={open} selected={group.key}
         onToggle={(k) => { setSelected(k); setOpen(open === k ? null : k); }} />
 
-      <PredictionHistory groups={groups} horizons={horizons} horizon={horizon} selected={group.key} today={today}
-        onHorizon={setHorizon} onGroup={setSelected} />
+      <PredictionHistory groups={groups} horizons={horizons} horizon={horizon} selected={group.key} />
 
       <p className="text-xs text-fg2">
         <strong className="text-fg">Nhóm</strong> = các loại đi theo cùng một giá thế giới. <strong className="text-fg">Mốc của nhóm</strong> = lần
