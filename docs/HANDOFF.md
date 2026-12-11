@@ -42,15 +42,15 @@ Repo trên máy nằm ở `~/Documents/scrapcast` (không phải `~/Documents/Mi
 
 ## Trạng thái (2026-12-11 chiều)
 
-**Kỳ "3 ngày" (12-11, CHƯA commit):** user muốn vào lại sau 2–3 ngày biết giá đã lệch thế nào → thêm nút **3 ngày** vào "Khoảng thời gian"
+**Kỳ "3 ngày" (12-11, đã push `75fa426`, lượt tay 48758934562 ✓, web có nút 3 ngày):** user muốn vào lại sau 2–3 ngày biết giá đã lệch thế nào → thêm nút **3 ngày** vào "Khoảng thời gian"
 (`group_data.PERIODS` + `PERIOD_KEYS`; bộ chọn chỉ hiện kỳ có trong dữ liệu → build trên data cũ không lỗi). User chọn cách này thay vì ô "Từ lần bạn xem trước".
 
-**Sửa nhật ký tín hiệu 12-11 (CHƯA commit):** mỗi lượt chạy cũ **ghi đè** dòng trong ngày của `data/signals.csv` → 2 lượt Run workflow buổi chiều
+**Sửa nhật ký tín hiệu 12-11 (đã push `a651138`; 2 lượt tay sau đó không đổi `signals.csv` ✓):** mỗi lượt chạy cũ **ghi đè** dòng trong ngày của `data/signals.csv` → 2 lượt Run workflow buổi chiều
 (sau khi vựa báo giá) đã thay dự kiến buổi sáng 11/12 (vd Bình +1,3% mốc 10/12 → 0% mốc 11/12). Sửa: `signal_log.record` **lượt đầu tiên trong ngày
 thắng**, lượt sau chỉ thêm loại chưa có; đã khôi phục 13 dòng 11/12 từ lượt đầu `2f8f548` (09:22 VN). Từ nay bấm Run workflow buổi chiều an toàn.
 
 **Sheet 12-11 chiều (Claude ghi theo lời user):** giá 11/12 — Xingfa 71 (Nhôm Trường Thành), Bình Honda 21,7, Bình tải 20,7, Đồng mô tơ 317, Nhớt 12,
-Sắt 8,1, Nhôm 53 (= "nhôm máy", nhôm xe máy; `config.ITEM_ALIASES` thêm "nhôm máy"/"nhôm xe máy"/"nhôm lốc máy" → Nhôm, CHƯA commit);
+Sắt 8,1, Nhôm 53 (= "nhôm máy", nhôm xe máy; `config.ITEM_ALIASES` thêm "nhôm máy"/"nhôm xe máy"/"nhôm lốc máy" → Nhôm, push `1059655`);
 điền Nguồn = Phế Liệu Sài Gòn cho 6 dòng 10/12; **bỏ dòng Máy lốc dầu 27/11** (user: không phải giá vựa mình). Lượt tay 48743441080 ✓ (bot `2c4685a`).
 
 **Phase 15 xong + đã push 12-11 (`7e06ed2`, run 48740320351 build + deploy ✓):** vựa thứ 2 **Phế liệu Hoàng Huân** (user vào nhóm báo giá, có giá từ đầu 12/2026, thấp hơn vựa mình
