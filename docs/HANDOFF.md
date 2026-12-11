@@ -174,7 +174,7 @@ Vercel **đã tự deploy theo commit bot** (lượt tay 11/12 → trang có sch
 - **~giữa 01/2027 (nếu muốn đo Tết 2027):** đánh dấu cửa sổ Tết trên dữ liệu (chỉ ghi, không đổi luật). User 12-11: đợi thêm dữ liệu, làm sau.
   Có giá vựa Tết các năm trước thì nhập Sheet lúc nào cũng được. Tết 2027 ≈ 06/02/2027 (chưa kiểm lịch).
 - **~02–03/2027 (≥ 15 lần đổi giá / nhóm):** Giai đoạn 2–3 của "Lộ trình tăng độ chính xác"; xem lại O1–O8 trong plan.md; so FRED vs Yahoo BZ=F cho Nhớt (phase 10).
-- Ý tưởng nhỏ (chưa làm): zoom cho biểu đồ trang từng mặt hàng;
+- Ý tưởng nhỏ (chưa làm): ô Chi tiết hiện chiều thế giới **1 lần** + mỗi mốc N chỉ ghi "kịp / có thể chưa kịp" và "đúng x/y" (bỏ 5 badge giống nhau — user 12-11 thấy như 5 dự báo; chỉ đổi chữ, không đổi quy tắc); zoom cho biểu đồ trang từng mặt hàng;
   cột "Giá thế giới" trong bảng xuống dòng chữ "USD … · tỷ giá …" (cột hẹp).
 - Để sau: cảnh báo Telegram, giá thép nội địa (Sắt), giá xăng dầu trong nước (Nhớt / O4). Tác nhân không đo được (nhà máy khát hàng, chính sách): bỏ qua.
 
@@ -201,7 +201,7 @@ trên cùng các lần; ghi lại mọi thay đổi (ngày, lý do, số liệu 
 |---|---|
 | Nguồn thế giới cho từng nhóm | Nhôm: LME vs SHFE vs COMEX (O1). Nhớt: Brent có thể không hợp (1 lần ngược chiều, 1 lần cùng chiều) → thử giá xăng dầu trong nước / Yahoo BZ=F (O4, O8) |
 | Ngưỡng tín hiệu theo nhóm | Bình đổi theo bước ~1% (22,5→22,2→22→21,7→22) → 2% có thể quá cao (O3) |
-| Độ trễ theo nhóm | Nhớt "4–12 ngày" (2–3 lần) → thu hẹp thành con số điển hình; nhôm 10–13 ngày (O5) |
+| Độ trễ theo nhóm | Nhớt "4–12 ngày" (2–3 lần) → thu hẹp thành con số điển hình; nhôm 10–13 ngày (O5). **User 12-11:** "1 ngày tăng thì 10 ngày cũng tăng — không thực tế". Thử 12-11 (3–6 lần/nhóm): quy tắc "N < độ trễ → đoán giữ giá" KHÔNG tốt hơn (Nhôm 5 ngày 2/4 → 1/4, Nhớt 1 ngày 1/4 → 0/4) vì vựa vẫn đổi giá mỗi 3–8 ngày dù thế giới đứng yên. → Đợi ≥ 15 lần rồi thử lại: (a) độ trễ, (b) thế giới dịch theo độ trễ (giá N ngày tới ~ thế giới N − trễ ngày trước) |
 | Tỷ giá | Sau phase 8: so % theo VND thay vì USD/CNY |
 | Nhiễu vựa | Ngưỡng < 0,5% = không đổi có hợp với từng nhóm không |
 
