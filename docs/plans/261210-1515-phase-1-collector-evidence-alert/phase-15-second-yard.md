@@ -1,6 +1,6 @@
 # Phase 15 — Second yard (Phế liệu Hoàng Huân) kept apart from our yard
 
-**Priority:** medium · **Status:** approved 2026-12-11 (user: "như bạn đề xuất cũng ổn") → implementing · **Effort:** ~1–2h
+**Priority:** medium · **Status:** **done + pushed `7e06ed2`** 2026-12-11; 20 Sheet rows added (rows 34–53, 28/11 → 10/12) · **Effort:** ~1–2h
 
 ## Why
 User joined Hoàng Huân's price group (history from early 12/2026). Their prices are ~1 below our yard on every matching item

@@ -42,11 +42,13 @@ Repo trên máy nằm ở `~/Documents/scrapcast` (không phải `~/Documents/Mi
 
 ## Trạng thái (2026-12-11 chiều)
 
-**Phase 15 code xong 12-11 (CHƯA commit):** vựa thứ 2 **Phế liệu Hoàng Huân** (user vào nhóm báo giá, có giá từ đầu 12/2026, thấp hơn vựa mình
+**Phase 15 xong + đã push 12-11 (`7e06ed2`, run 48740320351 build + deploy ✓):** vựa thứ 2 **Phế liệu Hoàng Huân** (user vào nhóm báo giá, có giá từ đầu 12/2026, thấp hơn vựa mình
 ≈ 1 ở mọi loại khớp). `config.SEPARATE_SOURCES`: dòng Sheet có Nguồn = Hoàng Huân **không vào chuỗi giá chính** (mọi số, tín hiệu, điểm giữ nguyên —
 đã thử trên bản sao Sheet + 4 dòng: output giống hệt), chỉ hiện để so sánh ("vựa Hoàng Huân: 21 (10/12)" ở bảng nhóm + trang mặt hàng).
-Chưa chấm dự kiến theo vựa này (đợi 2–3 tuần). Plan `phase-15-second-yard.md`. **Thứ tự: user push code → Claude mới thêm dòng vào Sheet.**
-Dòng chờ thêm (10/12): Xingfa 68,5 (68–69) · Bố 41 · Bình tải 20 · Bình Honda 21 (lớn nhỏ 20–21); user còn gửi 3 ngày nữa.
+Chưa chấm dự kiến theo vựa này (đợi 2–3 tuần). Plan `phase-15-second-yard.md`.
+**Sheet:** sau khi code chạy, Claude đã thêm **20 dòng Hoàng Huân** (dòng 34–53: 28/11, 01/12, 05/12, 06/12, 10/12 × Xingfa · Bố · Bình tải · Bình Honda;
+khoảng giá lấy giữa, chữ gốc ở "Tin gốc"); đọc lại bằng bộ đọc của bot: 52 dòng, 0 lỗi, chuỗi giá vựa mình không đổi. Hiện trên web sau lượt bot tới.
+Giá Hoàng Huân mới (user gửi) → Claude thêm theo cùng quy tắc: Xingfa, Bố, "Lớn nhỏ a-b" = Bình tải a / Bình Honda b; bỏ Máy, Đà sạch, loại không theo dõi.
 
 Mọi thứ đã push (mới nhất `9b545b8`), working tree sạch. **Sheet:** Claude đã thêm dòng 33 `2026-12-10 · Nhớt · 12` (vựa báo lại, không đổi;
 user nhờ, đọc lại OK) → lượt bot tới: mốc Nhớt = 10/12, lần báo này được chấm (vựa giữ giá) → số "đúng x/y" của Nhớt sẽ đổi.
@@ -116,6 +118,7 @@ Giai đoạn (chi tiết: `docs/plans/261210-1515-phase-1-collector-evidence-ale
 | 10 | Lưu Yahoo Brent BZ=F, chỉ dữ liệu (`phase-10-…md`, O8) | **xong + đã push** `75b71d9` (12-11) |
 | 13 | Dự kiến hôm nay / các ngày tới / các lần trước + 3 mức mạnh (`phase-13-…md`) | **xong + đã push** `c6e6ad1` + `c475ae5` (12-11), web ✓ |
 | 14 | Trang chủ gọn: ô Dự kiến 1 dòng/nhóm + ô Chi tiết, bỏ lặp (`phase-14-…md`) | **xong + đã push** `402b1c1` (12-11), web ✓ |
+| 15 | Vựa thứ 2 Hoàng Huân: tách riêng, chỉ để so sánh (`phase-15-…md`) | **xong + đã push** `7e06ed2` (12-11); 20 dòng Sheet đã thêm |
 
 Phase 8 (12-10): tỷ giá chuyển sang API web Vietcombank theo ngày (`sources/vietcombank_history.py`), chỉ lưu
 **giá bán cuối ngày của ngày đã qua**; bỏ nguồn XML (giá trong ngày). Lệnh mới `backfill --from`. Đã thử thật
