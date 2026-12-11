@@ -633,3 +633,10 @@ run_at,source,status,rows,detail
 2026-12-10T16:07:26+00:00,shfe:2026-10-06,NO_TRADING,0,HTTP 404
 2026-12-10T16:07:30+00:00,shfe:2026-10-07,NO_TRADING,0,HTTP 404
 2026-12-10T16:07:39+00:00,shfe:2026-12-10,OK,4,added=4 changed=0
+2026-12-11T02:22:22+00:00,westmetall:CU,OK,720,added=3 changed=0
+2026-12-11T02:22:23+00:00,westmetall:AL,OK,720,added=3 changed=0
+2026-12-11T02:22:24+00:00,westmetall:PB,OK,720,added=3 changed=0
+2026-12-11T02:22:25+00:00,vietcombank:2026-12-10,OK,2,added=0 changed=2
+2026-12-11T02:22:25+00:00,fred:brent,OK,238,added=0 changed=0
+2026-12-11T02:22:26+00:00,yahoo:HG=F,OK,3,added=0 changed=0
+2026-12-11T02:22:26+00:00,yahoo:ALI=F,OK,3,added=0 changed=0
