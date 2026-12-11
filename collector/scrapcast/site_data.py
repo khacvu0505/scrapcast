@@ -32,7 +32,9 @@ def _indexed(points: list[tuple[str, float]], start_day: str) -> list[tuple[str,
 
 def _chained_levels(points: list[wm.Point]) -> list[tuple[str, float]]:
     """SHFE: a continuous level built from same-contract daily returns (value / prev), so a
-    contract roll is not drawn as a jump. Chart only — card numbers use the strict world_moves."""
+    contract roll is not drawn as a jump. Back-adjusted: the LAST point equals the real latest
+    settlement (older points are scaled), so the price shown "now" is real. Chart only — card
+    numbers use the strict world_moves."""
     if not points:
         return []
     level, out = points[0].value, [(points[0].day, points[0].value)]
@@ -40,7 +42,8 @@ def _chained_levels(points: list[wm.Point]) -> list[tuple[str, float]]:
         if p.prev:
             level *= p.value / p.prev
         out.append((p.day, level))
-    return out
+    k = points[-1].value / out[-1][1] if out[-1][1] else 1.0
+    return [(d, v * k) for d, v in out]
 
 
 def _chart(ev: evidence_report.ItemEvidence, rows: dict) -> dict:

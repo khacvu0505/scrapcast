@@ -1,0 +1,114 @@
+"""Group page data (phase 09): groups, main item, outlook per horizon, period stats."""
+import pytest
+
+from scrapcast import config
+from scrapcast import group_data as gd
+from scrapcast.world_moves import Point
+
+TODAY = "2026-12-11"
+
+
+def test_every_item_is_in_exactly_one_group_with_one_driver():
+    grouped = [item for _, _, items in config.ITEM_GROUPS for item in items]
+    assert sorted(grouped) == sorted(config.ITEM_DRIVERS)                  # all items, none twice
+    for key, _, items in config.ITEM_GROUPS:
+        assert len({config.ITEM_DRIVERS[i][0] for i in items}) == 1, key   # one world driver per group
+    assert len({key for key, _, _ in config.ITEM_GROUPS}) == len(config.ITEM_GROUPS)
+
+
+def card(item, yard, pct=0.0, reason="", lag=None, win=(0, 0), changes=0, driver="LME_AL_3M", intervals=()):
+    return {"item": item, "slug": item.lower(), "unit": "nghìn đ/kg", "driver": driver, "yard": [list(q) for q in yard],
+            "last_day": yard[-1][0], "since_last": {"pct": pct, "fx_included": True, "reason": reason, "signal": 0},
+            "evidence": {"changes": changes, "lag": lag, "window_match": list(win)},
+            "intervals": list(intervals), "horizon_scores": {}}
+
+
+def test_vietnamese_number_format():
+    assert gd.num(1.6) == "1,6" and gd.num(12265.0, 0) == "12.265" and gd.num(2.0) == "2" and gd.num(None) == "?"
+    assert gd.signed(-13.24) == "−13,2%" and gd.signed(0.04) == "0%" and gd.signed(2.26) == "+2,3%"
+    assert gd.dm("2026-12-05") == "05/12"
+
+
+def test_main_item_is_most_quoted_and_first_on_ties():
+    a = card("A", [("2026-12-01", 10)])
+    b = card("B", [("2026-12-01", 10), ("2026-12-02", 11)])
+    c = card("C", [("2026-12-01", 10), ("2026-12-03", 11)])
+    assert gd.main_item([a, b, c])["item"] == "B"      # B and C both have 2 quotes: B comes first
+
+
+@pytest.mark.parametrize("pct,lag,h,bucket", [
+    (2.5, None, 3, "up"), (-2.0, None, 3, "down"),          # ±2% = signal
+    (2.5, {"min": 4, "max": 12, "median": 8}, 3, "watch"),  # signal, but 3 days < shortest past lag
+    (2.5, {"min": 4, "max": 12, "median": 8}, 5, "up"),
+    (-1.4, None, 3, "lean"), (0.9, None, 3, "quiet"), (None, None, 3, "unknown")])
+def test_outlook_buckets(pct, lag, h, bucket):
+    reason = "" if pct is not None else "không có dữ liệu thế giới mới trong ngày thường (collector gap?)"
+    o = gd.outlook(card("Nhôm", [("2026-12-05", 53)], pct=pct, reason=reason, lag=lag), "Nhôm LME", h, TODAY)
+    assert o["bucket"] == bucket
+    assert o["dir"] == (0 if bucket in ("quiet", "unknown") else (1 if pct > 0 else -1))
+
+
+def test_outlook_texts_say_why():
+    lag = {"min": 10, "max": 13, "median": 11.5}
+    o = gd.outlook(card("Nhôm", [("2026-12-05", 53)], pct=-2.4, lag=lag, win=(2, 3)), "Nhôm LME", 3, TODAY)
+    assert o["why"] == ("Nhôm LME giảm 2,4% từ lần vựa báo giá Nhôm 05/12. Vựa thường đổi sau 10–13 ngày. "
+                        "Trước đây đi cùng chiều thế giới 2/3 lần. 3 ngày có thể chưa đủ.")
+    assert o["facts"] == {"world": "Nhôm LME ↓ 2,4% từ 05/12", "lag": "10–13 ngày", "hist": "cùng chiều 2/3"}
+    fresh = gd.outlook(card("Sắt", [(TODAY, 8.1)], pct=0.0, reason="không có phiên giao dịch nào ở giữa"),
+                       "Thép SHFE", 3, TODAY)
+    assert fresh["quiet"] == "vựa vừa báo giá hôm nay (11/12)"
+    oil = gd.outlook(card("Nhớt", [("2026-12-09", 12)], pct=None, driver="BRENT_FRED",
+                          reason="không có dữ liệu thế giới mới trong ngày thường (collector gap?)"), "Dầu Brent", 3, TODAY)
+    assert oil["quiet"] == "chưa đo được: chưa có phiên Dầu Brent nào sau lần vựa báo giá 09/12 (EIA ra số theo tuần)"
+
+
+def test_yard_index_uses_median_of_items_requoted_that_day():
+    a = card("A", [("2026-12-01", 100), ("2026-12-03", 110)])     # +10%
+    b = card("B", [("2026-12-01", 50), ("2026-12-03", 51)])       # +2%
+    c = card("C", [("2026-12-03", 70)])                           # first quote: not a change
+    idx = gd.yard_index([a, b, c])
+    assert idx[0] == ("2026-12-01", 100.0, None)
+    assert idx[1][2] == pytest.approx(6.0) and idx[1][1] == pytest.approx(106.0)
+
+
+def test_yard_change_from_first_quote_inside_and_none_for_one_quote():
+    idx = [("2026-12-05", 100.0, None), ("2026-12-09", 103.0, 3.0)]
+    assert gd._yard_change(idx, "2026-12-01", TODAY) == (3.0, "2026-12-05")      # no quote before the start
+    assert gd._yard_change(idx, "2026-12-06", TODAY) == (3.0, None)              # carried in from 12-05
+    assert gd._yard_change(idx[:1], "2026-12-01", TODAY) == (None, "2026-12-05")  # one quote: nothing to compare
+
+
+def test_world_change_starts_late_when_series_starts_inside_the_period():
+    pts = [Point(f"2026-12-{d:02d}", v, unit="USD/t") for d, v in [(7, 100), (8, 101), (9, 102), (10, 103)]]
+    pct, start, fx = gd._world_change(pts, "LME_AL_3M", "2026-11-01", "2026-12-10", rows={})
+    assert start == "2026-12-07" and pct == pytest.approx(3.0) and fx is False   # no FX rows: not in VND
+    assert gd._world_change(pts, "LME_AL_3M", "2026-12-07", "2026-12-10", rows={})[:2] == (pytest.approx(3.0), None)
+
+
+def test_chart_summary_direction_and_single_quote():
+    world = {"points": [["2026-12-01", 100.0], ["2026-12-05", 95.0], ["2026-12-10", 90.0]]}
+    two = card("Nhớt", [("2026-12-01", 10.0), ("2026-12-09", 11.0)])
+    s = gd.chart_summary(two, world, "2026-12-01", "2026-12-11")
+    assert s["quotes"] == 1 and s["yard_pct"] == pytest.approx(10.0) and s["world_pct"] == pytest.approx(-10.0)
+    assert s["direction"] == "opp" and s["world_from"] is None
+    flat = gd.chart_summary(card("Bình", [("2026-12-01", 22.0), ("2026-12-09", 22.0)]), world, "2026-12-01", "2026-12-11")
+    assert flat["direction"] == "yard_flat"                       # world −10%, yard 0%: not "ngược chiều"
+    one = gd.chart_summary(card("Sắt", [("2026-12-10", 8.1)]), world, "2026-12-01", "2026-12-11")
+    assert one["yard_first"] == 8.1 and one["yard_pct"] is None and one["direction"] is None
+
+
+def test_bands_classify_each_interval():
+    ivs = [{"prev_day": "2026-12-01", "day": "2026-12-05", "world_pct": 2.0, "change_pct": 1.5},
+           {"prev_day": "2026-12-05", "day": "2026-12-09", "world_pct": 2.0, "change_pct": -1.5},
+           {"prev_day": "2026-12-09", "day": "2026-12-10", "world_pct": 0.5, "change_pct": 3.0},
+           {"prev_day": "2026-12-10", "day": "2026-12-11", "world_pct": None, "change_pct": 3.0}]
+    ivs.append({"prev_day": "2026-12-11", "day": "2026-12-12", "world_pct": 2.2, "change_pct": 0.0})
+    # world "?" stays unknown (never "đứng yên"); a flat yard is not "ngược chiều"
+    assert [b["kind"] for b in gd._bands(card("X", [("2026-12-11", 1)], intervals=ivs))] == \
+        ["same", "opp", "flat", "unknown", "yard_flat"]
+
+
+def test_collector_gap_is_not_reworded_as_normal_for_metals():
+    gap = "không có dữ liệu thế giới mới trong ngày thường (collector gap?)"
+    o = gd.outlook(card("Nhôm", [("2026-12-05", 53)], pct=None, reason=gap), "Nhôm LME", 3, TODAY)
+    assert o["quiet"] == "chưa đo được: thiếu giá Nhôm LME ngày thường gần đây (có thể lỗi thu thập)"

@@ -12,6 +12,13 @@ export const dmy = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${is
 export const pct = (x: number | null, digits = 1) =>
   x === null ? "?" : `${x > 0 ? "+" : ""}${num(x, digits)}%`;
 
+/** "+2,2%" / "−13,2%" / "0%" (same style as the Python sentences); "?" when unknown. */
+export const signed = (x: number | null, digits = 1) => {
+  if (x === null) return "?";
+  const s = num(Math.abs(x), digits);
+  return s === "0" ? "0%" : `${x > 0 ? "+" : "−"}${s}%`;
+};
+
 export const arrow = (x: number | null) => (x === null ? "" : x > 0 ? "↑" : x < 0 ? "↓" : "→");
 
 /** Days between two ISO dates (b - a). */

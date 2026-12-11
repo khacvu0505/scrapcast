@@ -22,6 +22,17 @@ ITEM_DRIVERS: dict[str, tuple[str, tuple[str, ...]]] = {
     "Nhớt": ("BRENT_FRED", ()),
 }
 
+# Groups on the home page (phase 09): one world driver each; the group follows its MAIN item =
+# the item quoted most often (ties: first in this list). Order = display order.
+ITEM_GROUPS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
+    ("al", "Nhôm các loại", ("Nhôm", "Xingfa + sàn cont", "Đà xô", "Đà trắng (6063)", "Máy xô", "Máy lốc dầu",
+                             "Bố thắng xe máy")),
+    ("cu", "Đồng", ("Đồng mô tơ", "Đồng phế")),
+    ("pb", "Bình ắc quy", ("Bình Honda", "Bình tải")),
+    ("fe", "Sắt", ("Sắt",)),
+    ("oil", "Nhớt", ("Nhớt",)),
+)
+
 # Display names of world series (used by the web app)
 SERIES_LABELS: dict[str, str] = {
     "LME_AL_3M": "Nhôm LME", "COMEX_ALI": "Nhôm COMEX", "SHFE_AL": "Nhôm SHFE",
@@ -45,6 +56,7 @@ SHEET_CSV_URL = ("https://docs.google.com/spreadsheets/d/"
 
 # World move (in VND terms) since the item's last yard price that triggers an alert.
 ALERT_THRESHOLD_PCT = 2.0
+LEAN_PCT = 1.0               # 1–2% world move = "nghiêng tăng/giảm" on the group page (not a signal)
 
 # Evidence report
 NOISE_FLOOR_PCT = 0.5        # yard change smaller than this = "no change" (mixed sources)

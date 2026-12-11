@@ -1,5 +1,5 @@
 // Types + loader for data/site-data.json, written daily by the Python pipeline
-// (scrapcast/web_data.py, schema_version 1). Python computes every number; this app only displays.
+// (scrapcast/web_data.py, schema_version 3). Python computes every number; this app only displays.
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
@@ -109,8 +109,98 @@ export interface SourceStatus {
   state: "fresh" | "late" | "failed";
 }
 
+// ---- groups (phase 09, scrapcast/group_data.py): every number and sentence comes from Python ----
+
+/** up/down: world moved >= threshold; watch: same, but the horizon is shorter than the yard's usual lag;
+ *  lean: 1–2%; quiet: < 1%; unknown: world move not measurable ("?"). */
+export type Bucket = "up" | "down" | "watch" | "lean" | "quiet" | "unknown";
+
+export interface GroupOutlook {
+  bucket: Bucket;
+  dir: -1 | 0 | 1;
+  label: string; // "▲ Có thể tăng"
+  short: string; // for the one-sentence answer
+  note: string;
+  why: string;
+  quiet: string; // reason, only for quiet / unknown
+  facts: { world: string; lag: string; hist: string };
+}
+
+export interface GroupStats {
+  yard_pct: number | null; // group yard index change (median of re-quoted items)
+  yard_from: string | null; // no quote before the period start: measured from this first quote inside
+  world_pct: number | null; // in VND when FX history exists
+  world_from: string | null; // world series starts inside the period
+  world_fx: boolean; // false = % in the series' own currency (no recent FX rate)
+  change_days: number;
+}
+
+export interface ChartSummary {
+  quotes: number; // main item quotes inside the period
+  yard_first: number | null;
+  yard_last: number | null;
+  yard_pct: number | null; // main item, null with fewer than 2 quotes
+  world_first: number | null; // in the series' own unit, as drawn
+  world_last: number | null;
+  world_pct: number | null;
+  world_from: string | null;
+  direction: BandKind | null;
+}
+
+export interface GroupPeriod extends GroupStats {
+  label: string;
+  start: string;
+  end: string;
+  prev_start: string;
+  prev: GroupStats;
+  chart: ChartSummary;
+}
+
+/** unknown: world "?"; flat: world < 1%; yard_flat: world moved but the yard did not (< 0,5%). */
+export type BandKind = "same" | "opp" | "flat" | "yard_flat" | "unknown";
+
+export interface Band {
+  from: string; // previous quote day (the numbers cover from → to)
+  to: string;
+  world_pct: number | null;
+  yard_pct: number;
+  kind: BandKind;
+}
+
+export interface GroupItemRow {
+  item: string;
+  slug: string;
+  unit: string;
+  last_day: string;
+  last_price: number;
+  prev_price: number | null;
+  change_pct: number | null;
+}
+
+export interface Group {
+  key: string;
+  name: string;
+  driver: string;
+  world_label: string;
+  world_unit: string;
+  main: string; // main item = the one quoted most often; the group follows it
+  main_slug: string;
+  unit: string;
+  since: { pct: number | null; fx_included: boolean; reason: string; day: string };
+  outlook: Record<string, GroupOutlook>; // key = horizon in days
+  lag: { median: number; min: number; max: number } | null;
+  match: [number, number];
+  trust: { n: number; target: number; level: string };
+  track: Record<string, HorizonScore>;
+  bands: Band[];
+  items: GroupItemRow[];
+  periods: Record<string, GroupPeriod>; // keys: see PERIOD_KEYS in lib/group-view.ts
+}
+
 export interface SiteData {
-  schema_version: 2;
+  schema_version: 3;
+  lean_pct: number;
+  groups: Group[];
   horizons: number[];
   market: MarketRow[];
   generated_at: string;
@@ -130,7 +220,7 @@ export function getSiteData(): SiteData {
   if (cache) return cache;
   const file = process.env.SITE_DATA_FILE || path.join(process.cwd(), "..", "data", "site-data.json");
   const data = JSON.parse(readFileSync(file, "utf-8")) as SiteData;
-  if (data.schema_version !== 2) {
+  if (data.schema_version !== 3) {
     throw new Error(`site-data.json schema_version ${data.schema_version} is not supported`);
   }
   cache = data;

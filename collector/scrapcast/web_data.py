@@ -1,4 +1,4 @@
-"""Data contract for the Next.js web app: data/site-data.json (schema_version 1).
+"""Data contract for the Next.js web app: data/site-data.json (schema_version 3).
 
 Python computes every number (moves, signals, evidence); the web app only displays.
 On top of the card data from site_data.build() it adds:
@@ -14,10 +14,10 @@ import unicodedata
 from datetime import date, timedelta
 from pathlib import Path
 
-from scrapcast import config, evidence_report, signal_log, site_data
+from scrapcast import config, evidence_report, group_data, signal_log, site_data
 from scrapcast import world_moves as wm
 
-SCHEMA_VERSION = 2          # 2: + market, signals, horizon_scores
+SCHEMA_VERSION = 3          # 2: + market, signals, horizon_scores · 3: + groups
 RECENT_SIGNALS = 30
 HISTORY_DAYS = 400
 WEB_DATA_FILE = config.DATA_DIR / "site-data.json"
@@ -113,6 +113,8 @@ def build(series: dict[str, list[tuple[str, float]]], problems: list[str], rows:
     first_yard = min((p[0][0] for p in series.values() if p), default=None)
     data["world_series"] = _world_series(rows, today, first_yard)
     data["market"] = _market(data["world_series"], rows)
+    data["lean_pct"] = config.LEAN_PCT
+    data["groups"] = group_data.build(data["items"], data["world_series"], rows, data["today"])
     return data
 
 

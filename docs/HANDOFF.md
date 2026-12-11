@@ -8,8 +8,8 @@
 "Quyết định đã chốt", "Bẫy đã biết"), rồi docs/plans/261210-1515-phase-1-collector-evidence-alert/plan.md.
 
 Bước 1 — Kiểm tra máy (chỉ đọc):
-- (cd collector && ../.venv/bin/python -m pytest -q)  → kỳ vọng 109 test xanh
-- (cd web && npm test)  → kỳ vọng 8 test xanh (web chưa `npm ci` trên máy này thì lint chưa chạy được; báo cho tôi, đừng tự cài)
+- (cd collector && ../.venv/bin/python -m pytest -q)  → kỳ vọng 126 test xanh
+- (cd web && npm test)  → kỳ vọng 14 test xanh; `npm run lint` chạy được (12-11 đã có gói npm trên máy)
 - git status + git log --oneline -8, so với mục "Trạng thái" trong HANDOFF.
 
 Bước 2 — Kiểm tra phase 8 đã lên chưa (tối 10/12 tôi chạy backfill trên máy rồi định commit + push):
@@ -29,7 +29,7 @@ Bước 4 — Tóm tắt cho tôi: đang ở đâu, cái gì OK / chưa OK (kèm
 Quy tắc: không bao giờ git commit/push (chuẩn bị lệnh cho tôi tự chạy); không ghi vào Google Sheet (đưa tôi dòng để dán);
 làm theo Research → Plan → tôi duyệt → mới code; không bịa số liệu ("?" / "chưa đủ dữ liệu");
 lệnh đưa tôi chạy trong zsh KHÔNG được có chú thích "#" (zsh hiểu nhầm chữ "if" trong chú thích).
-Phase 9 (trang báo cáo theo nhóm) CHƯA làm — chỉ có mockup docs/plans/.../phase-09-mockup.html + plan nháp; đừng code khi tôi chưa bảo.
+Phase 9 (trang báo cáo theo nhóm) code xong 12-11 — xem "Trạng thái" + phase-09-group-report-ui.md (Progress).
 
 Việc tôi muốn làm hôm nay: <ghi vào đây — gợi ý: (a) xác nhận phase 8 + deploy OK; (b) cập nhật mockup phase 9 bằng dữ liệu
 mới (ĐÃ làm 12-10 23:1x, mockup đã dùng dữ liệu sau backfill); (b2) kiểm tra Brent FRED 08/12 vs Yahoo (O8, xem "Việc tiếp theo"); (c) bắt đầu phase 9 sau khi trả lời 3 câu hỏi mở cuối phase-09-group-report-ui.md>
@@ -55,6 +55,12 @@ Repo trên máy nằm ở `~/Documents/scrapcast` (không phải `~/Documents/Mi
 - **Phase 10 code xong (chưa commit):** collect hằng ngày lấy `yahoo:BZ=F`; `backfill` lấy thêm lịch sử 1 năm (1 request). Thử thật vào file tạm: 236 dòng 01-02 → 12-09.
   User cần: pull lượt bot → chạy `backfill --from 2026-01-02` → commit cả `data/`.
 
+- **Đã push 12-11:** `354d42d` (sửa nhỏ tỷ giá) + `75b71d9` (phase 10, Yahoo BZ=F + lịch sử 236 dòng); run 48700615369 build + deploy ✓;
+  web hết "(chưa tính tỷ giá)", chip "Dầu Brent (Yahoo)" xanh. Lượt bot tay 11/12 (`2f8f548`) → `data/signals.csv` có 13 dòng đầu tiên.
+- **Phase 9 code xong 12-11 (chưa commit):** trang chủ = báo cáo theo nhóm (dự kiến 3/5/7/10 ngày, kỳ nhìn lại, biểu đồ giá thật có chấm
+  giá vựa, bảng nhóm); "Thị trường hôm nay" sang `/sources/`; `site-data.json` schema **3** (Python + web phải lên CÙNG một push).
+  Review xong, đã sửa 8 lỗi (xem plan). SHFE trên biểu đồ giờ neo vào giá thật mới nhất (back-adjust). Chưa bấm thử chuyển tab/kỳ.
+
 ### Trạng thái 2026-12-10 tối
 
 | | |
@@ -76,8 +82,8 @@ Giai đoạn (chi tiết: `docs/plans/261210-1515-phase-1-collector-evidence-ale
 | 6 | Web Next.js trong `web/` | **đang chạy** trên GitHub Pages |
 | 7 | Nhật ký tín hiệu + chấm 3/5/7/10 ngày | **đã push**; `data/signals.csv` bắt đầu từ lượt 06:30 đầu tiên |
 | 8 | Lấy bù SHFE 2026 + lịch sử tỷ giá (`phase-08-…md`) | **xong + đã push `bc5c6e6`** (backfill 0 lỗi sau 1 lần chạy lại; 105 test xanh) |
-| 9 | Trang báo cáo theo nhóm (`phase-09-…md`) | **chưa làm** — chỉ có mockup + plan nháp |
-| 10 | Lưu Yahoo Brent BZ=F, chỉ dữ liệu (`phase-10-…md`, O8) | **code xong 12-11**, chờ user backfill + push |
+| 9 | Trang báo cáo theo nhóm (`phase-09-…md`) | **code xong 12-11** (chưa push): trang chủ mới theo nhóm, `site-data.json` schema 3 |
+| 10 | Lưu Yahoo Brent BZ=F, chỉ dữ liệu (`phase-10-…md`, O8) | **xong + đã push** `75b71d9` (12-11) |
 
 Phase 8 (12-10): tỷ giá chuyển sang API web Vietcombank theo ngày (`sources/vietcombank_history.py`), chỉ lưu
 **giá bán cuối ngày của ngày đã qua**; bỏ nguồn XML (giá trong ngày). Lệnh mới `backfill --from`. Đã thử thật
@@ -105,9 +111,9 @@ Không tính vào chấm 3/5/7/10 ngày (nhật ký tín hiệu bắt đầu 11/
   `vietcombank:2026-12-10`, chip SHFE + VCB xanh.
 - **12/12 06:30:** xem lịch có tự chạy không. Nếu hay bị bỏ (2–3 lần/tuần): đổi cron sang phút lẻ, vd `17 23 * * *` (GitHub khuyên tránh đầu giờ);
   vẫn bỏ → cron bên ngoài gọi `workflow_dispatch` (cần token/secret → lập plan).
-- **Commit sửa nhỏ 12-11** (`world_moves.py` + test + docs) — user tự commit/push; push sẽ chạy job web + deploy.
-- **Phase 10 (lưu Yahoo BZ=F):** code xong 12-11 → user chạy `backfill` + commit/push. Sau đó web có thêm chip nguồn "Dầu Brent (Yahoo)".
-  Dùng dữ liệu này ở Giai đoạn 2–3 (so FRED vs Yahoo cho Nhớt), không trước.
+- **Phase 9:** user bấm thử (`npm run dev`: đổi nhóm, kỳ, số ngày, sáng/tối) → commit + push (Python + web + `data/site-data.json` cùng lúc).
+  Sau push: kiểm job build/deploy xanh, trang chủ là bản theo nhóm. Ý tưởng để sau: "đã đúng x/y lần" mỗi thẻ (khi có điểm 3/5/7/10).
+- **Phase 10:** xong. Dùng dữ liệu BZ=F ở Giai đoạn 2–3 (so FRED vs Yahoo cho Nhớt), không trước.
 - ~~Sửa nhỏ: ẩn "(chưa tính tỷ giá)" khi % = 0~~ — xong 12-11 (sửa ở Python, không ở web).
 - ~~Kiểm tra Brent FRED quanh 08/12 (O8)~~ — **xong 12-11** (xem "Trạng thái"). Ghi chép gốc 12-10: FRED `DCOILBRENTEU` nhảy **+6,5% trong 1 ngày**
   (07/12 95,19 → 08/12 101,36) trong khi Yahoo BZ=F chỉ +1% (89,89 → 90,75). Cả đoạn 30/11 → 08/12: FRED **+2,2%** nhưng Yahoo **−5,1%**.
@@ -192,12 +198,12 @@ Push code → chỉ chạy job web + deploy (nhóm concurrency riêng, không hu
 
 ```sh
 cd ~/Documents/scrapcast/collector
-../.venv/bin/python -m pytest -q                      # 109 test Python
+../.venv/bin/python -m pytest -q                      # 126 test Python
 ../.venv/bin/python -m scrapcast.cli collect           # lấy giá thế giới (đụng site thật)
 ../.venv/bin/python -m scrapcast.cli backfill --from 2026-01-02   # lấy bù SHFE + tỷ giá (chạy 1 lần, ~30 phút, chạy lại được)
 ../.venv/bin/python -m scrapcast.cli report            # data/evidence.md
 ../.venv/bin/python -m scrapcast.cli site              # data/site-data.json
-cd ../web && npm test && npm run lint && npm run dev  # web: 8 test, xem ở localhost:3000
+cd ../web && npm test && npm run lint && npm run dev  # web: 14 test, xem ở localhost:3000
 PAGES_BASE_PATH=/scrapcast npx next build             # build giống GitHub Pages
 ```
 Không chạy `site --record-signals` trên máy (để bot ghi nhật ký `data/signals.csv`, tránh lệch).

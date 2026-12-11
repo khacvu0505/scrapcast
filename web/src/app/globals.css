@@ -18,6 +18,8 @@
   --line1: #2563eb;
   --line2: #9333ea;
   --line3: #c2410c;
+  --yard: #5b5bd6;
+  --world: #c2410c;
 }
 
 :root.dark {
@@ -36,6 +38,8 @@
   --line1: #60a5fa;
   --line2: #c084fc;
   --line3: #fb923c;
+  --yard: #8b8cf6;
+  --world: #fb923c;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -55,6 +59,8 @@
     --line1: #60a5fa;
     --line2: #c084fc;
     --line3: #fb923c;
+    --yard: #8b8cf6;
+    --world: #fb923c;
   }
 }
 
@@ -71,6 +77,8 @@
   --color-down-bg: var(--down-bg);
   --color-flat-fg: var(--flat-fg);
   --color-flat-bg: var(--flat-bg);
+  --color-yard: var(--yard);
+  --color-world: var(--world);
   --font-sans: var(--font-be-vietnam), system-ui, sans-serif;
 }
 

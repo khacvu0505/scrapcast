@@ -26,7 +26,7 @@ def test_contract_items_share_world_series_and_keep_evidence(tmp_path):
     rows = world_rows(dec(1, 19, lambda d: 100.0 if d < 12 else 95.0))
     series = {"Nhôm": [("2026-12-05", 55.0), ("2026-12-15", 52.0)], "Máy xô": [("2026-12-10", 50.0)]}
     data = web_data.build(series, ["row 3: skipped"], rows, tmp_path / "log.csv", NOW, tmp_path / "s.csv")
-    assert data["schema_version"] == 2 and data["skipped_count"] == 1
+    assert data["schema_version"] == 3 and data["skipped_count"] == 1
     assert list(data["world_series"]) == ["LME_AL_3M"]                          # stored once, shared
     s = data["world_series"]["LME_AL_3M"]
     assert s["label"] == "Nhôm LME" and s["unit"] == "USD/t" and s["points"][0] == ["2026-12-01", 100.0]
@@ -35,6 +35,12 @@ def test_contract_items_share_world_series_and_keep_evidence(tmp_path):
     assert "chart" not in nhom and nhom["crosses"] == ["SHFE_AL", "COMEX_ALI"]
     iv = nhom["intervals"][0]
     assert iv["change_pct"] == -5.45 and iv["world_pct"] == -5.0 and iv["match"] is True
+    # groups (phase 09): only groups with quoted items; aluminium follows Nhôm (2 quotes vs 1)
+    assert [g["key"] for g in data["groups"]] == ["al"]
+    al = data["groups"][0]
+    assert al["main"] == "Nhôm" and [i["item"] for i in al["items"]] == ["Nhôm", "Máy xô"]
+    assert set(al["outlook"]) == {"3", "5", "7", "10"} and set(al["periods"]) == {"7", "14", "30", "91", "ytd"}
+    assert al["bands"][0]["kind"] == "same" and data["lean_pct"] == 1.0
 
 
 def test_shfe_history_is_chained_across_roll(tmp_path):
@@ -43,7 +49,7 @@ def test_shfe_history_is_chained_across_roll(tmp_path):
             ("SHFE_RB", "2026-12-02"): {"value": "3090", "prev_value": "3090", "contract": "2710", "unit": "CNY/t"}}
     data = web_data.build({"Sắt": [("2026-12-10", 8.1)]}, [], rows, tmp_path / "l.csv", NOW, tmp_path / "s.csv")
     s = data["world_series"]["SHFE_RB"]
-    assert s["chained"] is True and [v for _, v in s["points"]] == [3000.0, 3000.0]   # no fake jump
+    assert s["chained"] is True and [v for _, v in s["points"]] == [3090.0, 3090.0]   # no fake jump; last = real
 
 
 def test_world_history_reaches_back_before_first_yard_price(tmp_path):
