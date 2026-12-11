@@ -673,3 +673,10 @@ run_at,source,status,rows,detail
 2026-12-11T08:17:20+00:00,yahoo:HG=F,OK,4,added=0 changed=0
 2026-12-11T08:17:20+00:00,yahoo:ALI=F,OK,4,added=0 changed=0
 2026-12-11T08:17:20+00:00,yahoo:BZ=F,OK,4,added=0 changed=0
+2026-12-11T08:33:01+00:00,westmetall:CU,OK,720,added=0 changed=0
+2026-12-11T08:33:02+00:00,westmetall:AL,OK,720,added=0 changed=0
+2026-12-11T08:33:04+00:00,westmetall:PB,OK,720,added=0 changed=0
+2026-12-11T08:33:04+00:00,fred:brent,OK,238,added=0 changed=0
+2026-12-11T08:33:04+00:00,yahoo:HG=F,OK,4,added=0 changed=0
+2026-12-11T08:33:04+00:00,yahoo:ALI=F,OK,4,added=0 changed=0
+2026-12-11T08:33:04+00:00,yahoo:BZ=F,OK,4,added=0 changed=0
