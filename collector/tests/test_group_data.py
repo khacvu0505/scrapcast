@@ -53,7 +53,13 @@ def test_outlook_texts_say_why():
     o = gd.outlook(card("Nhôm", [("2026-12-05", 53)], pct=-2.4, lag=lag, win=(2, 3)), "Nhôm LME", 3, TODAY)
     assert o["why"] == ("Nhôm LME giảm 2,4% từ lần vựa báo giá Nhôm 05/12. Vựa thường đổi sau 10–13 ngày. "
                         "Trước đây đi cùng chiều thế giới 2/3 lần. 3 ngày có thể chưa đủ.")
-    assert o["facts"] == {"world": "Nhôm LME ↓ 2,4% từ 05/12", "lag": "10–13 ngày", "hist": "cùng chiều 2/3"}
+    assert o["facts"] == {"world": "Nhôm LME ↓ 2,4% từ 05/12", "fx": "", "lag": "10–13 ngày", "hist": "cùng chiều 2/3"}
+    # with the USD / FX split: the why sentence says what part is the exchange rate
+    c = card("Nhôm", [("2026-12-05", 53)], pct=-1.4, lag=lag)
+    c["since_last"].update(pct_src=-1.6, fx_pct=0.2)
+    o = gd.outlook(c, "Nhôm LME", 3, TODAY, "USD")
+    assert o["facts"]["fx"] == "USD −1,6% · tỷ giá +0,2%"
+    assert o["why"].startswith("Nhôm LME giảm 1,4% theo VND (USD −1,6% · tỷ giá +0,2%) từ lần vựa báo giá Nhôm 05/12.")
     fresh = gd.outlook(card("Sắt", [(TODAY, 8.1)], pct=0.0, reason="không có phiên giao dịch nào ở giữa"),
                        "Thép SHFE", 3, TODAY)
     assert fresh["quiet"] == "vựa vừa báo giá hôm nay (11/12)"
@@ -80,9 +86,20 @@ def test_yard_change_from_first_quote_inside_and_none_for_one_quote():
 
 def test_world_change_starts_late_when_series_starts_inside_the_period():
     pts = [Point(f"2026-12-{d:02d}", v, unit="USD/t") for d, v in [(7, 100), (8, 101), (9, 102), (10, 103)]]
-    pct, start, fx = gd._world_change(pts, "LME_AL_3M", "2026-11-01", "2026-12-10", rows={})
-    assert start == "2026-12-07" and pct == pytest.approx(3.0) and fx is False   # no FX rows: not in VND
-    assert gd._world_change(pts, "LME_AL_3M", "2026-12-07", "2026-12-10", rows={})[:2] == (pytest.approx(3.0), None)
+    w = gd._world_change(pts, "LME_AL_3M", "2026-11-01", "2026-12-10", rows={})
+    assert w["world_from"] == "2026-12-07" and w["world_pct"] == pytest.approx(3.0)
+    assert w["world_fx"] is False and w["world_src_pct"] is None        # no FX rows: not in VND, no split
+    w = gd._world_change(pts, "LME_AL_3M", "2026-12-07", "2026-12-10", rows={})
+    assert (w["world_pct"], w["world_from"]) == (pytest.approx(3.0), None)
+
+
+def test_world_change_splits_usd_and_exchange_rate():
+    pts = [Point(f"2026-12-{d:02d}", v, unit="USD/t") for d, v in [(7, 100), (8, 101), (9, 102), (10, 103)]]
+    fx = {("USDVND_VCB_SELL", "2026-12-07"): {"value": "26000"}, ("USDVND_VCB_SELL", "2026-12-10"): {"value": "26260"}}
+    w = gd._world_change(pts, "LME_AL_3M", "2026-12-07", "2026-12-10", rows=fx)
+    assert w["world_fx"] and w["world_src_pct"] == pytest.approx(3.0) and w["world_fx_pct"] == pytest.approx(1.0)
+    assert w["world_pct"] == pytest.approx((1.03 * 1.01 - 1) * 100, abs=0.01)   # (1 + vnd) = (1 + usd)(1 + fx)
+    assert gd.fx_note(-8.22, 1.32, "USD") == "USD −8,2% · tỷ giá +1,3%" and gd.fx_note(None, None, "USD") == ""
 
 
 def test_chart_summary_direction_and_single_quote():

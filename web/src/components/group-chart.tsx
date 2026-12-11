@@ -235,7 +235,8 @@ export function GroupChart({ group, world, yards, period, horizon }: {
           Từ lần báo giá cuối ({dm(group.since.day)}) đến nay
         </span>{" "}
         {group.since.pct === null ? o.quiet
-          : <>{world.label} <strong className={toneOf(group.since.pct)}>{signed(group.since.pct)}</strong> → {noIcon(o.label)}</>}
+          : <>{world.label} <strong className={toneOf(group.since.pct)}>{signed(group.since.pct)}</strong>
+            {group.since.fx_note && <span className="text-xs text-fg2"> (theo VND: {group.since.fx_note})</span>} → {noIcon(o.label)}</>}
       </p>
       <p className="mt-2.5 text-sm font-semibold">
         {world.label} ({world.unit}) · chấm = vựa báo giá {group.main} ({group.unit})

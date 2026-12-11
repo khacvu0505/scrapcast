@@ -123,7 +123,7 @@ export interface GroupOutlook {
   note: string;
   why: string;
   quiet: string; // reason, only for quiet / unknown
-  facts: { world: string; lag: string; hist: string };
+  facts: { world: string; fx: string; lag: string; hist: string }; // fx: "USD −1,6% · tỷ giá +0,2%" or ""
 }
 
 export interface GroupStats {
@@ -132,6 +132,8 @@ export interface GroupStats {
   world_pct: number | null; // in VND when FX history exists
   world_from: string | null; // world series starts inside the period
   world_fx: boolean; // false = % in the series' own currency (no recent FX rate)
+  world_src_pct: number | null; // same move in USD / CNY (null when not in VND)
+  world_fx_pct: number | null; // exchange-rate part: (1 + world_pct) = (1 + src)(1 + fx)
   change_days: number;
 }
 
@@ -186,7 +188,10 @@ export interface Group {
   main: string; // main item = the one quoted most often; the group follows it
   main_slug: string;
   unit: string;
-  since: { pct: number | null; fx_included: boolean; reason: string; day: string };
+  since: {
+    pct: number | null; fx_included: boolean; reason: string; day: string;
+    pct_src: number | null; fx_pct: number | null; fx_note: string; // fx_note: "USD −1,1% · tỷ giá −0,4%" or ""
+  };
   outlook: Record<string, GroupOutlook>; // key = horizon in days
   lag: { median: number; min: number; max: number } | null;
   match: [number, number];

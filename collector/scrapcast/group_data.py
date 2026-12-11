@@ -14,6 +14,7 @@ from statistics import median
 
 from scrapcast import config, signal_log
 from scrapcast import world_moves as wm
+from scrapcast.site_data import split_fx
 
 PERIODS = (("7", "7 ngày", 7), ("14", "14 ngày", 14), ("30", "30 ngày", 30), ("91", "3 tháng", 91),
            ("ytd", "Từ đầu năm", None))
@@ -58,6 +59,11 @@ def kind(world_pct: float | None, yard_pct: float | None) -> str:
     return "same" if ws == ys else "opp"
 
 
+def fx_note(src: float | None, fx: float | None, ccy: str) -> str:
+    """ "USD −1,6% · tỷ giá +0,2%" — empty when the move is not in VND."""
+    return "" if src is None or fx is None else f"{ccy} {signed(src)} · tỷ giá {signed(fx)}"
+
+
 def _after(day: str) -> str:
     return (date.fromisoformat(day) + timedelta(days=1)).isoformat()
 
@@ -86,12 +92,14 @@ def _quiet_reason(since: dict, last_day: str, today: str, label: str, driver: st
     return f"thế giới đổi dưới {num(config.LEAN_PCT)}% từ lần báo giá cuối ({dm(last_day)})"
 
 
-def outlook(main: dict, label: str, h: int, today: str) -> dict:
+def outlook(main: dict, label: str, h: int, today: str, ccy: str = "USD") -> dict:
     """Direction for the next h days from the main item's world move since its last quote."""
     since, ev, last = main["since_last"], main["evidence"], main["last_day"]
     lag, (hits, n_win) = ev["lag"], ev["window_match"]
     p = since["pct"]
+    note = fx_note(since.get("pct_src"), since.get("fx_pct"), ccy)
     facts = {"world": "?" if p is None else f"{label} {'↑' if p >= 0 else '↓'} {num(abs(p))}% từ {dm(last)}",
+             "fx": note,
              "lag": f"{lag['min']}–{lag['max']} ngày" if lag else "chưa biết",
              "hist": f"cùng chiều {hits}/{n_win}" if n_win else "chưa có"}
     out = {"dir": 0, "facts": facts, "note": "", "short": "", "quiet": ""}
@@ -103,7 +111,8 @@ def outlook(main: dict, label: str, h: int, today: str) -> dict:
                 "label": "Chưa đo được" if p is None else "→ Đứng yên", "quiet": reason, "why": why}
     d = 1 if p > 0 else -1
     word = "tăng" if d > 0 else "giảm"
-    base = f"{label} {word} {num(abs(p))}% từ lần vựa báo giá {main['item']} {dm(last)}."
+    vnd_txt = f" theo VND ({note})" if note else ""
+    base = f"{label} {word} {num(abs(p))}%{vnd_txt} từ lần vựa báo giá {main['item']} {dm(last)}."
     lag_txt = f" Vựa thường đổi sau {lag['min']}–{lag['max']} ngày." if lag else " Chưa biết vựa thường chậm bao lâu."
     hist_txt = f" Trước đây đi cùng chiều thế giới {hits}/{n_win} lần." if n_win else ""
     if abs(p) < config.ALERT_THRESHOLD_PCT:
@@ -158,27 +167,28 @@ def _yard_change(index, start: str, end: str) -> tuple[float | None, str | None]
     return round((y1[1] / y0[1] - 1) * 100, 2), yard_from
 
 
-def _world_change(points: list[wm.Point], driver: str, start: str, end: str,
-                  rows: dict) -> tuple[float | None, str | None, bool]:
-    """World % (VND when FX exists: third value) from what was known at start to what is known at end;
-    a series starting inside the period is measured from its first value (returned day)."""
+def _world_change(points: list[wm.Point], driver: str, start: str, end: str, rows: dict) -> dict:
+    """World % (VND when FX exists) from what was known at start to what is known at end, plus the same move
+    in the series' own currency and the FX part; a series starting inside the period is measured from its
+    first value (world_from)."""
     chained = driver.startswith("SHFE_")
-    m = wm.move(points, _after(start), _after(end), chained=chained, fx_rows=rows)
-    world_from = None
+    begin, world_from = start, None
+    m = wm.move(points, _after(begin), _after(end), chained=chained, fx_rows=rows)
     if m.pct is None and wm.last_index_before(points, _after(start)) is None:
         first = next((p for p in points if start < p.day <= end), None)
         if first:
-            world_from = first.day
-            m = wm.move(points, _after(first.day), _after(end), chained=chained, fx_rows=rows)
-    return (None if m.pct is None else round(m.pct, 2)), world_from, m.fx_included
+            begin = world_from = first.day
+            m = wm.move(points, _after(begin), _after(end), chained=chained, fx_rows=rows)
+    src, fx = split_fx(m, wm.move(points, _after(begin), _after(end), chained=chained))
+    return {"world_pct": None if m.pct is None else round(m.pct, 2), "world_from": world_from,
+            "world_fx": m.fx_included, "world_src_pct": src, "world_fx_pct": fx}
 
 
 def _stats(index, points, driver, start, end, rows) -> dict:
     yard_pct, yard_from = _yard_change(index, start, end)
-    world_pct, world_from, world_fx = _world_change(points, driver, start, end, rows)
     days = sum(1 for d, _, s in index if start < d <= end and s is not None and abs(s) >= config.NOISE_FLOOR_PCT)
-    return {"yard_pct": yard_pct, "yard_from": yard_from, "world_pct": world_pct, "world_from": world_from,
-            "world_fx": world_fx, "change_days": days}
+    return {"yard_pct": yard_pct, "yard_from": yard_from, **_world_change(points, driver, start, end, rows),
+            "change_days": days}
 
 
 def _at(points: list[list], day: str):
@@ -225,6 +235,7 @@ def _item_row(c: dict) -> dict:
 def build_group(key: str, name: str, cards: list[dict], world: dict, rows: dict, today: str) -> dict:
     main = main_item(cards)
     driver, label = main["driver"], world["label"]
+    ccy = world["unit"].split("/")[0]
     points = wm.load_points(rows, driver)
     index = yard_index(cards)
     periods = {}
@@ -239,8 +250,10 @@ def build_group(key: str, name: str, cards: list[dict], world: dict, rows: dict,
     n_changes = main["evidence"]["changes"]
     return {"key": key, "name": name, "driver": driver, "world_label": label, "world_unit": world["unit"],
             "main": main["item"], "main_slug": main["slug"], "unit": main["unit"],
-            "since": {**{k: main["since_last"][k] for k in ("pct", "fx_included", "reason")}, "day": main["last_day"]},
-            "outlook": {str(h): outlook(main, label, h, today) for h in signal_log.HORIZONS},
+            "since": {**{k: main["since_last"].get(k) for k in ("pct", "fx_included", "reason", "pct_src", "fx_pct")},
+                      "day": main["last_day"], "fx_note": fx_note(main["since_last"].get("pct_src"),
+                                                                  main["since_last"].get("fx_pct"), ccy)},
+            "outlook": {str(h): outlook(main, label, h, today, ccy) for h in signal_log.HORIZONS},
             "lag": main["evidence"]["lag"], "match": main["evidence"]["window_match"],
             "trust": {"n": n_changes, "target": config.EVIDENCE_TARGETS[0], "level": trust(n_changes)},
             "track": main.get("horizon_scores", {}), "bands": _bands(main),

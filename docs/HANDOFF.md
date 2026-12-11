@@ -8,8 +8,8 @@
 "Quyết định đã chốt", "Bẫy đã biết"), rồi docs/plans/261210-1515-phase-1-collector-evidence-alert/plan.md.
 
 Bước 1 — Kiểm tra máy (chỉ đọc):
-- (cd collector && ../.venv/bin/python -m pytest -q)  → kỳ vọng 126 test xanh
-- (cd web && npm test)  → kỳ vọng 14 test xanh; `npm run lint` chạy được (12-11 đã có gói npm trên máy)
+- (cd collector && ../.venv/bin/python -m pytest -q)  → kỳ vọng 127 test xanh
+- (cd web && npm test)  → kỳ vọng 15 test xanh; `npm run lint` chạy được (12-11 đã có gói npm trên máy)
 - git status + git log --oneline -8, so với mục "Trạng thái" trong HANDOFF.
 
 Bước 2 — Kiểm tra phase 8 đã lên chưa (tối 10/12 tôi chạy backfill trên máy rồi định commit + push):
@@ -84,7 +84,8 @@ Giai đoạn (chi tiết: `docs/plans/261210-1515-phase-1-collector-evidence-ale
 | 8 | Lấy bù SHFE 2026 + lịch sử tỷ giá (`phase-08-…md`) | **xong + đã push `bc5c6e6`** (backfill 0 lỗi sau 1 lần chạy lại; 105 test xanh) |
 | 9 | Trang báo cáo theo nhóm (`phase-09-…md`) | **xong + đã push `f0d1340`** (12-11, deploy ✓) |
 | 11 | Link Vercel (`phase-11-…md`) | **chạy 12-11:** https://scrapcastcheck.vercel.app/ — còn kiểm: commit bot 12/12 có tự deploy không |
-| 12 | Phóng to / kéo biểu đồ nhóm (`phase-12-…md`) | **code xong 12-11** (chưa push): cuộn = phóng, kéo = di chuyển, nút "Đặt lại"; gói `chartjs-plugin-zoom` 3.0.2 |
+| 12 | Phóng to / kéo biểu đồ nhóm (`phase-12-…md`) | **xong + đã push `10b311e`** (12-11): cuộn = phóng, kéo = di chuyển, nút "Đặt lại"; gói `chartjs-plugin-zoom` 3.0.2 |
+| — | Tách phần tỷ giá trên web (12-11, sửa nhỏ, chưa push) | "USD −8,2% · tỷ giá +1,3%" dưới % theo VND: thẻ dự kiến, dòng "Từ lần báo giá cuối", cột Giá thế giới. `site_data.split_fx`: (1+VND) = (1+USD)(1+tỷ giá), chính xác |
 | 10 | Lưu Yahoo Brent BZ=F, chỉ dữ liệu (`phase-10-…md`, O8) | **xong + đã push** `75b71d9` (12-11) |
 
 Phase 8 (12-10): tỷ giá chuyển sang API web Vietcombank theo ngày (`sources/vietcombank_history.py`), chỉ lưu
@@ -115,7 +116,6 @@ Không tính vào chấm 3/5/7/10 ngày (nhật ký tín hiệu bắt đầu 11/
   vẫn bỏ → cron bên ngoài gọi `workflow_dispatch` (cần token/secret → lập plan).
 - **Phase 9:** user bấm thử (`npm run dev`: đổi nhóm, kỳ, số ngày, sáng/tối) → commit + push (Python + web + `data/site-data.json` cùng lúc).
   Sau push: kiểm job build/deploy xanh, trang chủ là bản theo nhóm. Ý tưởng để sau: "đã đúng x/y lần" mỗi thẻ (khi có điểm 3/5/7/10).
-- **Phase 12 (zoom biểu đồ):** user thử trên điện thoại thật (chụm 2 ngón, vuốt ngang/dọc) → commit + push.
 - **Phase 10:** xong. Dùng dữ liệu BZ=F ở Giai đoạn 2–3 (so FRED vs Yahoo cho Nhớt), không trước.
 - ~~Sửa nhỏ: ẩn "(chưa tính tỷ giá)" khi % = 0~~ — xong 12-11 (sửa ở Python, không ở web).
 - ~~Kiểm tra Brent FRED quanh 08/12 (O8)~~ — **xong 12-11** (xem "Trạng thái"). Ghi chép gốc 12-10: FRED `DCOILBRENTEU` nhảy **+6,5% trong 1 ngày**
@@ -127,6 +127,8 @@ Không tính vào chấm 3/5/7/10 ngày (nhật ký tín hiệu bắt đầu 11/
 - **~17/12:** user gửi giá nhôm vựa mới → kiểm tra dự đoán "giữ 53 hoặc xuống 52, không tăng" (đưa ra 10/12, world −1,1% từ 05/12).
 - **28–31/12 (bắt buộc):** phải có ít nhất 1 lần `collect` chạy (Westmetall chỉ hiện năm hiện tại). Workflow hằng ngày lo việc này nếu nó vẫn chạy.
 - **~02–03/2027 (≥ 15 lần đổi giá / nhóm):** làm **Giai đoạn 2–3** của "Lộ trình tăng độ chính xác" bên dưới; xem lại O1–O8 trong plan.md (sau backfill đo được O1 nhôm vs SHFE).
+- **Mùa Tết (user 12-11: đợi thêm dữ liệu, làm sau):** chưa đưa vào thuật toán (chưa có giá vựa Tết năm nào). Khi làm: (1) nhập giá vựa Tết các năm trước nếu user có;
+  (2) đánh dấu cửa sổ Tết trên dữ liệu (chỉ ghi, không đổi luật) — muốn đo Tết 2027 (≈ 06/02/2027, chưa kiểm lịch) thì cần làm trước ~giữa 01/2027; (3) chỉ thêm luật khi backtest thấy rõ (Giai đoạn 3).
 - Để sau: cảnh báo Telegram, nguồn đối chiếu cho dầu Brent (O8), giá thép nội địa (nếu dữ liệu sắt cần).
 
 ## Lộ trình tăng độ chính xác dự đoán (user chốt 12-10)
@@ -164,6 +166,7 @@ trên cùng các lần; ghi lại mọi thay đổi (ngày, lý do, số liệu 
 ## Quyết định đã chốt (đừng hỏi lại)
 
 - Mục đích: giúp user **quyết định khi nào bán** phế liệu (xe máy rã). Không phải lời khuyên mua bán.
+- Tác nhân **không đo được** (nhà máy khát hàng cục bộ, chính sách nhập khẩu / tắc cảng): **bỏ qua** (user 12-11). Không đoán, không ghi lý do thay vựa. Tỷ giá đã tính (VND từ phase 8); độ trễ đã đo (lag). Giá xăng dầu / thép nội địa vẫn ở danh sách "để sau".
 - **Giá vựa nhập trong Google Sheet** (mỗi ngày hoặc vài ngày/lần), **chỉ cần ngày, mặt hàng, giá**; nguồn không bắt buộc. Tin "đã thu hồi" → bỏ qua. Sheet để quyền "ai có link cũng sửa" (user chọn giữ nguyên, đừng nhắc lại trừ khi thấy dữ liệu bị phá).
 - **Không database**, không login, không OpenAI/LLM, không tin tức RSS, không Zustand, không cron route, không form nhập giá, không nút "Chạy dự báo ngay".
 - Mốc dự báo chỉ **3 / 5 / 7 / 10 ngày** (tối đa 10). Ngưỡng tín hiệu **±2%**. Nhiễu vựa < 0,5% = không đổi.
@@ -201,12 +204,12 @@ Push code → chỉ chạy job web + deploy (nhóm concurrency riêng, không hu
 
 ```sh
 cd ~/Documents/scrapcast/collector
-../.venv/bin/python -m pytest -q                      # 126 test Python
+../.venv/bin/python -m pytest -q                      # 127 test Python
 ../.venv/bin/python -m scrapcast.cli collect           # lấy giá thế giới (đụng site thật)
 ../.venv/bin/python -m scrapcast.cli backfill --from 2026-01-02   # lấy bù SHFE + tỷ giá (chạy 1 lần, ~30 phút, chạy lại được)
 ../.venv/bin/python -m scrapcast.cli report            # data/evidence.md
 ../.venv/bin/python -m scrapcast.cli site              # data/site-data.json
-cd ../web && npm test && npm run lint && npm run dev  # web: 14 test, xem ở localhost:3000
+cd ../web && npm test && npm run lint && npm run dev  # web: 15 test, xem ở localhost:3000
 PAGES_BASE_PATH=/scrapcast npx next build             # build giống GitHub Pages
 ```
 Không chạy `site --record-signals` trên máy (để bot ghi nhật ký `data/signals.csv`, tránh lệch).

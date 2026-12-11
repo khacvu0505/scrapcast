@@ -72,7 +72,8 @@ export function OutlookPanel({ groups, horizons, horizon, today, onHorizon, onSe
                       <OutlookBadge bucket={o.bucket} label={o.label} />
                     </span>
                     <dl className="mt-1.5 grid grid-cols-[max-content_1fr] gap-x-2.5 gap-y-0.5 text-sm">
-                      <dt className="text-fg2">Thế giới</dt><dd>{o.facts.world}</dd>
+                      <dt className="text-fg2">Thế giới</dt>
+                      <dd>{o.facts.world}{o.facts.fx && <span className="block text-xs text-fg2">theo VND: {o.facts.fx}</span>}</dd>
                       <dt className="text-fg2">Vựa thường đổi sau</dt><dd>{o.facts.lag}</dd>
                       <dt className="text-fg2">Lần trước</dt><dd>{o.facts.hist}</dd>
                       <dt className="text-fg2">Độ tin</dt><dd>{g.trust.level} ({g.trust.n}/{g.trust.target})</dd>

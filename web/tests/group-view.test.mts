@@ -5,7 +5,7 @@ import { addDays, bandsIn, byColumn, clusterByGap, headline, quotesIn, valueAt, 
 import type { Bucket, Group, GroupOutlook, Point } from "../src/lib/site-data.ts";
 
 const out = (bucket: Bucket, extra: Partial<GroupOutlook> = {}): GroupOutlook => ({
-  bucket, dir: 0, label: "", short: "", note: "", why: "", quiet: "", facts: { world: "", lag: "", hist: "" }, ...extra,
+  bucket, dir: 0, label: "", short: "", note: "", why: "", quiet: "", facts: { world: "", fx: "", lag: "", hist: "" }, ...extra,
 });
 const group = (name: string, o: GroupOutlook) => ({ name, key: name, outlook: { "3": o } }) as unknown as Group;
 

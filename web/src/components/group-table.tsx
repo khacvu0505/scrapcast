@@ -61,6 +61,9 @@ export function GroupTable({ groups, horizon, period, compare, open, selected, o
                     <Delta x={p.world_pct} />
                     {p.world_from && <Prev>chỉ có từ {dm(p.world_from)}</Prev>}
                     {p.world_pct !== null && !p.world_fx && <Prev>theo giá gốc (thiếu tỷ giá)</Prev>}
+                    {p.world_src_pct !== null && p.world_fx_pct !== null && (
+                      <Prev>{g.world_unit.split("/")[0]} {signed(p.world_src_pct)} · tỷ giá {signed(p.world_fx_pct)}</Prev>
+                    )}
                     {prev && <Prev>kỳ trước: {prev.world_pct === null ? "?" : `${num(prev.world_pct)}%`}</Prev>}
                   </td>
                   <td className="p-2.5 text-left">
