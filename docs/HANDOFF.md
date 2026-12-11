@@ -42,7 +42,7 @@ Repo trên máy nằm ở `~/Documents/scrapcast` (không phải `~/Documents/Mi
 
 ## Trạng thái (2026-12-11 chiều)
 
-**Phase 13 code xong 12-11 chiều (CHƯA commit)** — mục "Dự kiến giá vựa — hôm nay, các ngày tới, và các lần trước" dưới bảng nhóm
+**Phase 13 xong + đã push 12-11 chiều** (`c6e6ad1` Python + `c475ae5` web/test/docs + `e571ade` mockup; lượt tay 48731288857 ✓ → bot `15a242b` schema 4; **đã thấy trên GitHub Pages và Vercel**) — mục "Dự kiến giá vựa — hôm nay, các ngày tới, và các lần trước" dưới bảng nhóm
 (plan `phase-13-prediction-history.md`, mockup v6 user duyệt; user chốt: đặt dưới bảng nhóm, **giữ dòng "tính lại"**, giữ chấm đúng/sai):
 - Python `history.py` (mới): dự kiến mỗi sáng của loại chính (tính lại, không nhìn trước; ngày có trong `signals.csv` cùng mốc = "bot đã ghi"),
   chấm mỗi lần vựa báo giá **1 lần / mỗi N** bằng dự kiến đúng N ngày trước, dòng "Chưa báo lại" + gợi ý thế giới (không tính điểm),
@@ -100,7 +100,7 @@ Giai đoạn (chi tiết: `docs/plans/261210-1515-phase-1-collector-evidence-ale
 | 12 | Phóng to / kéo biểu đồ nhóm (`phase-12-…md`) | **xong + đã push `10b311e`** (12-11): cuộn = phóng, kéo = di chuyển, nút "Đặt lại"; gói `chartjs-plugin-zoom` 3.0.2 |
 | — | Tách phần tỷ giá trên web (12-11, sửa nhỏ, chưa push) | "USD −8,2% · tỷ giá +1,3%" dưới % theo VND: thẻ dự kiến, dòng "Từ lần báo giá cuối", cột Giá thế giới. `site_data.split_fx`: (1+VND) = (1+USD)(1+tỷ giá), chính xác |
 | 10 | Lưu Yahoo Brent BZ=F, chỉ dữ liệu (`phase-10-…md`, O8) | **xong + đã push** `75b71d9` (12-11) |
-| 13 | Dự kiến hôm nay / các ngày tới / các lần trước + 3 mức mạnh (`phase-13-…md`) | **code xong 12-11, chưa commit** |
+| 13 | Dự kiến hôm nay / các ngày tới / các lần trước + 3 mức mạnh (`phase-13-…md`) | **xong + đã push** `c6e6ad1` + `c475ae5` (12-11), web ✓ |
 
 Phase 8 (12-10): tỷ giá chuyển sang API web Vietcombank theo ngày (`sources/vietcombank_history.py`), chỉ lưu
 **giá bán cuối ngày của ngày đã qua**; bỏ nguồn XML (giá trong ngày). Lệnh mới `backfill --from`. Đã thử thật
@@ -123,10 +123,9 @@ Không tính vào chấm 3/5/7/10 ngày (nhật ký tín hiệu bắt đầu 11/
 
 ## Việc tiếp theo & hạn chót
 
-Trạng thái 12-11 chiều: phase 13 chưa commit (đã push tới `5bc082d`). Web: https://scrapcastcheck.vercel.app/ · https://khacvu0505.github.io/scrapcast/
-
-- **Ngay sau khi push phase 13:** bấm **Run workflow** (hoặc đợi 06:30) → bot ghi `site-data.json` schema 4 → mục "Dự kiến giá vựa…"
-  hiện dưới bảng nhóm. Kiểm: Nhôm 3 ngày "1/3", badge "↘ Giảm nhẹ" viền đứt đỏ, dòng "Chưa báo lại" có ô gợi ý.
+Trạng thái 12-11 chiều: phase 13 đã push và chạy trên web (bot `15a242b`). Web: https://scrapcastcheck.vercel.app/ · https://khacvu0505.github.io/scrapcast/
+Bài học 12-11: lệnh `git add` dài bị cắt khi dán → commit thiếu file, CI fail ở test (deploy bị bỏ, web không hỏng). Đưa lệnh git thành nhiều dòng ngắn.
+Vercel **đã tự deploy theo commit bot** (lượt tay 11/12 → trang có schema 4) → việc (2) ngày 12/12 coi như đã kiểm.
 
 - **Hằng ngày (user):** nhập Sheet **mọi lần báo giá, kể cả không đổi**, đúng ngày nghe giá, ưu tiên 5 loại chính, cố định 1 vựa nếu được.
 - **12/12 sau 06:30:** (1) lượt `daily` có tự chạy theo lịch không (event `schedule`, commit "data: daily update 2026-12-12") — không thì bấm
