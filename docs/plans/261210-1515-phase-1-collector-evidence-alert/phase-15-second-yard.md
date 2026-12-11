@@ -21,7 +21,8 @@ User joined Hoàng Huân's price group (history from early 12/2026). Their price
 3. `web_data`: per item `others` = [{source, last_day, last_price, prev_day, prev_price, change_pct (vs ITS OWN previous)}];
    group item rows carry it too. Schema stays 4 (optional field).
 4. Web: "Hoàng Huân: 68,5 (10/12)" next to our yard price (group table item rows, item page).
-5. **Not yet:** scoring predictions or evidence on Hoàng Huân quotes — after 2–3 weeks, if they post regularly.
+5. **Never** (user 12-11): Hoàng Huân is reference only — the user is in that group temporarily and may be removed at any time.
+   No scoring / evidence on it, nothing that depends on it continuing. Measured 12-11 anyway: its Xingfa flips ±1 (range rounding).
 
 ## Order
 Code → tests → user pushes → **then** Claude appends the rows (an old-code bot run would mix the yards).

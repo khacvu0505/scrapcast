@@ -45,7 +45,8 @@ Repo trên máy nằm ở `~/Documents/scrapcast` (không phải `~/Documents/Mi
 **Phase 15 xong + đã push 12-11 (`7e06ed2`, run 48740320351 build + deploy ✓):** vựa thứ 2 **Phế liệu Hoàng Huân** (user vào nhóm báo giá, có giá từ đầu 12/2026, thấp hơn vựa mình
 ≈ 1 ở mọi loại khớp). `config.SEPARATE_SOURCES`: dòng Sheet có Nguồn = Hoàng Huân **không vào chuỗi giá chính** (mọi số, tín hiệu, điểm giữ nguyên —
 đã thử trên bản sao Sheet + 4 dòng: output giống hệt), chỉ hiện để so sánh ("vựa Hoàng Huân: 21 (10/12)" ở bảng nhóm + trang mặt hàng).
-Chưa chấm dự kiến theo vựa này (đợi 2–3 tuần). Plan `phase-15-second-yard.md`.
+**User 12-11: Hoàng Huân CHỈ ĐỂ THAM KHẢO** (user vào nhóm tạm, có thể bị kick bất cứ lúc nào) → **không** đưa vào chấm dự kiến / bằng chứng,
+không xây gì phụ thuộc vào nó; ngừng có giá thì dữ liệu cũ cứ để nguyên. Plan `phase-15-second-yard.md`.
 **Sheet:** sau khi code chạy, Claude đã thêm **20 dòng Hoàng Huân** (dòng 34–53: 28/11, 01/12, 05/12, 06/12, 10/12 × Xingfa · Bố · Bình tải · Bình Honda;
 khoảng giá lấy giữa, chữ gốc ở "Tin gốc"); đọc lại bằng bộ đọc của bot: 52 dòng, 0 lỗi, chuỗi giá vựa mình không đổi. Hiện trên web sau lượt bot tới.
 Giá Hoàng Huân mới (user gửi) → Claude thêm theo cùng quy tắc: Xingfa, Bố, "Lớn nhỏ a-b" = Bình tải a / Bình Honda b; bỏ Máy, Đà sạch, loại không theo dõi.
