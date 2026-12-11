@@ -40,9 +40,13 @@ Repo trên máy nằm ở `~/Documents/scrapcast` (không phải `~/Documents/Mi
 
 ---
 
-## Trạng thái (2026-12-11 chiều)
+## Trạng thái (2026-12-11 tối — hết session)
 
-**Mốc 1 ngày (12-11, CHƯA commit):** `signal_log.HORIZONS = (1, 3, 5, 7, 10)`; web mặc định vẫn 3 ngày. Thử trên dữ liệu thật: 1–2 ngày không đúng hơn 3 ngày
+**Mọi thứ đã push và chạy trên web** (code mới nhất `726b21e`, dữ liệu bot `fbc92b8` lúc 17:06 VN). Hôm nay: phase 13 (dự kiến + chấm đúng/sai,
+3 mức mạnh), phase 14 (trang chủ gọn), phase 15 (vựa Hoàng Huân — chỉ tham khảo), kỳ nhìn lại "3 ngày", mốc dự kiến "1 ngày", sửa nhật ký
+(lượt đầu trong ngày thắng), Sheet: Claude được thêm dòng (connector Google Sheets). 149 test Python, 15 test web xanh.
+
+**Mốc 1 ngày (12-11, đã push `726b21e`; lượt tay 48760464913 ✓ → bot `fbc92b8`, web có nút "1 ngày tới"):** `signal_log.HORIZONS = (1, 3, 5, 7, 10)`; web mặc định vẫn 3 ngày. Thử trên dữ liệu thật: 1–2 ngày không đúng hơn 3 ngày
 (Nhôm 1/4, Bình 3/6, Nhớt 1/4) nhưng trả lời thẳng câu "ngày mai thì sao" và hợp Bình (vựa chậm 1–2 ngày); 2 ngày bỏ (giống 1 và 3). Sửa nhỏ: thế giới 0% hiện "→ 0%" (trước là "↑ 0%").
 
 **Kỳ "3 ngày" (12-11, đã push `75fa426`, lượt tay 48758934562 ✓, web có nút 3 ngày):** user muốn vào lại sau 2–3 ngày biết giá đã lệch thế nào → thêm nút **3 ngày** vào "Khoảng thời gian"
@@ -156,7 +160,7 @@ Không tính vào chấm 3/5/7/10 ngày (nhật ký tín hiệu bắt đầu 11/
 
 ## Việc tiếp theo & hạn chót
 
-Trạng thái 12-11 chiều: phase 13 + 14 đã push và chạy trên web (phase 14 = `402b1c1`); docs mới nhất `9b545b8`. Web: https://scrapcastcheck.vercel.app/ · https://khacvu0505.github.io/scrapcast/
+Trạng thái 12-11 tối: hết session, mọi thứ đã push (code `726b21e`, bot `fbc92b8`). Web: https://scrapcastcheck.vercel.app/ · https://khacvu0505.github.io/scrapcast/
 Bài học 12-11: lệnh `git add` dài bị cắt khi dán → commit thiếu file, CI fail ở test (deploy bị bỏ, web không hỏng). Đưa lệnh git thành nhiều dòng ngắn.
 Vercel **đã tự deploy theo commit bot** (lượt tay 11/12 → trang có schema 4) → việc (2) ngày 12/12 coi như đã kiểm.
 
