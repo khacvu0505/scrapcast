@@ -92,7 +92,7 @@ def main(argv: list[str] | None = None) -> int:
     p_site.add_argument("--record-signals", action="store_true",
                         help="also log today's signals in data/signals.csv (daily data job only)")
     p_site.set_defaults(func=cmd_site)
-    p_back = sub.add_parser("backfill", help="one-off: fill past SHFE days and final Vietcombank rates")
+    p_back = sub.add_parser("backfill", help="one-off: fill past SHFE days, final Vietcombank rates and Yahoo Brent (BZ=F)")
     p_back.add_argument("--from", dest="from_date", required=True, help="first day, YYYY-MM-DD")
     p_back.set_defaults(func=cmd_backfill)
     args = parser.parse_args(argv)

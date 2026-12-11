@@ -1,5 +1,7 @@
-"""COMEX futures via Yahoo's chart API. UNOFFICIAL — cross-check only, never the
-primary driver. HG=F copper is quoted in USD per pound, ALI=F aluminium in USD/t."""
+"""Futures via Yahoo's chart API. UNOFFICIAL — cross-check only, never the primary driver.
+HG=F copper (COMEX) is quoted in USD per pound, ALI=F aluminium (COMEX) in USD/t.
+BZ=F Brent (NYMEX) in USD/bbl: stored as data only (phase 10, O8) — its level differs ~6–12% from
+FRED/EIA spot, so only % moves may ever be compared."""
 from __future__ import annotations
 
 import json
@@ -10,7 +12,7 @@ from scrapcast import http_client
 from scrapcast.models import Observation
 
 URL = "https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?range={range}&interval=1d"
-SYMBOLS = {"HG=F": ("COMEX_HG", "USD/lb"), "ALI=F": ("COMEX_ALI", "USD/t")}
+SYMBOLS = {"HG=F": ("COMEX_HG", "USD/lb"), "ALI=F": ("COMEX_ALI", "USD/t"), "BZ=F": ("BRENT_YAHOO", "USD/bbl")}
 
 
 def _local_date(ts: int, tz: ZoneInfo) -> str:

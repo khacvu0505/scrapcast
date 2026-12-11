@@ -88,6 +88,13 @@ def test_yahoo_copper_in_usd_per_pound_with_exchange_dates():
     assert len({r.as_of_date for r in rows}) == len(rows)
 
 
+def test_yahoo_brent_in_usd_per_barrel_drops_open_session():
+    # fixture saved 2026-12-11 ~09:25 VN (12-10 session still open in New York)
+    rows = yahoo_comex.parse(read("yahoo_bz.json"), "BZ=F")
+    assert all(r.series_key == "BRENT_YAHOO" and r.unit == "USD/bbl" and r.source == "yahoo" for r in rows)
+    assert [(r.as_of_date, r.value) for r in rows][-3:] == [("2026-12-07", 89.89), ("2026-12-08", 90.75), ("2026-12-09", 89.7)]
+
+
 def test_yahoo_summer_bars_keep_their_own_date():
     # bars stamped at midnight New York time: 04:00 UTC in summer (EDT), 05:00 UTC in winter (EST)
     import json

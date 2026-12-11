@@ -33,7 +33,7 @@ def patch_sources(monkeypatch, *, shfe=None, calls=None, fx=None, fx_calls=None)
     monkeypatch.setattr(collector.vietcombank_history, "fetch", fx_wrapper)
     monkeypatch.setattr(collector, "FX_PAUSE_SECONDS", 0)
     monkeypatch.setattr(collector.fred_brent, "fetch", lambda since=None: [fake_obs("BRENT_FRED")])
-    monkeypatch.setattr(collector.yahoo_comex, "fetch", lambda s: [fake_obs(f"Y_{s}")])
+    monkeypatch.setattr(collector.yahoo_comex, "fetch", lambda s, range_="5d": [fake_obs(f"Y_{s}")])
 
     def default_shfe(day):
         return [fake_obs(k, day.isoformat()) for k in SHFE_KEYS]
@@ -179,7 +179,7 @@ def test_backfill_fills_shfe_weekdays_and_every_fx_day_up_to_yesterday(paths, mo
     collector.backfill(date(2026, 12, 3), *paths, now=now, on_result=shown.append)
     assert calls == [date(2026, 12, d) for d in (3, 4, 7, 8, 9)]       # weekdays only, before today
     assert fx_calls == [date(2026, 12, d) for d in range(3, 10)]       # every day, before today
-    assert len(shown) == 12 and "shfe:2026-12-03" in paths[1].read_text()
+    assert len(shown) == 13 and "shfe:2026-12-03" in paths[1].read_text()   # 5 SHFE + 7 FX + 1 Yahoo Brent
     calls.clear(); fx_calls.clear()
     collector.backfill(date(2026, 12, 3), *paths, now=now)
     assert calls == [] and fx_calls == []                               # run again: nothing left to ask
@@ -198,3 +198,25 @@ def test_backfill_keeps_shfe_holidays_as_no_trading_and_logs_on_interrupt(paths,
         collector.backfill(date(2026, 12, 3), *paths, now=now)
     log = paths[1].read_text()
     assert "shfe:2026-12-04,NO_TRADING" in log and "shfe:2026-12-09,OK" in log   # Ctrl+C still writes the log
+
+
+def test_daily_collect_stores_yahoo_brent_as_its_own_source(paths, monkeypatch):
+    patch_sources(monkeypatch)
+    results = collector.collect(date(2026, 12, 10), *paths)
+    assert status_of(results)["yahoo:BZ=F"] == "OK"
+    assert "Y_BZ=F" in paths[0].read_text()
+
+
+def test_backfill_takes_yahoo_brent_history_from_first_day_only_and_once(paths, monkeypatch):
+    patch_sources(monkeypatch)
+    asked = []
+
+    def bz(symbol, range_="5d"):
+        asked.append((symbol, range_))
+        return [Observation("BRENT_YAHOO", d, 90.0, "USD/bbl", "yahoo", "") for d in ("2026-12-02", "2026-12-04")]
+    monkeypatch.setattr(collector.yahoo_comex, "fetch", bz)
+    now = datetime(2026, 12, 9, 23, 30, tzinfo=timezone.utc)
+    collector.backfill(date(2026, 12, 3), *paths, now=now)
+    assert asked == [("BZ=F", "1y")]                                   # one request, not one per day
+    stored = paths[0].read_text()
+    assert "BRENT_YAHOO,2026-12-04" in stored and "BRENT_YAHOO,2026-12-02" not in stored   # nothing before --from

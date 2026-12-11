@@ -27,6 +27,7 @@ SERIES_LABELS: dict[str, str] = {
     "LME_AL_3M": "Nhôm LME", "COMEX_ALI": "Nhôm COMEX", "SHFE_AL": "Nhôm SHFE",
     "LME_CU_3M": "Đồng LME", "COMEX_HG": "Đồng COMEX", "SHFE_CU": "Đồng SHFE",
     "SHFE_RB": "Thép thanh SHFE", "SHFE_HC": "Thép cuộn SHFE", "LME_PB_3M": "Chì LME", "BRENT_FRED": "Dầu Brent",
+    "BRENT_YAHOO": "Dầu Brent (Yahoo)",   # stored only (phase 10); not in ITEM_DRIVERS, so not shown yet
 }
 
 # Other spellings seen in Zalo messages -> name used above (matched case-insensitively)

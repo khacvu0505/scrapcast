@@ -25,6 +25,7 @@ export const SOURCE_NAMES: Record<string, string> = {
   "fred:brent": "Dầu Brent",
   "yahoo:HG=F": "COMEX đồng",
   "yahoo:ALI=F": "COMEX nhôm",
+  "yahoo:BZ=F": "Dầu Brent (Yahoo)",
   shfe: "SHFE",
   collector: "Bộ thu thập",
 };
