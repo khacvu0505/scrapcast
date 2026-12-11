@@ -1,6 +1,6 @@
 # Phase 14 — Compact home page: one overview, one detail box (no repeats)
 
-**Priority:** medium · **Status:** **code done 2026-12-11** (not committed) — mockup v7 approved (`phase-14-mockup-layout.html`) · **Effort:** ~1h · **Depends on:** 09, 13
+**Priority:** medium · **Status:** **done + pushed `402b1c1`** 2026-12-11 — mockup v7 approved (`phase-14-mockup-layout.html`) · **Effort:** ~1h · **Depends on:** 09, 13
 
 ## Why
 User (12-11): the "DỰ KIẾN" panel (phase 09) and the "Hôm nay … — [nhóm]" box (phase 13) repeat the same facts

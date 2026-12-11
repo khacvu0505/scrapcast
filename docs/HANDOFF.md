@@ -42,7 +42,7 @@ Repo trên máy nằm ở `~/Documents/scrapcast` (không phải `~/Documents/Mi
 
 ## Trạng thái (2026-12-11 chiều)
 
-**Phase 14 code xong 12-11 (CHƯA commit, chỉ web):** trang chủ gọn — ô DỰ KIẾN mỗi nhóm 1 dòng (badge, % thế giới, "đúng a/b"),
+**Phase 14 xong + đã push 12-11 (`402b1c1`, chỉ web; run 48733825532 build + deploy ✓, đã thấy trên cả 2 web):** trang chủ gọn — ô DỰ KIẾN mỗi nhóm 1 dòng (badge, % thế giới, "đúng a/b"),
 bấm 1 nhóm → ô **Chi tiết** ngay dưới (3/5/7/10 ngày, biểu đồ nhỏ, lý do + Độ tin); bỏ phần lặp. Mục "Dự kiến các lần trước — đã đúng
 chưa?" ở cuối trang không còn nút riêng, đi theo ô DỰ KIẾN. Mockup v7 user duyệt (`phase-14-mockup-layout.html`, plan `phase-14-compact-home.md`).
 Kiểm: lint, 15 test web, build ✓; bấm thử 1280 px và 500 px, không lỗi JS, không cuộn ngang.
@@ -106,7 +106,7 @@ Giai đoạn (chi tiết: `docs/plans/261210-1515-phase-1-collector-evidence-ale
 | — | Tách phần tỷ giá trên web (12-11, sửa nhỏ, chưa push) | "USD −8,2% · tỷ giá +1,3%" dưới % theo VND: thẻ dự kiến, dòng "Từ lần báo giá cuối", cột Giá thế giới. `site_data.split_fx`: (1+VND) = (1+USD)(1+tỷ giá), chính xác |
 | 10 | Lưu Yahoo Brent BZ=F, chỉ dữ liệu (`phase-10-…md`, O8) | **xong + đã push** `75b71d9` (12-11) |
 | 13 | Dự kiến hôm nay / các ngày tới / các lần trước + 3 mức mạnh (`phase-13-…md`) | **xong + đã push** `c6e6ad1` + `c475ae5` (12-11), web ✓ |
-| 14 | Trang chủ gọn: ô Dự kiến 1 dòng/nhóm + ô Chi tiết, bỏ lặp (`phase-14-…md`) | **code xong 12-11, chưa commit** |
+| 14 | Trang chủ gọn: ô Dự kiến 1 dòng/nhóm + ô Chi tiết, bỏ lặp (`phase-14-…md`) | **xong + đã push** `402b1c1` (12-11), web ✓ |
 
 Phase 8 (12-10): tỷ giá chuyển sang API web Vietcombank theo ngày (`sources/vietcombank_history.py`), chỉ lưu
 **giá bán cuối ngày của ngày đã qua**; bỏ nguồn XML (giá trong ngày). Lệnh mới `backfill --from`. Đã thử thật
@@ -129,21 +129,21 @@ Không tính vào chấm 3/5/7/10 ngày (nhật ký tín hiệu bắt đầu 11/
 
 ## Việc tiếp theo & hạn chót
 
-Trạng thái 12-11 chiều: phase 13 đã push và chạy trên web (bot `15a242b`). Web: https://scrapcastcheck.vercel.app/ · https://khacvu0505.github.io/scrapcast/
+Trạng thái 12-11 chiều: phase 13 + 14 đã push và chạy trên web (phase 14 = `402b1c1`). Web: https://scrapcastcheck.vercel.app/ · https://khacvu0505.github.io/scrapcast/
 Bài học 12-11: lệnh `git add` dài bị cắt khi dán → commit thiếu file, CI fail ở test (deploy bị bỏ, web không hỏng). Đưa lệnh git thành nhiều dòng ngắn.
 Vercel **đã tự deploy theo commit bot** (lượt tay 11/12 → trang có schema 4) → việc (2) ngày 12/12 coi như đã kiểm.
 
 - **Hằng ngày (user):** nhập Sheet **mọi lần báo giá, kể cả không đổi**, đúng ngày nghe giá, ưu tiên 5 loại chính, cố định 1 vựa nếu được.
 - **12/12 sau 06:30:** (1) lượt `daily` có tự chạy theo lịch không (event `schedule`, commit "data: daily update 2026-12-12") — không thì bấm
   Run workflow; hay bị bỏ (2–3 lần/tuần) → đổi cron sang phút lẻ, vd `17 23 * * *`; vẫn bỏ → cron ngoài gọi `workflow_dispatch` (plan).
-  (2) Vercel có deploy theo commit bot không (ngày "Cập nhật" trên scrapcastcheck.vercel.app) — không → Deploy Hook (plan).
+  (2) Vercel deploy theo commit bot: **đã thấy chạy 11/12** (lượt tay) — chỉ cần liếc ngày "Cập nhật".
 - **~16–17/12:** EIA ra số Brent mới → Nhớt hết "chưa đo được"; xem lại tín hiệu nhớt.
 - **~17/12:** user gửi giá nhôm vựa mới → kiểm tra dự đoán "giữ 53 hoặc xuống 52, không tăng" (đưa ra 10/12).
 - **28–31/12 (bắt buộc):** ít nhất 1 lần `collect` (Westmetall chỉ hiện năm hiện tại). Bot hằng ngày lo nếu nó vẫn chạy — kiểm lại.
 - **~giữa 01/2027 (nếu muốn đo Tết 2027):** đánh dấu cửa sổ Tết trên dữ liệu (chỉ ghi, không đổi luật). User 12-11: đợi thêm dữ liệu, làm sau.
   Có giá vựa Tết các năm trước thì nhập Sheet lúc nào cũng được. Tết 2027 ≈ 06/02/2027 (chưa kiểm lịch).
 - **~02–03/2027 (≥ 15 lần đổi giá / nhóm):** Giai đoạn 2–3 của "Lộ trình tăng độ chính xác"; xem lại O1–O8 trong plan.md; so FRED vs Yahoo BZ=F cho Nhớt (phase 10).
-- Ý tưởng nhỏ (chưa làm): "đã đúng x/y lần" trên mỗi thẻ nhóm (khi có điểm 3/5/7/10); zoom cho biểu đồ trang từng mặt hàng;
+- Ý tưởng nhỏ (chưa làm): zoom cho biểu đồ trang từng mặt hàng;
   cột "Giá thế giới" trong bảng xuống dòng chữ "USD … · tỷ giá …" (cột hẹp).
 - Để sau: cảnh báo Telegram, giá thép nội địa (Sắt), giá xăng dầu trong nước (Nhớt / O4). Tác nhân không đo được (nhà máy khát hàng, chính sách): bỏ qua.
 
