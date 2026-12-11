@@ -42,6 +42,9 @@ Repo trên máy nằm ở `~/Documents/scrapcast` (không phải `~/Documents/Mi
 
 ## Trạng thái (2026-12-11 chiều)
 
+Mọi thứ đã push (mới nhất `9b545b8`), working tree sạch. **Sheet:** Claude đã thêm dòng 33 `2026-12-10 · Nhớt · 12` (vựa báo lại, không đổi;
+user nhờ, đọc lại OK) → lượt bot tới: mốc Nhớt = 10/12, lần báo này được chấm (vựa giữ giá) → số "đúng x/y" của Nhớt sẽ đổi.
+
 **Phase 14 xong + đã push 12-11 (`402b1c1`, chỉ web; run 48733825532 build + deploy ✓, đã thấy trên cả 2 web):** trang chủ gọn — ô DỰ KIẾN mỗi nhóm 1 dòng (badge, % thế giới, "đúng a/b"),
 bấm 1 nhóm → ô **Chi tiết** ngay dưới (3/5/7/10 ngày, biểu đồ nhỏ, lý do + Độ tin); bỏ phần lặp. Mục "Dự kiến các lần trước — đã đúng
 chưa?" ở cuối trang không còn nút riêng, đi theo ô DỰ KIẾN. Mockup v7 user duyệt (`phase-14-mockup-layout.html`, plan `phase-14-compact-home.md`).
@@ -56,11 +59,11 @@ Kiểm: lint, 15 test web, build ✓; bấm thử 1280 px và 500 px, không l�
   10 phiên trong lịch sử lưu (Nhôm 8,1% · Đồng 6,1% · Bình 2,8% · Sắt 3,0% · Nhớt 23,8%), nền đậm chữ trắng. Mốc 1% / 2% **không đổi**.
 - Số thật (giống mockup): Nhôm 1/3 · 1/3 · 0/3 · 1/2; Bình 3/5 · 3/5 · 2/5 · 1/5; Nhớt 0/3 · 1/3 · 0/3 · 0/3; Đồng, Sắt chưa chấm được.
 - Kiểm: 144 test Python, 15 test web, lint, `next build` trên data cũ (schema 3) ✓; bấm thử trên dev server với data schema 4 (đổi N,
-  đổi nhóm, sáng/tối) không lỗi JS. Web nhận cả schema 3 và 4: **mục mới chỉ hiện sau lượt bot đầu tiên sau khi push** (hoặc bấm Run workflow).
+  đổi nhóm, sáng/tối) không lỗi JS. Web nhận cả schema 3 và 4 (schema 3 → mục lịch sử ẩn). Bố cục sau đó đổi ở phase 14 (ô "Hôm nay" → ô Chi tiết dưới DỰ KIẾN).
 
-### Trạng thái 2026-12-11 sáng
+### Trạng thái 2026-12-11 sáng (lịch sử — tất cả đã push, xem trên)
 
-**Session 12-11 (Claude, chưa commit):**
+**Session 12-11 sáng:**
 - Máy: 105 → **109 test** Python xanh, 8 test web xanh (lint chưa chạy: chưa `npm ci`). Local `main` có 1 commit merge rỗng `edfb889`
   (cây file = `f047889`); đề xuất user `git reset origin/main` (KHÔNG `--hard`: giữ file đang sửa).
 - **Lượt `daily` 06:30 ngày 11/12 KHÔNG chạy:** API: 0 lượt `schedule`, không có lượt chờ (kiểm 09:20 VN). Cron đúng (`daily.yml:7`),
@@ -129,7 +132,7 @@ Không tính vào chấm 3/5/7/10 ngày (nhật ký tín hiệu bắt đầu 11/
 
 ## Việc tiếp theo & hạn chót
 
-Trạng thái 12-11 chiều: phase 13 + 14 đã push và chạy trên web (phase 14 = `402b1c1`). Web: https://scrapcastcheck.vercel.app/ · https://khacvu0505.github.io/scrapcast/
+Trạng thái 12-11 chiều: phase 13 + 14 đã push và chạy trên web (phase 14 = `402b1c1`); docs mới nhất `9b545b8`. Web: https://scrapcastcheck.vercel.app/ · https://khacvu0505.github.io/scrapcast/
 Bài học 12-11: lệnh `git add` dài bị cắt khi dán → commit thiếu file, CI fail ở test (deploy bị bỏ, web không hỏng). Đưa lệnh git thành nhiều dòng ngắn.
 Vercel **đã tự deploy theo commit bot** (lượt tay 11/12 → trang có schema 4) → việc (2) ngày 12/12 coi như đã kiểm.
 
