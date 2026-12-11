@@ -3,7 +3,7 @@
 import type { Band, Bucket, Group, Point } from "./site-data";
 
 /** JSON keys are sorted alphabetically, so the display order lives here. */
-export const PERIOD_KEYS = ["7", "14", "30", "91", "ytd"] as const;
+export const PERIOD_KEYS = ["3", "7", "14", "30", "91", "ytd"] as const;
 export type PeriodKey = (typeof PERIOD_KEYS)[number];
 
 export type Column = "up" | "down" | "wait" | "quiet";

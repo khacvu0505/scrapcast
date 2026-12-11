@@ -16,7 +16,7 @@ from scrapcast import config, signal_log
 from scrapcast import world_moves as wm
 from scrapcast.site_data import split_fx
 
-PERIODS = (("7", "7 ngày", 7), ("14", "14 ngày", 14), ("30", "30 ngày", 30), ("91", "3 tháng", 91),
+PERIODS = (("3", "3 ngày", 3), ("7", "7 ngày", 7), ("14", "14 ngày", 14), ("30", "30 ngày", 30), ("91", "3 tháng", 91),
            ("ytd", "Từ đầu năm", None))
 BRENT_NOTE = " (EIA ra số theo tuần)"
 

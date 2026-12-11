@@ -137,8 +137,11 @@ export function GroupChart({ group, world, yards, period, horizon }: {
         ctx.beginPath(); ctx.rect(a.left, a.top - 20, a.right - a.left, a.bottom - a.top + 20); ctx.clip();
         ctx.font = "700 12px system-ui"; ctx.textAlign = "center"; ctx.fillStyle = colors.yard;
         for (const cl of clusterByGap(pts)) {             // close dots share one "a → b" label
-          const xm = (cl[0].px + cl[cl.length - 1].px) / 2, ym = Math.min(...cl.map((p) => p.py));
-          ctx.fillText(cl.map((p) => num(p.price)).join(" → "), xm, ym - 12);
+          const text = cl.map((p) => num(p.price)).join(" → ");
+          const half = ctx.measureText(text).width / 2 + 2;
+          // a dot at the edge (e.g. the quote carried in from before a short period): keep the whole label inside
+          const xm = Math.min(Math.max((cl[0].px + cl[cl.length - 1].px) / 2, a.left + half), a.right - half);
+          ctx.fillText(text, xm, Math.min(...cl.map((p) => p.py)) - 12);
         }
         ctx.restore();
       },

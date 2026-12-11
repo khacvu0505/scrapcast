@@ -42,6 +42,9 @@ Repo trên máy nằm ở `~/Documents/scrapcast` (không phải `~/Documents/Mi
 
 ## Trạng thái (2026-12-11 chiều)
 
+**Kỳ "3 ngày" (12-11, CHƯA commit):** user muốn vào lại sau 2–3 ngày biết giá đã lệch thế nào → thêm nút **3 ngày** vào "Khoảng thời gian"
+(`group_data.PERIODS` + `PERIOD_KEYS`; bộ chọn chỉ hiện kỳ có trong dữ liệu → build trên data cũ không lỗi). User chọn cách này thay vì ô "Từ lần bạn xem trước".
+
 **Sửa nhật ký tín hiệu 12-11 (CHƯA commit):** mỗi lượt chạy cũ **ghi đè** dòng trong ngày của `data/signals.csv` → 2 lượt Run workflow buổi chiều
 (sau khi vựa báo giá) đã thay dự kiến buổi sáng 11/12 (vd Bình +1,3% mốc 10/12 → 0% mốc 11/12). Sửa: `signal_log.record` **lượt đầu tiên trong ngày
 thắng**, lượt sau chỉ thêm loại chưa có; đã khôi phục 13 dòng 11/12 từ lượt đầu `2f8f548` (09:22 VN). Từ nay bấm Run workflow buổi chiều an toàn.

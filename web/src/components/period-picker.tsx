@@ -13,7 +13,8 @@ export function PeriodPicker({ periods, period, compare, onPeriod, onCompare }: 
       <div>
         <p className="text-xs font-semibold tracking-wide text-fg2">KHOẢNG THỜI GIAN (NHÌN LẠI)</p>
         <div className="mt-1 flex flex-wrap gap-1" role="group" aria-label="Khoảng thời gian">
-          {PERIOD_KEYS.map((k) => (
+          {/* data written before the "3" period existed has no such key: show only the periods present */}
+          {PERIOD_KEYS.filter((k) => periods[k]).map((k) => (
             <button key={k} type="button" onClick={() => onPeriod(k)} aria-pressed={k === period}
               className={`min-h-11 rounded-lg border px-3 text-sm ${k === period ? "border-accent font-semibold text-accent" : "border-line text-fg2"}`}>
               {periods[k].label}
