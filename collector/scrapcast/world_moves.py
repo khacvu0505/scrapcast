@@ -140,7 +140,9 @@ def move(points: list[Point], from_day: str, to_day: str, *, chained: bool = Fal
     if end <= base:
         if _weekdays_between(points[base].day, to_day):
             return Move(None, reason="không có dữ liệu thế giới mới trong ngày thường (collector gap?)")
-        return Move(0.0, reason="không có phiên giao dịch nào ở giữa")
+        # No new session: FX is read on session days, so the VND move is 0% too (when a rate exists).
+        fx = _in_vnd([(points[base].day, 0.0)], points[base].day, points[base].unit.split("/")[0], fx_rows)
+        return Move(0.0, fx_included=fx is not None, reason="không có phiên giao dịch nào ở giữa")
     bad = sorted(d for d in (suspect or set()) if points[base].day < d <= points[end].day)
     if bad:
         return Move(None, reason=f"giá bất thường chưa xác nhận ngày {', '.join(bad)}")
