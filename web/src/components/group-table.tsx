@@ -67,7 +67,7 @@ export function GroupTable({ groups, horizon, period, compare, open, selected, o
                     {prev && <Prev>kỳ trước: {prev.world_pct === null ? "?" : `${num(prev.world_pct)}%`}</Prev>}
                   </td>
                   <td className="p-2.5 text-left">
-                    <OutlookBadge bucket={o.bucket} label={o.label} />
+                    <OutlookBadge bucket={o.bucket} label={o.label} level={o.level} levelLabel={o.level_label} />
                     <span className="mt-0.5 block text-xs text-fg2">{o.why}</span>
                   </td>
                   <td className="p-2.5 text-right">

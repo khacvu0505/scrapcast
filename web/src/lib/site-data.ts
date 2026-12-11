@@ -1,5 +1,5 @@
 // Types + loader for data/site-data.json, written daily by the Python pipeline
-// (scrapcast/web_data.py, schema_version 3). Python computes every number; this app only displays.
+// (scrapcast/web_data.py, schema_version 3 or 4). Python computes every number; this app only displays.
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
@@ -115,10 +115,16 @@ export interface SourceStatus {
  *  lean: 1–2%; quiet: < 1%; unknown: world move not measurable ("?"). */
 export type Bucket = "up" | "down" | "watch" | "lean" | "quiet" | "unknown";
 
+/** Strength of the world move vs the mốc (phase 13): nhẹ 1–2%, mạnh ≥ 2%, rất mạnh ≥ the series' own line. */
+export type Level = "very_up" | "up" | "lean_up" | "quiet" | "lean_down" | "down" | "very_down" | "unknown";
+
 export interface GroupOutlook {
   bucket: Bucket;
   dir: -1 | 0 | 1;
-  label: string; // "▲ Có thể tăng"
+  level?: Level; // schema 4
+  level_label?: string; // "↘ Giảm nhẹ" (label without the "⏱ có thể chưa kịp" part)
+  level_note?: string; // "−1,4% → nhẹ. Nhẹ 1–2%, mạnh từ 2%, rất mạnh từ 8,1% (…)."
+  label: string; // "↘ Giảm nhẹ", "▼ Giảm mạnh · ⏱ có thể chưa kịp"
   short: string; // for the one-sentence answer
   note: string;
   why: string;
@@ -179,6 +185,61 @@ export interface GroupItemRow {
   change_pct: number | null;
 }
 
+// ---- prediction history (phase 13, scrapcast/history.py) ----
+
+/** The call the page showed one morning (main item): world move vs the mốc in force that day. */
+export interface HistoryCall {
+  day: string;
+  base_day: string; // mốc = last quote before that morning
+  base_price: number;
+  pct: number | null; // VND
+  src: number | null; // same move in USD / CNY
+  fx: number | null; // exchange-rate part
+  level: Level;
+  label: string;
+  logged: boolean; // true = "bot đã ghi" (data/signals.csv), false = "tính lại"
+}
+
+export interface HistoryRow {
+  day: string; // the yard quote being scored
+  price: number;
+  prev_day: string;
+  prev_price: number;
+  call_day: string; // exactly N days before
+  call: HistoryCall | null;
+  status: "scored" | "none" | "unknown";
+  yard_pct: number | null; // call.base_price -> price
+  actual: -1 | 0 | 1 | null;
+  ok: boolean | null;
+  verdict: string;
+}
+
+export interface HistorySummary { n: number; right: number; hold: number; marks: boolean[]; target: number }
+
+export interface HistoryWaiting {
+  last_day: string;
+  last_price: number;
+  tomorrow: string;
+  call_day: string; // the call a quote tomorrow would be scored on
+  call: HistoryCall | null;
+  hint: { pct: number | null; tone: "same" | "opp" | "flat" | "moved" | "unknown"; text: string } | null;
+  today_call: HistoryCall;
+  scored_if: string; // today's call is scored if the yard quotes on this day
+}
+
+export interface GroupHistory {
+  first_quote: string;
+  rows: Record<string, HistoryRow[]>; // key = horizon; newest first
+  summary: Record<string, HistorySummary>;
+  waiting: Record<string, HistoryWaiting | null>;
+  recent: {
+    base: { day: string; value: number } | null; // mốc session = last session before the last quote
+    quote_day: string;
+    points: { day: string; value: number; pct: number | null; base: boolean }[];
+  };
+  logged_from: string | null;
+}
+
 export interface Group {
   key: string;
   name: string;
@@ -200,10 +261,12 @@ export interface Group {
   bands: Band[];
   items: GroupItemRow[];
   periods: Record<string, GroupPeriod>; // keys: see PERIOD_KEYS in lib/group-view.ts
+  strong?: { pct: number; n: number; from: string; window: number } | null; // schema 4: "rất mạnh" line
+  history?: GroupHistory; // schema 4
 }
 
 export interface SiteData {
-  schema_version: 3;
+  schema_version: 3 | 4;
   lean_pct: number;
   groups: Group[];
   horizons: number[];
@@ -225,7 +288,7 @@ export function getSiteData(): SiteData {
   if (cache) return cache;
   const file = process.env.SITE_DATA_FILE || path.join(process.cwd(), "..", "data", "site-data.json");
   const data = JSON.parse(readFileSync(file, "utf-8")) as SiteData;
-  if (data.schema_version !== 3) {
+  if (data.schema_version !== 3 && data.schema_version !== 4) {
     throw new Error(`site-data.json schema_version ${data.schema_version} is not supported`);
   }
   cache = data;

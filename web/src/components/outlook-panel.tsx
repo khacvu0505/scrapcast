@@ -69,7 +69,7 @@ export function OutlookPanel({ groups, horizons, horizon, today, onHorizon, onSe
                     <span className="flex flex-wrap items-center gap-1.5">
                       <strong className={o.dir > 0 ? "text-up-fg" : "text-down-fg"} aria-hidden>{o.dir > 0 ? "▲" : "▼"}</strong>
                       <strong>{g.name}</strong>
-                      <OutlookBadge bucket={o.bucket} label={o.label} />
+                      <OutlookBadge bucket={o.bucket} label={o.label} level={o.level} levelLabel={o.level_label} />
                     </span>
                     <dl className="mt-1.5 grid grid-cols-[max-content_1fr] gap-x-2.5 gap-y-0.5 text-sm">
                       <dt className="text-fg2">Thế giới</dt>

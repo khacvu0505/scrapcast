@@ -40,7 +40,20 @@ Repo trên máy nằm ở `~/Documents/scrapcast` (không phải `~/Documents/Mi
 
 ---
 
-## Trạng thái (2026-12-11 sáng)
+## Trạng thái (2026-12-11 chiều)
+
+**Phase 13 code xong 12-11 chiều (CHƯA commit)** — mục "Dự kiến giá vựa — hôm nay, các ngày tới, và các lần trước" dưới bảng nhóm
+(plan `phase-13-prediction-history.md`, mockup v6 user duyệt; user chốt: đặt dưới bảng nhóm, **giữ dòng "tính lại"**, giữ chấm đúng/sai):
+- Python `history.py` (mới): dự kiến mỗi sáng của loại chính (tính lại, không nhìn trước; ngày có trong `signals.csv` cùng mốc = "bot đã ghi"),
+  chấm mỗi lần vựa báo giá **1 lần / mỗi N** bằng dự kiến đúng N ngày trước, dòng "Chưa báo lại" + gợi ý thế giới (không tính điểm),
+  ~10 phiên thế giới gần nhất. `site-data.json` schema **4** (`groups[].history`, `groups[].strong`, `outlook.level/level_label/level_note`).
+- **3 mức** cho mọi badge: nhẹ 1–2% (viền đứt), mạnh ≥ 2% (nền nhạt), **rất mạnh** ≥ ngưỡng riêng từng giá thế giới = 90% các lần dao động
+  10 phiên trong lịch sử lưu (Nhôm 8,1% · Đồng 6,1% · Bình 2,8% · Sắt 3,0% · Nhớt 23,8%), nền đậm chữ trắng. Mốc 1% / 2% **không đổi**.
+- Số thật (giống mockup): Nhôm 1/3 · 1/3 · 0/3 · 1/2; Bình 3/5 · 3/5 · 2/5 · 1/5; Nhớt 0/3 · 1/3 · 0/3 · 0/3; Đồng, Sắt chưa chấm được.
+- Kiểm: 144 test Python, 15 test web, lint, `next build` trên data cũ (schema 3) ✓; bấm thử trên dev server với data schema 4 (đổi N,
+  đổi nhóm, sáng/tối) không lỗi JS. Web nhận cả schema 3 và 4: **mục mới chỉ hiện sau lượt bot đầu tiên sau khi push** (hoặc bấm Run workflow).
+
+### Trạng thái 2026-12-11 sáng
 
 **Session 12-11 (Claude, chưa commit):**
 - Máy: 105 → **109 test** Python xanh, 8 test web xanh (lint chưa chạy: chưa `npm ci`). Local `main` có 1 commit merge rỗng `edfb889`
@@ -87,6 +100,7 @@ Giai đoạn (chi tiết: `docs/plans/261210-1515-phase-1-collector-evidence-ale
 | 12 | Phóng to / kéo biểu đồ nhóm (`phase-12-…md`) | **xong + đã push `10b311e`** (12-11): cuộn = phóng, kéo = di chuyển, nút "Đặt lại"; gói `chartjs-plugin-zoom` 3.0.2 |
 | — | Tách phần tỷ giá trên web (12-11, sửa nhỏ, chưa push) | "USD −8,2% · tỷ giá +1,3%" dưới % theo VND: thẻ dự kiến, dòng "Từ lần báo giá cuối", cột Giá thế giới. `site_data.split_fx`: (1+VND) = (1+USD)(1+tỷ giá), chính xác |
 | 10 | Lưu Yahoo Brent BZ=F, chỉ dữ liệu (`phase-10-…md`, O8) | **xong + đã push** `75b71d9` (12-11) |
+| 13 | Dự kiến hôm nay / các ngày tới / các lần trước + 3 mức mạnh (`phase-13-…md`) | **code xong 12-11, chưa commit** |
 
 Phase 8 (12-10): tỷ giá chuyển sang API web Vietcombank theo ngày (`sources/vietcombank_history.py`), chỉ lưu
 **giá bán cuối ngày của ngày đã qua**; bỏ nguồn XML (giá trong ngày). Lệnh mới `backfill --from`. Đã thử thật
@@ -109,27 +123,24 @@ Không tính vào chấm 3/5/7/10 ngày (nhật ký tín hiệu bắt đầu 11/
 
 ## Việc tiếp theo & hạn chót
 
-- **Phase 9 (trang báo cáo theo nhóm) — CHƯA LÀM** (12-10 user chỉ yêu cầu mockup): plan nháp `phase-09-group-report-ui.md` + mockup `phase-09-mockup.html`. Khi làm: hỏi lại 3 câu mở cuối plan trước khi code. Đã chốt: 5 nhóm, mốc nhóm = **loại chính** (báo giá nhiều nhất), chỉ dự kiến **chiều** 3/5/7/10 ngày, không đoán giá.
-- **11/12:** lượt 06:30 bị GitHub bỏ → user bấm **Run workflow** tay; sau đó kiểm: xanh, có `data/signals.csv`, fetch_log có
-  `vietcombank:2026-12-10`, chip SHFE + VCB xanh.
-- **12/12 06:30:** xem lịch có tự chạy không; và Vercel có deploy theo commit "data: daily update 2026-12-12" không (Deployments list / ngày "Cập nhật" trên scrapcastcheck.vercel.app). Không → Deploy Hook (plan). Nếu hay bị bỏ (2–3 lần/tuần): đổi cron sang phút lẻ, vd `17 23 * * *` (GitHub khuyên tránh đầu giờ);
-  vẫn bỏ → cron bên ngoài gọi `workflow_dispatch` (cần token/secret → lập plan).
-- **Phase 9:** user bấm thử (`npm run dev`: đổi nhóm, kỳ, số ngày, sáng/tối) → commit + push (Python + web + `data/site-data.json` cùng lúc).
-  Sau push: kiểm job build/deploy xanh, trang chủ là bản theo nhóm. Ý tưởng để sau: "đã đúng x/y lần" mỗi thẻ (khi có điểm 3/5/7/10).
-- **Phase 10:** xong. Dùng dữ liệu BZ=F ở Giai đoạn 2–3 (so FRED vs Yahoo cho Nhớt), không trước.
-- ~~Sửa nhỏ: ẩn "(chưa tính tỷ giá)" khi % = 0~~ — xong 12-11 (sửa ở Python, không ở web).
-- ~~Kiểm tra Brent FRED quanh 08/12 (O8)~~ — **xong 12-11** (xem "Trạng thái"). Ghi chép gốc 12-10: FRED `DCOILBRENTEU` nhảy **+6,5% trong 1 ngày**
-  (07/12 95,19 → 08/12 101,36) trong khi Yahoo BZ=F chỉ +1% (89,89 → 90,75). Cả đoạn 30/11 → 08/12: FRED **+2,2%** nhưng Yahoo **−5,1%**.
-  → Tín hiệu "Nhớt có thể tăng" ngày 10/12 và kết quả "cùng chiều" của nhớt 01/12→09/12 (vựa +2,6%) **dựa vào đúng 1 ngày FRED đó**.
-  Việc cần làm (chỉ đọc trước): (1) so số 08/12 của FRED với nguồn gốc EIA (spot Brent) — có bị sửa sau không;
-  (2) nếu nghi ngờ: lập plan thêm Yahoo BZ=F làm **nguồn đối chiếu theo % đổi** (không theo mức giá, vì lệch ~10%) để đánh dấu ngày Brent đáng ngờ — như cách LME có SHFE/COMEX đối chiếu.
-  Yahoo 09/12 = 89,70, 10/12 ≈ 89,5 (phiên chưa đóng) → sau 09/12 dầu hơi giảm; chờ FRED có số (EIA theo tuần, kỳ tới 16/12) để bot tính lại nhớt.
-- **~17/12:** user gửi giá nhôm vựa mới → kiểm tra dự đoán "giữ 53 hoặc xuống 52, không tăng" (đưa ra 10/12, world −1,1% từ 05/12).
-- **28–31/12 (bắt buộc):** phải có ít nhất 1 lần `collect` chạy (Westmetall chỉ hiện năm hiện tại). Workflow hằng ngày lo việc này nếu nó vẫn chạy.
-- **~02–03/2027 (≥ 15 lần đổi giá / nhóm):** làm **Giai đoạn 2–3** của "Lộ trình tăng độ chính xác" bên dưới; xem lại O1–O8 trong plan.md (sau backfill đo được O1 nhôm vs SHFE).
-- **Mùa Tết (user 12-11: đợi thêm dữ liệu, làm sau):** chưa đưa vào thuật toán (chưa có giá vựa Tết năm nào). Khi làm: (1) nhập giá vựa Tết các năm trước nếu user có;
-  (2) đánh dấu cửa sổ Tết trên dữ liệu (chỉ ghi, không đổi luật) — muốn đo Tết 2027 (≈ 06/02/2027, chưa kiểm lịch) thì cần làm trước ~giữa 01/2027; (3) chỉ thêm luật khi backtest thấy rõ (Giai đoạn 3).
-- Để sau: cảnh báo Telegram, nguồn đối chiếu cho dầu Brent (O8), giá thép nội địa (nếu dữ liệu sắt cần).
+Trạng thái 12-11 chiều: phase 13 chưa commit (đã push tới `5bc082d`). Web: https://scrapcastcheck.vercel.app/ · https://khacvu0505.github.io/scrapcast/
+
+- **Ngay sau khi push phase 13:** bấm **Run workflow** (hoặc đợi 06:30) → bot ghi `site-data.json` schema 4 → mục "Dự kiến giá vựa…"
+  hiện dưới bảng nhóm. Kiểm: Nhôm 3 ngày "1/3", badge "↘ Giảm nhẹ" viền đứt đỏ, dòng "Chưa báo lại" có ô gợi ý.
+
+- **Hằng ngày (user):** nhập Sheet **mọi lần báo giá, kể cả không đổi**, đúng ngày nghe giá, ưu tiên 5 loại chính, cố định 1 vựa nếu được.
+- **12/12 sau 06:30:** (1) lượt `daily` có tự chạy theo lịch không (event `schedule`, commit "data: daily update 2026-12-12") — không thì bấm
+  Run workflow; hay bị bỏ (2–3 lần/tuần) → đổi cron sang phút lẻ, vd `17 23 * * *`; vẫn bỏ → cron ngoài gọi `workflow_dispatch` (plan).
+  (2) Vercel có deploy theo commit bot không (ngày "Cập nhật" trên scrapcastcheck.vercel.app) — không → Deploy Hook (plan).
+- **~16–17/12:** EIA ra số Brent mới → Nhớt hết "chưa đo được"; xem lại tín hiệu nhớt.
+- **~17/12:** user gửi giá nhôm vựa mới → kiểm tra dự đoán "giữ 53 hoặc xuống 52, không tăng" (đưa ra 10/12).
+- **28–31/12 (bắt buộc):** ít nhất 1 lần `collect` (Westmetall chỉ hiện năm hiện tại). Bot hằng ngày lo nếu nó vẫn chạy — kiểm lại.
+- **~giữa 01/2027 (nếu muốn đo Tết 2027):** đánh dấu cửa sổ Tết trên dữ liệu (chỉ ghi, không đổi luật). User 12-11: đợi thêm dữ liệu, làm sau.
+  Có giá vựa Tết các năm trước thì nhập Sheet lúc nào cũng được. Tết 2027 ≈ 06/02/2027 (chưa kiểm lịch).
+- **~02–03/2027 (≥ 15 lần đổi giá / nhóm):** Giai đoạn 2–3 của "Lộ trình tăng độ chính xác"; xem lại O1–O8 trong plan.md; so FRED vs Yahoo BZ=F cho Nhớt (phase 10).
+- Ý tưởng nhỏ (chưa làm): "đã đúng x/y lần" trên mỗi thẻ nhóm (khi có điểm 3/5/7/10); zoom cho biểu đồ trang từng mặt hàng;
+  cột "Giá thế giới" trong bảng xuống dòng chữ "USD … · tỷ giá …" (cột hẹp).
+- Để sau: cảnh báo Telegram, giá thép nội địa (Sắt), giá xăng dầu trong nước (Nhớt / O4). Tác nhân không đo được (nhà máy khát hàng, chính sách): bỏ qua.
 
 ## Lộ trình tăng độ chính xác dự đoán (user chốt 12-10)
 

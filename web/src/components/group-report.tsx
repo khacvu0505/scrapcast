@@ -7,6 +7,7 @@ import { GroupChart, type ItemYard } from "./group-chart";
 import { GroupTable } from "./group-table";
 import { OutlookPanel } from "./outlook-panel";
 import { PeriodPicker } from "./period-picker";
+import { PredictionHistory } from "./prediction-history";
 
 /** Home page body (phase 09): outlook by group → period → chart of one group → group table. */
 export function GroupReport({ groups, world, yards, horizons, today }: {
@@ -50,11 +51,15 @@ export function GroupReport({ groups, world, yards, horizons, today }: {
       <GroupTable groups={groups} horizon={horizon} period={period} compare={compare} open={open} selected={group.key}
         onToggle={(k) => { setSelected(k); setOpen(open === k ? null : k); }} />
 
+      <PredictionHistory groups={groups} horizons={horizons} horizon={horizon} selected={group.key} today={today}
+        onHorizon={setHorizon} onGroup={setSelected} />
+
       <p className="text-xs text-fg2">
         <strong className="text-fg">Nhóm</strong> = các loại đi theo cùng một giá thế giới. <strong className="text-fg">Mốc của nhóm</strong> = lần
         báo giá gần nhất của <strong className="text-fg">loại chính</strong> (loại vựa báo giá nhiều nhất); dự kiến so giá thế giới bây giờ
-        với phiên trước ngày đó (theo VND). Từ 2% trở lên = <strong className="text-fg">có thể tăng / giảm</strong>; 1–2% ={" "}
-        <strong className="text-fg">nghiêng</strong>. Nếu vựa thường đổi chậm hơn số ngày đã chọn → <strong className="text-fg">cần để ý</strong>.{" "}
+        với phiên trước ngày đó (theo VND). Mức đổi: 1–2% = <strong className="text-fg">nhẹ</strong>, từ 2% ={" "}
+        <strong className="text-fg">mạnh</strong>, <strong className="text-fg">rất mạnh</strong> = lớn hơn 90% các lần dao động 2 tuần của
+        chính giá thế giới đó (mỗi nhóm một mức). Nếu vựa thường đổi chậm hơn số ngày đã chọn → <strong className="text-fg">cần để ý</strong>.{" "}
         <strong className="text-fg">Độ tin</strong> = số lần loại chính đổi giá đã so được với thế giới: dưới 15 = thấp, 15–24 = vừa, từ 25 = cao.
         Chỉ dự kiến <em>chiều</em>, không đoán giá. &quot;?&quot; = không đủ dữ liệu.
       </p>

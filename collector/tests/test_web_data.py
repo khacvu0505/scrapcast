@@ -26,7 +26,7 @@ def test_contract_items_share_world_series_and_keep_evidence(tmp_path):
     rows = world_rows(dec(1, 19, lambda d: 100.0 if d < 12 else 95.0))
     series = {"Nhôm": [("2026-12-05", 55.0), ("2026-12-15", 52.0)], "Máy xô": [("2026-12-10", 50.0)]}
     data = web_data.build(series, ["row 3: skipped"], rows, tmp_path / "log.csv", NOW, tmp_path / "s.csv")
-    assert data["schema_version"] == 3 and data["skipped_count"] == 1
+    assert data["schema_version"] == 4 and data["skipped_count"] == 1
     assert list(data["world_series"]) == ["LME_AL_3M"]                          # stored once, shared
     s = data["world_series"]["LME_AL_3M"]
     assert s["label"] == "Nhôm LME" and s["unit"] == "USD/t" and s["points"][0] == ["2026-12-01", 100.0]

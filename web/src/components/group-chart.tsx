@@ -34,7 +34,7 @@ function readColors() {
     up: v("--up-fg"), down: v("--down-fg"), lean: v("--flat-fg") };
 }
 
-const noIcon = (label: string) => label.replace(/^[▲▼◐⏱→]\s*/, "");
+const noIcon = (label: string) => label.replace(/^[▲▼◐⏱→↗↘?]+\s*/, "");
 
 /** World price line (own unit) with the main item's yard quotes as dots ON the line, for one group. */
 export function GroupChart({ group, world, yards, period, horizon }: {
@@ -240,7 +240,8 @@ export function GroupChart({ group, world, yards, period, horizon }: {
       </p>
       <p className="mt-2.5 text-sm font-semibold">
         {world.label} ({world.unit}) · chấm = vựa báo giá {group.main} ({group.unit})
-        <OutlookBadge bucket={o.bucket} label={`${horizon} ngày tới: ${o.label}`} className="ml-2" />
+        <span className="ml-2 text-xs font-normal text-fg2">{horizon} ngày tới:</span>{" "}
+        <OutlookBadge bucket={o.bucket} label={o.label} level={o.level} levelLabel={o.level_label} />
       </p>
       <div className="mt-1 flex flex-wrap items-center justify-between gap-2 text-xs text-fg2">
         <span>Kéo ngang để xem trước/sau · cuộn chuột (điện thoại: chụm 2 ngón) để phóng to / thu nhỏ.</span>
