@@ -38,8 +38,10 @@ No web app, no database, no LLM in this phase.
 | 6 | [Next.js web app (customisable UI)](phase-06-nextjs-web-app.md) | ~4–6h | built locally 2026-12-10 (no DB, GH Pages, Chart.js); review running; waiting user push |
 | 7 | [Signal log + 3/5/7/10-day scoring + market block](phase-07-signal-log-and-short-horizons.md) | ~3h | draft, waiting for review |
 | 8 | [Backfill SHFE 2026 + FX history](phase-08-backfill-shfe-and-fx-history.md) | ~2h | done + pushed `bc5c6e6` 2026-12-10 |
-| 9 | [Group report page (outlook 3/5/7/10 days by group)](phase-09-group-report-ui.md) · [mockup](phase-09-mockup.html) | ~5–6h | code done 2026-12-11 (126 + 14 tests, reviewed); user click-tests + pushes |
+| 9 | [Group report page (outlook 3/5/7/10 days by group)](phase-09-group-report-ui.md) · [mockup](phase-09-mockup.html) | ~5–6h | done + pushed `f0d1340` 2026-12-11 (deploy ✓) |
 | 10 | [Store Yahoo Brent BZ=F daily, data only (O8)](phase-10-store-yahoo-brent.md) | ~1h | code done 2026-12-11 (109 tests); user runs backfill + pushes |
+| 11 | [Same web on Vercel (shorter link)](phase-11-vercel-link.md) | ~10 min | 2026-12-11: no code; user sets up on vercel.com |
+| 12 | [Zoom / pan on the group chart](phase-12-chart-zoom-pan.md) | ~2h | code done 2026-12-11; user tests on a phone + pushes |
 
 ## Item → world driver
 | Yard item | Driver (VND/kg) | Cross-check |

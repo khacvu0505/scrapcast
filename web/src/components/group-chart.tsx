@@ -1,16 +1,17 @@
 "use client";
 
-import { Chart as ChartJS, LinearScale, LineElement, PointElement, Tooltip, type Plugin } from "chart.js";
-import { useMemo } from "react";
+import { Chart as ChartJS, LinearScale, LineElement, PointElement, Tooltip, type ChartOptions, type Plugin } from "chart.js";
+import zoomPlugin from "chartjs-plugin-zoom";
+import { useMemo, useRef, useState } from "react";
 import { Line } from "react-chartjs-2";
 import { midnightTicks, ts } from "@/lib/chart-index";
 import { dm, dmy, num, signed } from "@/lib/format";
-import { addDays, bandsIn, clusterByGap, column, quotesIn, valueAt, yRange } from "@/lib/group-view";
+import { addDays, bandsIn, clusterByGap, column, quotesIn, valueAt, visibleYRange, yRange } from "@/lib/group-view";
 import type { BandKind, Group, GroupPeriod, Point, WorldSeries } from "@/lib/site-data";
 import { useThemeKey } from "@/lib/use-theme-key";
 import { OutlookBadge } from "./outlook-badge";
 
-ChartJS.register(LinearScale, PointElement, LineElement, Tooltip);
+ChartJS.register(LinearScale, PointElement, LineElement, Tooltip, zoomPlugin);
 
 export interface ItemYard {
   item: string;
@@ -23,6 +24,7 @@ const BAND_FILL: Record<BandKind, string> = { same: "rgba(34,197,94,.16)", opp: 
 const KIND: Record<BandKind, string> = { same: "cùng chiều", opp: "ngược chiều", flat: "thế giới gần như đứng yên",
   yard_flat: "vựa chưa đổi giá", unknown: "chưa đo được thế giới" };
 const HALF_DAY = 43_200_000;
+const MIN_VISIBLE_MS = 7 * 86_400_000; // zoom in to at least 7 days
 const LABEL_MIN_PX = 110; // band labels only where they fit
 
 function readColors() {
@@ -45,6 +47,12 @@ export function GroupChart({ group, world, yards, period, horizon }: {
   const { start, end } = period;
   const c = period.chart;
   const bands = useMemo(() => bandsIn(group.bands, start, end), [group.bands, start, end]);
+  // react-chartjs-2 gives `plugins` to Chart.js only when the chart is created: the chart is rebuilt (key)
+  // whenever what the plugins draw changes (group, period, horizon, theme) — which also resets the zoom
+  const lineKey = `${group.key}|${start}|${horizon}|${themeKey}`;
+  const chartRef = useRef<ChartJS<"line">>(null);
+  const [zoomedKey, setZoomedKey] = useState<string | null>(null);
+  const zoomed = zoomedKey === lineKey;
 
   const chart = useMemo(() => {
     if (!colors || !main) return null;
@@ -70,6 +78,7 @@ export function GroupChart({ group, world, yards, period, horizon }: {
         const a = ch.chartArea, x = ch.scales.x, ctx = ch.ctx;
         const px = (day: string) => x.getPixelForValue(ts(day));
         ctx.save();
+        ctx.beginPath(); ctx.rect(a.left, a.top, a.right - a.left, a.bottom - a.top); ctx.clip();
         let labelEnd = -Infinity;
         for (const b of bands) {                       // cùng chiều / ngược chiều between two quotes
           const x0 = px(b.drawFrom), x1 = px(b.to);
@@ -121,8 +130,11 @@ export function GroupChart({ group, world, yards, period, horizon }: {
       id: "group-quote-labels",
       afterDatasetsDraw(ch) {
         const ctx = ch.ctx;
-        const pts = ch.getDatasetMeta(1).data.map((el, i) => ({ px: el.x, py: el.y, price: dots[i].q.price }));
+        const a = ch.chartArea;
+        const pts = ch.getDatasetMeta(1).data.map((el, i) => ({ px: el.x, py: el.y, price: dots[i].q.price }))
+          .filter((p) => p.px >= a.left && p.px <= a.right);   // dots zoomed out of view: no label
         ctx.save();
+        ctx.beginPath(); ctx.rect(a.left, a.top - 20, a.right - a.left, a.bottom - a.top + 20); ctx.clip();
         ctx.font = "700 12px system-ui"; ctx.textAlign = "center"; ctx.fillStyle = colors.yard;
         for (const cl of clusterByGap(pts)) {             // close dots share one "a → b" label
           const xm = (cl[0].px + cl[cl.length - 1].px) / 2, ym = Math.min(...cl.map((p) => p.py));
@@ -144,8 +156,65 @@ export function GroupChart({ group, world, yards, period, horizon }: {
       return [head, ...lines];
     };
 
-    return { line, dots, y, xMin, xMax, plugins: [background, labels], tooltipLines };
-  }, [colors, main, world, start, end, horizon, bands, o.bucket, yards]);
+    /** After a zoom / pan: fit the y axis to the visible part; back to the period's range when not zoomed. */
+    const fitY = (ch: ChartJS) => {
+      const yScale = ch.options.scales?.y as { suggestedMin?: number; suggestedMax?: number } | undefined;
+      if (!yScale) return;
+      const zoomedNow = ch.isZoomedOrPanned();
+      // suggested bounds (as for the full period): round ticks, never two labels squeezed at the top
+      const r = (zoomedNow ? visibleYRange(line, ch.scales.x.min, ch.scales.x.max) : null) ?? y;
+      yScale.suggestedMin = r?.min;
+      yScale.suggestedMax = r?.max;
+      ch.update("none");
+      setZoomedKey(zoomedNow ? lineKey : null);
+    };
+
+    const data = { datasets: [
+      { label: world.label, data: line, borderColor: colors.world, backgroundColor: colors.world,
+        borderWidth: 2, pointRadius: 0, tension: 0.2 },
+      { label: "Giá vựa", data: dots.map(({ x, y: yv }) => ({ x, y: yv })), showLine: false,
+        pointRadius: 7, pointHoverRadius: 9, pointBorderWidth: 2.5, pointBorderColor: colors.yard,
+        pointBackgroundColor: dots.map((d) => (d.q.carried ? colors.card : colors.yard)) },
+    ] };
+    const options: ChartOptions<"line"> = {
+      maintainAspectRatio: false, animation: false, parsing: false,
+      interaction: { mode: "nearest", axis: "x", intersect: false },
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: {
+          title: (items) => dmy(new Date(items[0].parsed.x as number).toISOString().slice(0, 10)),
+          label: (ctx) => ctx.datasetIndex === 0
+            ? `${world.label}: ${num(ctx.parsed.y as number, 2)} ${world.unit}`
+            : tooltipLines(dots[ctx.dataIndex].q),
+        } },
+        // zoom / pan along time only (phase 12). Plain wheel zooms (user 12-11); x-only also lets a vertical
+        // finger swipe keep scrolling the page (the plugin sets touch-action: pan-y).
+        zoom: {
+          limits: { x: { min: xMin, max: xMax, minRange: MIN_VISIBLE_MS } },
+          pan: { enabled: true, mode: "x", onPanComplete: ({ chart: ch }) => fitY(ch) },
+          zoom: {
+            mode: "x", wheel: { enabled: true, speed: 0.1 }, pinch: { enabled: true },
+            // not zoomed + wheel down (= zoom out): let the PAGE scroll instead of trapping the wheel
+            onZoomStart: ({ chart: ch, event }) =>
+              !(event instanceof WheelEvent && event.deltaY > 0 && !ch.isZoomedOrPanned()),
+            onZoomComplete: ({ chart: ch }) => fitY(ch),
+          },
+        },
+      },
+      scales: {
+        x: { type: "linear", min: xMin, max: xMax,
+          afterBuildTicks: (axis) => { axis.ticks = midnightTicks(axis.min, axis.max, 8).map((value) => ({ value })); },
+          ticks: { color: colors.fg2, callback: (v) => dm(new Date(Number(v)).toISOString().slice(0, 10)) },
+          grid: { display: false } },
+        // suggested (not hard) bounds: Chart.js keeps round ticks and never squeezes two labels at the top
+        y: { suggestedMin: y?.min, suggestedMax: y?.max,
+          ticks: { color: colors.fg2, maxTicksLimit: 5, callback: (v) => num(Number(v), 0) },
+          grid: { color: colors.grid } },
+      },
+    };
+
+    return { data, options, plugins: [background, labels], fitY };
+  }, [colors, main, world, start, end, horizon, bands, o.bucket, yards, lineKey]);
 
   const yardTxt = c.yard_first === null ? `vựa chưa báo giá ${group.main}`
     : c.quotes === 0 ? `vựa chưa báo giá ${group.main} trong kỳ (giá gần nhất ${numQ(c.yard_last)} ${group.unit})`
@@ -172,44 +241,24 @@ export function GroupChart({ group, world, yards, period, horizon }: {
         {world.label} ({world.unit}) · chấm = vựa báo giá {group.main} ({group.unit})
         <OutlookBadge bucket={o.bucket} label={`${horizon} ngày tới: ${o.label}`} className="ml-2" />
       </p>
-      <div className="relative mt-1 h-[300px]">
+      <div className="mt-1 flex flex-wrap items-center justify-between gap-2 text-xs text-fg2">
+        <span>Kéo ngang để xem trước/sau · cuộn chuột (điện thoại: chụm 2 ngón) để phóng to / thu nhỏ.</span>
+        {zoomed && (
+          <button type="button" className="min-h-9 rounded-lg border border-line px-3 font-semibold text-accent hover:border-accent"
+            onClick={() => { const ch = chartRef.current; if (ch && chart) { ch.resetZoom("none"); chart.fitY(ch); } setZoomedKey(null); }}>
+            Đặt lại
+          </button>
+        )}
+      </div>
+      <div className="relative mt-1 h-[300px] cursor-grab active:cursor-grabbing">
         {chart && colors && (
           <Line
-            // react-chartjs-2 gives `plugins` to Chart.js only when the chart is created: rebuild it
-            // whenever what the plugins draw changes (group, period, horizon, theme)
-            key={`${group.key}|${start}|${horizon}|${themeKey}`}
+            ref={chartRef}
+            key={lineKey}
             aria-label={`Biểu đồ ${world.label} và giá vựa ${group.main}, ${dm(start)} → ${dmy(end)}`}
-            data={{ datasets: [
-              { label: world.label, data: chart.line, borderColor: colors.world, backgroundColor: colors.world,
-                borderWidth: 2, pointRadius: 0, tension: 0.2 },
-              { label: "Giá vựa", data: chart.dots.map(({ x, y }) => ({ x, y })), showLine: false,
-                pointRadius: 7, pointHoverRadius: 9, pointBorderWidth: 2.5, pointBorderColor: colors.yard,
-                pointBackgroundColor: chart.dots.map((d) => (d.q.carried ? colors.card : colors.yard)) },
-            ] }}
+            data={chart.data}
             plugins={chart.plugins}
-            options={{
-              maintainAspectRatio: false, animation: false, parsing: false,
-              interaction: { mode: "nearest", axis: "x", intersect: false },
-              plugins: {
-                legend: { display: false },
-                tooltip: { callbacks: {
-                  title: (items) => dmy(new Date(items[0].parsed.x as number).toISOString().slice(0, 10)),
-                  label: (ctx) => ctx.datasetIndex === 0
-                    ? `${world.label}: ${num(ctx.parsed.y as number, 2)} ${world.unit}`
-                    : chart.tooltipLines(chart.dots[ctx.dataIndex].q),
-                } },
-              },
-              scales: {
-                x: { type: "linear", min: chart.xMin, max: chart.xMax,
-                  afterBuildTicks: (axis) => { axis.ticks = midnightTicks(axis.min, axis.max, 8).map((value) => ({ value })); },
-                  ticks: { color: colors.fg2, callback: (v) => dm(new Date(Number(v)).toISOString().slice(0, 10)) },
-                  grid: { display: false } },
-                // suggested (not hard) bounds: Chart.js keeps round ticks and never squeezes two labels at the top
-                y: { suggestedMin: chart.y?.min, suggestedMax: chart.y?.max,
-                  ticks: { color: colors.fg2, maxTicksLimit: 5, callback: (v) => num(Number(v), 0) },
-                  grid: { color: colors.grid } },
-              },
-            }}
+            options={chart.options}
           />
         )}
       </div>

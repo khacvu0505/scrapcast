@@ -67,7 +67,7 @@ Repo trên máy nằm ở `~/Documents/scrapcast` (không phải `~/Documents/Mi
 |---|---|
 | Repo | github.com/khacvu0505/scrapcast (**public**, branch `main`) |
 | Đã push | `c325c14` + merge `ac409e6` (18:05) · **`bc5c6e6` phase 8 + sửa deploy (12-10 23:11)** |
-| Web đang chạy | https://khacvu0505.github.io/scrapcast/ — **bản Next.js** (đăng 12-10 23:12 VN, run 48589655279: build ✓, data skipped, **deploy ✓** → bản sửa `if:` đã chạy đúng) |
+| Web đang chạy | https://scrapcastcheck.vercel.app/ (Vercel, từ 12-11) · https://khacvu0505.github.io/scrapcast/ — **bản Next.js** (đăng 12-10 23:12 VN, run 48589655279: build ✓, data skipped, **deploy ✓** → bản sửa `if:` đã chạy đúng) |
 | Lịch chạy | GitHub Actions `daily` 06:30 VN (23:30 UTC) + chạy khi push code (`web/**`, `collector/**`, workflow) |
 
 Giai đoạn (chi tiết: `docs/plans/261210-1515-phase-1-collector-evidence-alert/`):
@@ -82,7 +82,9 @@ Giai đoạn (chi tiết: `docs/plans/261210-1515-phase-1-collector-evidence-ale
 | 6 | Web Next.js trong `web/` | **đang chạy** trên GitHub Pages |
 | 7 | Nhật ký tín hiệu + chấm 3/5/7/10 ngày | **đã push**; `data/signals.csv` bắt đầu từ lượt 06:30 đầu tiên |
 | 8 | Lấy bù SHFE 2026 + lịch sử tỷ giá (`phase-08-…md`) | **xong + đã push `bc5c6e6`** (backfill 0 lỗi sau 1 lần chạy lại; 105 test xanh) |
-| 9 | Trang báo cáo theo nhóm (`phase-09-…md`) | **code xong 12-11** (chưa push): trang chủ mới theo nhóm, `site-data.json` schema 3 |
+| 9 | Trang báo cáo theo nhóm (`phase-09-…md`) | **xong + đã push `f0d1340`** (12-11, deploy ✓) |
+| 11 | Link Vercel (`phase-11-…md`) | **chạy 12-11:** https://scrapcastcheck.vercel.app/ — còn kiểm: commit bot 12/12 có tự deploy không |
+| 12 | Phóng to / kéo biểu đồ nhóm (`phase-12-…md`) | **code xong 12-11** (chưa push): cuộn = phóng, kéo = di chuyển, nút "Đặt lại"; gói `chartjs-plugin-zoom` 3.0.2 |
 | 10 | Lưu Yahoo Brent BZ=F, chỉ dữ liệu (`phase-10-…md`, O8) | **xong + đã push** `75b71d9` (12-11) |
 
 Phase 8 (12-10): tỷ giá chuyển sang API web Vietcombank theo ngày (`sources/vietcombank_history.py`), chỉ lưu
@@ -109,10 +111,11 @@ Không tính vào chấm 3/5/7/10 ngày (nhật ký tín hiệu bắt đầu 11/
 - **Phase 9 (trang báo cáo theo nhóm) — CHƯA LÀM** (12-10 user chỉ yêu cầu mockup): plan nháp `phase-09-group-report-ui.md` + mockup `phase-09-mockup.html`. Khi làm: hỏi lại 3 câu mở cuối plan trước khi code. Đã chốt: 5 nhóm, mốc nhóm = **loại chính** (báo giá nhiều nhất), chỉ dự kiến **chiều** 3/5/7/10 ngày, không đoán giá.
 - **11/12:** lượt 06:30 bị GitHub bỏ → user bấm **Run workflow** tay; sau đó kiểm: xanh, có `data/signals.csv`, fetch_log có
   `vietcombank:2026-12-10`, chip SHFE + VCB xanh.
-- **12/12 06:30:** xem lịch có tự chạy không. Nếu hay bị bỏ (2–3 lần/tuần): đổi cron sang phút lẻ, vd `17 23 * * *` (GitHub khuyên tránh đầu giờ);
+- **12/12 06:30:** xem lịch có tự chạy không; và Vercel có deploy theo commit "data: daily update 2026-12-12" không (Deployments list / ngày "Cập nhật" trên scrapcastcheck.vercel.app). Không → Deploy Hook (plan). Nếu hay bị bỏ (2–3 lần/tuần): đổi cron sang phút lẻ, vd `17 23 * * *` (GitHub khuyên tránh đầu giờ);
   vẫn bỏ → cron bên ngoài gọi `workflow_dispatch` (cần token/secret → lập plan).
 - **Phase 9:** user bấm thử (`npm run dev`: đổi nhóm, kỳ, số ngày, sáng/tối) → commit + push (Python + web + `data/site-data.json` cùng lúc).
   Sau push: kiểm job build/deploy xanh, trang chủ là bản theo nhóm. Ý tưởng để sau: "đã đúng x/y lần" mỗi thẻ (khi có điểm 3/5/7/10).
+- **Phase 12 (zoom biểu đồ):** user thử trên điện thoại thật (chụm 2 ngón, vuốt ngang/dọc) → commit + push.
 - **Phase 10:** xong. Dùng dữ liệu BZ=F ở Giai đoạn 2–3 (so FRED vs Yahoo cho Nhớt), không trước.
 - ~~Sửa nhỏ: ẩn "(chưa tính tỷ giá)" khi % = 0~~ — xong 12-11 (sửa ở Python, không ở web).
 - ~~Kiểm tra Brent FRED quanh 08/12 (O8)~~ — **xong 12-11** (xem "Trạng thái"). Ghi chép gốc 12-10: FRED `DCOILBRENTEU` nhảy **+6,5% trong 1 ngày**
@@ -164,7 +167,7 @@ trên cùng các lần; ghi lại mọi thay đổi (ngày, lý do, số liệu 
 - **Giá vựa nhập trong Google Sheet** (mỗi ngày hoặc vài ngày/lần), **chỉ cần ngày, mặt hàng, giá**; nguồn không bắt buộc. Tin "đã thu hồi" → bỏ qua. Sheet để quyền "ai có link cũng sửa" (user chọn giữ nguyên, đừng nhắc lại trừ khi thấy dữ liệu bị phá).
 - **Không database**, không login, không OpenAI/LLM, không tin tức RSS, không Zustand, không cron route, không form nhập giá, không nút "Chạy dự báo ngay".
 - Mốc dự báo chỉ **3 / 5 / 7 / 10 ngày** (tối đa 10). Ngưỡng tín hiệu **±2%**. Nhiễu vựa < 0,5% = không đổi.
-- Hosting: **1 repo public** trên tài khoản cá nhân, GitHub Pages. 12-10 user cho `docs/plans/` và `docs/HANDOFF.md` **lên git, công khai** → đừng ghi thông tin nhạy cảm vào đây.
+- Hosting: **1 repo public** trên tài khoản cá nhân, GitHub Pages **+ Vercel** (12-11 user muốn link Vercel; cùng repo, Root Directory `web`, không sửa code — `phase-11-vercel-link.md`). 12-10 user cho `docs/plans/` và `docs/HANDOFF.md` **lên git, công khai** → đừng ghi thông tin nhạy cảm vào đây.
 - Cấu trúc thư mục (12-10): `collector/` (Python) · `data/` (dữ liệu chung) · `web/` (Next.js) · `docs/` (handoff + plans). Đã bỏ trang HTML Python cũ và `run-daily.sh`.
 - Biểu đồ: Chart.js; mọi đường = 100 tại **cùng một ngày**; giá thế giới lấy phiên **trước** ngày vựa báo giá. (Mockup phase 9, 12-10: user muốn bỏ kiểu "= 100", dùng **giá thật** — đường thế giới + chấm giá vựa nằm trên đường, xem `phase-09-group-report-ui.md`.)
 - Mặt hàng: nhôm (+ Xingfa, đà xô, đà trắng 6063, máy xô, máy lốc dầu, bố thắng xe máy), đồng mô tơ, đồng phế, sắt, bình Honda (= "bình nhỏ"), bình tải (xe tải), nhớt (đơn vị **lít**).

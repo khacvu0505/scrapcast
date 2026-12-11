@@ -118,3 +118,11 @@ export function clusterByGap<T extends { px: number }>(pts: T[], gap = 40): T[][
   }
   return out;
 }
+
+/** Y range for the part of a line visible between xMin and xMax (timestamps), including the last point
+ *  before xMin (the line enters from there). Same rules as yRange (±4% minimum, room for labels). */
+export function visibleYRange(pts: { x: number; y: number }[], xMin: number, xMax: number) {
+  const inside = pts.filter((p) => p.x >= xMin && p.x <= xMax).map((p) => p.y);
+  const before = pts.filter((p) => p.x < xMin).at(-1);
+  return yRange(before ? [before.y, ...inside] : inside);
+}

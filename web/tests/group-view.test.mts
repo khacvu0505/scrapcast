@@ -1,7 +1,7 @@
 // Run with: npm test
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { addDays, bandsIn, byColumn, clusterByGap, headline, quotesIn, valueAt, yRange } from "../src/lib/group-view.ts";
+import { addDays, bandsIn, byColumn, clusterByGap, headline, quotesIn, valueAt, visibleYRange, yRange } from "../src/lib/group-view.ts";
 import type { Bucket, Group, GroupOutlook, Point } from "../src/lib/site-data.ts";
 
 const out = (bucket: Bucket, extra: Partial<GroupOutlook> = {}): GroupOutlook => ({
@@ -60,4 +60,11 @@ test("y range: a small move is not blown up; there is room above for labels", ()
 test("dots closer than the gap share one label", () => {
   const groups = clusterByGap([{ px: 0 }, { px: 30 }, { px: 100 }]);
   assert.deepEqual(groups.map((g) => g.length), [2, 1]);
+});
+
+test("zoomed y range uses only the visible part of the line (+ the point it enters from)", () => {
+  const pts = [{ x: 0, y: 3000 }, { x: 10, y: 2000 }, { x: 20, y: 2010 }, { x: 30, y: 2020 }];
+  const r = visibleYRange(pts, 15, 30)!;                 // sees 2000 (entry), 2010, 2020 — not 3000
+  assert.ok(r.max < 3000 && r.min <= 2000 * 0.97);
+  assert.equal(visibleYRange([], 0, 1), null);
 });
