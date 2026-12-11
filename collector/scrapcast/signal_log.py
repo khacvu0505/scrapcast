@@ -29,12 +29,15 @@ def load(path: Path = SIGNALS_FILE) -> list[dict]:
 
 
 def record(items: list[dict], today: str, path: Path = SIGNALS_FILE) -> int:
-    """Write today's row per item (replacing today's rows if re-run). Returns rows written."""
-    rows = [r for r in load(path) if r["date"] != today]
+    """Write today's row per item. The FIRST run of the day wins (12-11): a later run the same day (e.g. Run workflow
+    in the afternoon, after the yard quoted) only adds items not logged yet — it never overwrites what the page showed
+    in the morning. Returns rows written."""
+    rows = load(path)
+    done = {r["item"] for r in rows if r["date"] == today}
     new = []
     for it in items:
         s = it.get("since_last")
-        if not s or it.get("driver") is None:
+        if not s or it.get("driver") is None or it["item"] in done:
             continue
         new.append({"date": today, "item": it["item"], "driver": it["driver"],
                     "world_pct": "" if s["pct"] is None else s["pct"], "signal": s["signal"],
