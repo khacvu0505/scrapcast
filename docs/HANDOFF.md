@@ -26,7 +26,7 @@ Bước 3 — Kiểm tra GitHub (chỉ đọc; máy không có gh, dùng curl AP
 
 Bước 4 — Tóm tắt cho tôi: đang ở đâu, cái gì OK / chưa OK (kèm bằng chứng), việc tiếp theo, hạn chót sắp tới.
 
-Quy tắc: không bao giờ git commit/push (chuẩn bị lệnh cho tôi tự chạy); không ghi vào Google Sheet (đưa tôi dòng để dán);
+Quy tắc: không bao giờ git commit/push (chuẩn bị lệnh cho tôi tự chạy); Google Sheet giá vựa: được THÊM dòng khi tôi nhờ (đưa dòng cho tôi xem, tôi ok mới ghi; không sửa/xoá dòng cũ);
 làm theo Research → Plan → tôi duyệt → mới code; không bịa số liệu ("?" / "chưa đủ dữ liệu");
 lệnh đưa tôi chạy trong zsh KHÔNG được có chú thích "#" (zsh hiểu nhầm chữ "if" trong chú thích).
 Phase 9 (trang báo cáo theo nhóm) code xong 12-11 — xem "Trạng thái" + phase-09-group-report-ui.md (Progress).
@@ -246,6 +246,10 @@ khi < 15 lần tín hiệu; luôn so với mốc "không đổi" trên **cùng c
 ## Quy tắc làm việc với Claude
 
 - **Không bao giờ** `git commit` / `git push`: chuẩn bị danh sách file + lời nhắn commit + lệnh để user tự chạy.
+- **Google Sheet giá vựa (user cho phép 12-11):** được **thêm dòng mới** qua connector Google Sheets khi user nhờ — đưa dòng (đúng 7 cột:
+  Ngày giờ tin · Ngày áp dụng · Nguồn · Mặt hàng · Giá · Tin gốc · Ghi chú) cho user xem, user ok mới ghi, ghi xong đọc lại để kiểm.
+  **Không** sửa / xoá / sắp xếp dòng cũ (sai thì báo user tự sửa). Trước khi thêm: đọc Sheet, bỏ dòng đã có (cùng ngày + mặt hàng + giá).
+  Thiếu quyền ghi hoặc connector chưa kết nối → báo user, đưa dòng để dán tay. (Ngoại lệ riêng cho Sheet này so với quy tắc chung "không ghi dữ liệu".)
 - Repo dùng danh tính git **cá nhân** (cấu hình local của thư mục này); không đổi cấu hình global (email công ty).
 - Hook trên máy chặn lệnh Bash có chứa tên một số thư mục (thư mục gói npm, thư mục build output, `.venv`…) → dùng `../.venv/bin/python` từ `collector/`, công cụ Read/Write, hoặc tránh nhắc tên đó trong lệnh.
 - Mỗi giai đoạn: lập plan → user duyệt → code từng bước → test → code-reviewer → sửa → bàn giao.
