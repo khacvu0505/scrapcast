@@ -42,6 +42,9 @@ Repo trên máy nằm ở `~/Documents/scrapcast` (không phải `~/Documents/Mi
 
 ## Trạng thái (2026-12-11 chiều)
 
+**Mốc 1 ngày (12-11, CHƯA commit):** `signal_log.HORIZONS = (1, 3, 5, 7, 10)`; web mặc định vẫn 3 ngày. Thử trên dữ liệu thật: 1–2 ngày không đúng hơn 3 ngày
+(Nhôm 1/4, Bình 3/6, Nhớt 1/4) nhưng trả lời thẳng câu "ngày mai thì sao" và hợp Bình (vựa chậm 1–2 ngày); 2 ngày bỏ (giống 1 và 3). Sửa nhỏ: thế giới 0% hiện "→ 0%" (trước là "↑ 0%").
+
 **Kỳ "3 ngày" (12-11, đã push `75fa426`, lượt tay 48758934562 ✓, web có nút 3 ngày):** user muốn vào lại sau 2–3 ngày biết giá đã lệch thế nào → thêm nút **3 ngày** vào "Khoảng thời gian"
 (`group_data.PERIODS` + `PERIOD_KEYS`; bộ chọn chỉ hiện kỳ có trong dữ liệu → build trên data cũ không lỗi). User chọn cách này thay vì ô "Từ lần bạn xem trước".
 
@@ -177,7 +180,7 @@ Nguyên tắc: **gom dữ liệu → đo → chỉnh từng thứ một**. Nhi�
 **đo được** đúng bao nhiêu và **chỉnh** được quy tắc. Nếu một nhóm không đi theo thế giới, thêm dữ liệu chỉ chứng minh điều đó
 → khi ấy ghi trung thực "không dự đoán được", không cố ép.
 
-**Giai đoạn 1 — Gom dữ liệu (12/2026 → ~02/2027).** KHÔNG đổi quy tắc dự đoán (ngưỡng ±2%, mốc 3/5/7/10, nguồn thế giới) để phép đo công bằng.
+**Giai đoạn 1 — Gom dữ liệu (12/2026 → ~02/2027).** KHÔNG đổi quy tắc dự đoán (ngưỡng ±2%, mốc 3/5/7/10, nguồn thế giới) để phép đo công bằng. (12-11: user thêm mốc **1 ngày** = "ngày mai"; 3/5/7/10 giữ nguyên, đã kiểm số không đổi; tối đa vẫn 10 ngày. Xem lại 02/2027: cân nhắc 14 ngày cho Nhôm — vựa chậm 10–13 ngày.)
 - Hệ thống: bot 06:30 ghi `data/signals.csv` mỗi ngày (từ 11/12), tự chấm sau 3/5/7/10 ngày; tỷ giá có lịch sử sau phase 8 → % theo VND.
 - User nhập Sheet: (1) **mọi lần báo giá, kể cả giá không đổi** ("vẫn 53" cũng là dữ liệu); (2) ưu tiên **5 loại chính**: Nhôm, Đồng mô tơ, Bình Honda, Sắt, Nhớt;
   (3) **đúng ngày nghe giá**; (4) cố định **một vựa** nếu được, ghi cột Nguồn (2 vựa khác giá trông như đổi giá — O7).

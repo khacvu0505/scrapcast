@@ -39,7 +39,7 @@ def test_contract_items_share_world_series_and_keep_evidence(tmp_path):
     assert [g["key"] for g in data["groups"]] == ["al"]
     al = data["groups"][0]
     assert al["main"] == "Nhôm" and [i["item"] for i in al["items"]] == ["Nhôm", "Máy xô"]
-    assert set(al["outlook"]) == {"3", "5", "7", "10"} and set(al["periods"]) == {"3", "7", "14", "30", "91", "ytd"}
+    assert set(al["outlook"]) == {"1", "3", "5", "7", "10"} and set(al["periods"]) == {"3", "7", "14", "30", "91", "ytd"}
     assert al["bands"][0]["kind"] == "same" and data["lean_pct"] == 1.0
 
 
@@ -71,7 +71,7 @@ def test_market_moves_and_logged_signals_with_outcomes(tmp_path):
     data = web_data.build(series, [], rows, tmp_path / "l.csv", NOW, sig)
     m = data["market"][0]
     assert m["key"] == "LME_AL_3M" and m["value"] == 119.0 and m["moves"]["3"] == round((119 / 116 - 1) * 100, 2)
-    assert data["horizons"] == [3, 5, 7, 10]
+    assert data["horizons"] == [1, 3, 5, 7, 10]
     nhom = data["items"][0]
     assert nhom["signals"][0]["outcomes"]["3"]["correct"] is True
     assert nhom["horizon_scores"]["3"]["signal_hits"] == 1

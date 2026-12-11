@@ -143,7 +143,7 @@ def outlook(main: dict, label: str, h: int, today: str, ccy: str = "USD", strong
     lag, (hits, n_win) = ev["lag"], ev["window_match"]
     p = since["pct"]
     note = fx_note(since.get("pct_src"), since.get("fx_pct"), ccy)
-    facts = {"world": "?" if p is None else f"{label} {'↑' if p >= 0 else '↓'} {num(abs(p))}% từ {dm(last)}",
+    facts = {"world": "?" if p is None else f"{label} {'→' if num(abs(p)) == '0' else '↑' if p > 0 else '↓'} {num(abs(p))}% từ {dm(last)}",
              "fx": note,
              "lag": f"{lag['min']}–{lag['max']} ngày" if lag else "chưa biết",
              "hist": f"cùng chiều {hits}/{n_win}" if n_win else "chưa có"}

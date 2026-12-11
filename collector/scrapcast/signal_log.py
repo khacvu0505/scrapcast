@@ -1,4 +1,4 @@
-"""Daily signal log (data/signals.csv) and scoring at short horizons (3 / 5 / 7 / 10 days).
+"""Daily signal log (data/signals.csv) and scoring at short horizons (1 / 3 / 5 / 7 / 10 days).
 
 Every day we record what the page shows per item ("world moved X% since the last yard price",
 signal -1/0/+1). After h days we check what the yard actually did:
@@ -18,7 +18,7 @@ from scrapcast import config
 
 SIGNALS_FILE = config.DATA_DIR / "signals.csv"
 FIELDS = ["date", "item", "driver", "world_pct", "signal", "yard_price", "last_yard_day"]
-HORIZONS = (3, 5, 7, 10)   # user 2026-12-10: only feasible horizons, max 10 days
+HORIZONS = (1, 3, 5, 7, 10)   # user 2026-12-10: max 10 days; 1 day ("ngày mai") added 12-11 — 3/5/7/10 unchanged
 
 
 def load(path: Path = SIGNALS_FILE) -> list[dict]:

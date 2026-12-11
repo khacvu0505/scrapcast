@@ -129,3 +129,11 @@ def test_collector_gap_is_not_reworded_as_normal_for_metals():
     gap = "không có dữ liệu thế giới mới trong ngày thường (collector gap?)"
     o = gd.outlook(card("Nhôm", [("2026-12-05", 53)], pct=None, reason=gap), "Nhôm LME", 3, TODAY)
     assert o["quiet"] == "chưa đo được: thiếu giá Nhôm LME ngày thường gần đây (có thể lỗi thu thập)"
+
+
+def test_flat_world_move_has_a_flat_arrow():
+    # 12-11: "Nhôm LME ↑ 0%" right after a quote looked like a rise
+    o = gd.outlook(card("Nhôm", [("2026-12-11", 53)], pct=0.0, reason="không có phiên giao dịch nào ở giữa"), "Nhôm LME", 1, TODAY)
+    assert o["facts"]["world"] == "Nhôm LME → 0% từ 11/12" and o["label"] == "→ Đứng yên"
+    up = gd.outlook(card("Nhôm", [("2026-12-05", 53)], pct=0.3), "Nhôm LME", 1, TODAY)
+    assert up["facts"]["world"] == "Nhôm LME ↑ 0,3% từ 05/12"

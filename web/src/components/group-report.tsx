@@ -13,7 +13,7 @@ import { PredictionHistory } from "./prediction-history";
 export function GroupReport({ groups, world, yards, horizons, today }: {
   groups: Group[]; world: Record<string, WorldSeries>; yards: Record<string, ItemYard>; horizons: number[]; today: string;
 }) {
-  const [horizon, setHorizon] = useState(horizons[0]);
+  const [horizon, setHorizon] = useState(horizons.includes(3) ? 3 : horizons[0]);   // 3 days stays the default (1 = "ngày mai")
   const [period, setPeriod] = useState<PeriodKey>("91");
   const [compare, setCompare] = useState(false);
   const [selected, setSelected] = useState(groups[0].key);
