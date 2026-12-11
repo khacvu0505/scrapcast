@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dự kiến các lần trước — mockup v6</title>
+<style>
+  :root {
+    --bg: #f6f7fb; --card: #ffffff; --line: #e3e6ee; --fg: #0f172a; --fg2: #64748b; --accent: #0f766e;
+    --up: #15803d; --up-bg: #dcfce7; --down: #be123c; --down-bg: #ffe4e6; --lean: #a16207; --lean-bg: #fef3c7; --vup: #166534; --vdown: #9f1239;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0b1220; --card: #131c2e; --line: #26324a; --fg: #e2e8f0; --fg2: #94a3b8; --accent: #2dd4bf;
+      --up: #86efac; --up-bg: #14321f; --down: #fda4af; --down-bg: #3a1622; --lean: #fcd34d; --lean-bg: #3a2e0f; --vup: #15803d; --vdown: #be123c; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 18px 16px 48px; }
+  .num { font-variant-numeric: tabular-nums; }
+  .muted { color: var(--fg2); } .small { font-size: 12px; }
+  .mock-note { border: 1px dashed var(--accent); color: var(--accent); border-radius: 8px; padding: 6px 10px; font-size: 12px; margin-bottom: 14px; }
+  h1 { font-size: 20px; margin: 0 0 4px; } h2 { font-size: 16px; margin: 0; }
+  .label { font-size: 11px; font-weight: 700; letter-spacing: .04em; color: var(--fg2); margin-bottom: 4px; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-top: 14px; }
+  .howto { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-top: 10px; font-size: 13px; }
+  .howto table { min-width: 0; width: auto; margin-top: 6px; } .howto td, .howto th { padding: 3px 10px; }
+  .row { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: flex-end; }
+  .seg { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+  .seg button { border: 1px solid var(--line); background: var(--card); color: var(--fg2); padding: 8px 12px; border-radius: 8px; font: inherit; font-size: 13px; cursor: pointer; min-height: 40px; }
+  .seg button.on { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  .badge { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 6px; white-space: nowrap; }
+  .badge { border: 1px solid transparent; }
+  .b-vup { background: var(--vup); color: #fff; } .b-vdown { background: var(--vdown); color: #fff; }
+  .b-up { background: var(--up-bg); color: var(--up); border-color: var(--up); } .b-down { background: var(--down-bg); color: var(--down); border-color: var(--down); }
+  .b-lup { color: var(--up); border: 1px dashed var(--up); } .b-ldown { color: var(--down); border: 1px dashed var(--down); }
+  .b-flat { border: 1px solid var(--line); color: var(--fg2); } .b-unk { border: 1px dotted var(--fg2); color: var(--fg2); }
+  .b-watch { background: var(--lean-bg); color: var(--lean); border-color: var(--lean); }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 10px; align-items: center; font-size: 12px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 8px; margin-top: 10px; }
+  .stat { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: var(--bg); }
+  .stat b { font-size: 20px; } .stat .sub { display: block; font-size: 12px; color: var(--fg2); }
+  .tbl { overflow-x: auto; margin-top: 12px; border: 1px solid var(--line); border-radius: 12px; }
+  table { width: 100%; min-width: 860px; border-collapse: collapse; }
+  th, td { padding: 9px 12px; border-top: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { border-top: 0; font-size: 11px; font-weight: 700; letter-spacing: .03em; color: var(--fg2); background: var(--bg); }
+  .ok { color: var(--up); font-weight: 700; } .bad { color: var(--down); font-weight: 700; } .wait { color: var(--fg2); font-weight: 600; }
+  .hint { display: block; font-size: 12px; color: var(--fg2); margin-top: 2px; }
+  .ghint { font-size: 12px; color: var(--fg2); margin-top: 6px; padding: 4px 8px; border: 1px dashed var(--fg2); border-radius: 6px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; }
+  .chip { font-size: 11px; border-radius: 6px; padding: 1px 6px; white-space: nowrap; }
+  .chip.pick { outline: 2px solid var(--accent); outline-offset: 1px; font-weight: 700; }
+  .src { font-size: 11px; border-radius: 999px; padding: 1px 8px; border: 1px solid var(--line); color: var(--fg2); white-space: nowrap; }
+  .src.logged { border-color: var(--accent); color: var(--accent); }
+  .overview td, .overview th { text-align: right; } .overview td:first-child, .overview th:first-child { text-align: left; }
+  .help { margin-top: 12px; font-size: 12px; color: var(--fg2); }
+  .answer { margin-top: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); font-size: 15px; }
+  .now { margin-top: 12px; padding: 12px 14px; border: 1px solid var(--accent); border-radius: 10px; }
+  .now h3 { font-size: 15px; margin: 0 0 8px; }
+  .now table { min-width: 0; } .now td, .now th { padding: 6px 10px; }
+  .now tr.sel td { background: var(--bg); font-weight: 600; }
+  .wbox { margin-top: 10px; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; background: var(--bg); }
+  .wbox svg { width: 100%; height: 70px; display: block; }
+  .wchips { display: flex; flex-wrap: wrap; gap: 4px 6px; margin-top: 6px; font-size: 12px; }
+  .wchips > span { border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; white-space: nowrap; }
+  .wchips > span.base { border-color: var(--accent); }
+  .why { margin: 10px 0 0; padding-left: 18px; } .why li { margin: 3px 0; }
+  .bar { display: flex; gap: 3px; margin-top: 8px; } .bar span { height: 10px; flex: 1; max-width: 36px; border-radius: 3px; }
+  .bar .y { background: var(--up); } .bar .n { background: var(--down); } .bar .w { background: var(--line); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="mock-note">MOCKUP v6 — mục "Dự kiến các lần trước" (dưới bảng nhóm ở trang chủ). Dữ liệu thật tới 11/12.
+    Trước 11/12 là <b>tính lại</b> từ dữ liệu cũ (chỉ dùng số có trước sáng hôm đó); từ 11/12 bot <b>đã ghi</b>.</div>
+
+  <h1>Dự kiến giá vựa — hôm nay, các ngày tới, và các lần trước</h1>
+  <div class="howto">
+    <b>Cách đọc.</b> <b>Mốc</b> = lần vựa báo giá. Mỗi sáng, giá thế giới được so với <b>mốc</b> (cộng dồn từ lúc vựa báo giá — <i>không</i> so với hôm qua).
+    Khi vựa báo giá lại → đặt mốc mới.
+    <table class="num"><tr><th>Ví dụ</th><th>Mốc (vựa báo 51)</th><th>Sáng 1</th><th>Sáng 2</th><th>Sáng 3</th></tr>
+      <tr><td class="muted">Giá thế giới</td><td>100</td><td>99,5</td><td>102</td><td>101</td></tr>
+      <tr><td class="muted">So với mốc</td><td>—</td><td>−0,5% → đứng yên</td><td>+2% → tăng mạnh</td><td>+1% → tăng nhẹ <span class="muted">(dù giảm so với hôm qua)</span></td></tr></table>
+    <b>Chấm thế nào:</b> mỗi lần vựa báo giá, nhìn lại <b>N ngày trước đó</b> (N = 3/5/7/10 đang chọn) trang đã nói gì,
+    rồi so giá vựa lúc báo với giá vựa sáng hôm đó. Mỗi lần vựa báo giá chấm <b>một lần</b> cho mỗi N — N khác nhau có thể cho kết quả khác nhau.
+  </div>
+
+  <section class="panel">
+    <div class="row">
+      <div><div class="label">SỐ NGÀY</div><div class="seg" id="hz"></div></div>
+      <div><div class="label">NHÓM</div><div class="seg" id="gs"></div></div>
+    </div>
+    <div class="now" id="now"></div>
+    <div class="label" style="margin-top:16px">DỰ KIẾN CÁC LẦN TRƯỚC — ĐÃ ĐÚNG CHƯA?</div>
+    <div class="answer" id="answer" style="margin-top:4px"></div>
+    <div class="tbl"><table class="num">
+      <thead><tr><th style="width:150px">Vựa báo giá</th><th id="hCall">Trang nói gì N ngày trước</th><th>Giá vựa sau N ngày — đúng không?</th><th>Nguồn</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+  </section>
+
+  <section class="panel">
+    <h2>Tổng hợp mọi nhóm</h2>
+    <div class="tbl"><table class="num overview">
+      <thead><tr><th>Nhóm</th><th>3 ngày trước</th><th>5 ngày trước</th><th>7 ngày trước</th><th>10 ngày trước</th></tr></thead>
+      <tbody id="ov"></tbody>
+    </table></div>
+  </section>
+
+  <p class="help">Vựa đổi ≥ 0,5% mới tính là tăng/giảm. "Đứng yên" đúng khi vựa giữ giá. "Cứ đoán vựa giữ giá" là cách đoán đơn giản nhất —
+    trang chỉ có ích nếu đúng nhiều hơn cách này. Dưới 15 lần = chưa đủ để tin. Lần chưa báo lại thì chưa chấm.
+    Ô "–" = chưa có lần báo giá nào có dự kiến đủ N ngày trước (vựa mới bắt đầu báo giá).</p>
+</div>
+<script>
+const DATA = {"today": "2026-12-11", "horizons": [3, 5, 7, 10], "groups": [{"key": "al", "name": "Nhôm các loại", "main": "Nhôm", "driver": "LME_AL_3M", "ccy": "USD", "label": "Nhôm LME", "stretches": [{"base_day": "2026-12-05", "base_price": 53.0, "base_world": {"day": "2026-12-04", "value": 2842.0}, "next": null, "mornings": [{"day": "2026-12-06", "pct": 0.0, "src": 0.0, "fx": 0.0, "bucket": "quiet", "logged": false, "after": -1.4}, {"day": "2026-12-07", "pct": 0.0, "src": 0.0, "fx": 0.0, "bucket": "quiet", "logged": false, "after": -1.4}, {"day": "2026-12-08", "pct": -1.1, "src": -0.9, "fx": -0.2, "bucket": "lean_down", "logged": false, "after": -0.4}, {"day": "2026-12-09", "pct": -1.2, "src": -1.0, "fx": -0.2, "bucket": "lean_down", "logged": false, "after": -0.3}, {"day": "2026-12-10", "pct": -1.6, "src": -1.1, "fx": -0.5, "bucket": "lean_down", "logged": false, "after": 0.2}, {"day": "2026-12-11", "pct": -1.4, "src": -1.1, "fx": -0.4, "bucket": "lean_down", "logged": true, "after": null}], "scores": {"3": {"day": "2026-12-11", "status": "waiting", "end": "2026-12-14", "world_pct": null}, "5": {"day": "2026-12-11", "status": "waiting", "end": "2026-12-16", "world_pct": null}, "7": {"day": "2026-12-11", "status": "waiting", "end": "2026-12-18", "world_pct": null}, "10": {"day": "2026-12-11", "status": "waiting", "end": "2026-12-21", "world_pct": null}}}, {"base_day": "2026-11-30", "base_price": 51.0, "base_world": {"day": "2026-11-27", "value": 2835.5}, "next": {"day": "2026-12-05", "price": 53.0, "pct": 3.9, "actual": 1}, "mornings": [{"day": "2026-12-01", "pct": -1.0, "src": -1.0, "fx": -0.0, "bucket": "lean_down", "logged": false, "after": 0.8}, {"day": "2026-12-02", "pct": -0.1, "src": -0.6, "fx": 0.5, "bucket": "quiet", "logged": false, "after": -0.2}, {"day": "2026-12-03", "pct": 1.6, "src": 0.3, "fx": 1.3, "bucket": "lean_up", "logged": false, "after": -1.9}, {"day": "2026-12-04", "pct": 0.8, "src": -1.0, "fx": 1.8, "bucket": "quiet", "logged": false, "after": -1.0}, {"day": "2026-12-05", "pct": 1.2, "src": 0.2, "fx": 1.0, "bucket": "lean_up", "logged": false, "after": -1.4}], "scores": {"3": {"day": "2026-12-02", "status": "scored", "world_pct": 1.3}, "5": {"day": "2026-12-01", "status": "scored", "world_pct": 2.3}, "7": {"day": "2026-12-01", "status": "scored", "world_pct": 2.3}, "10": {"day": "2026-12-01", "status": "scored", "world_pct": 2.3}}}, {"base_day": "2026-11-27", "base_price": 52.0, "base_world": {"day": "2026-11-26", "value": 2820.5}, "next": {"day": "2026-11-30", "price": 51.0, "pct": -1.9, "actual": -1}, "mornings": [{"day": "2026-11-28", "pct": 0.6, "src": 0.5, "fx": 0.1, "bucket": "quiet", "logged": false, "after": -0.3}, {"day": "2026-11-29", "pct": 0.6, "src": 0.5, "fx": 0.1, "bucket": "quiet", "logged": false, "after": -0.3}, {"day": "2026-11-30", "pct": 0.6, "src": 0.5, "fx": 0.1, "bucket": "quiet", "logged": false, "after": -0.3}], "scores": {"3": {"day": "2026-11-28", "status": "scored", "world_pct": -1.0}, "5": {"day": "2026-11-28", "status": "scored", "world_pct": -1.0}, "7": {"day": "2026-11-28", "status": "scored", "world_pct": -1.0}, "10": {"day": "2026-11-28", "status": "scored", "world_pct": -1.0}}}, {"base_day": "2026-11-19", "base_price": 55.0, "base_world": {"day": "2026-11-18", "value": 2865.0}, "next": {"day": "2026-11-27", "price": 52.0, "pct": -5.5, "actual": -1}, "mornings": [{"day": "2026-11-20", "pct": -0.5, "src": -0.7, "fx": 0.1, "bucket": "quiet", "logged": false, "after": -0.2}, {"day": "2026-11-21", "pct": -0.9, "src": -1.2, "fx": 0.3, "bucket": "quiet", "logged": false, "after": 0.1}, {"day": "2026-11-22", "pct": -0.9, "src": -1.2, "fx": 0.3, "bucket": "quiet", "logged": false, "after": 0.1}, {"day": "2026-11-23", "pct": -0.9, "src": -1.2, "fx": 0.3, "bucket": "quiet", "logged": false, "after": 0.1}, {"day": "2026-11-24", "pct": -0.7, "src": -1.1, "fx": 0.3, "bucket": "quiet", "logged": false, "after": -0.1}, {"day": "2026-11-25", "pct": -2.3, "src": -2.6, "fx": 0.3, "bucket": "down", "logged": false, "after": 1.6}, {"day": "2026-11-26", "pct": -3.2, "src": -3.7, "fx": 0.5, "bucket": "down", "logged": false, "after": 2.5}, {"day": "2026-11-27", "pct": -1.1, "src": -1.6, "fx": 0.4, "bucket": "lean_down", "logged": false, "after": 0.4}], "scores": {"3": {"day": "2026-11-24", "status": "scored", "world_pct": 0.2}, "5": {"day": "2026-11-22", "status": "scored", "world_pct": 0.3}, "7": {"day": "2026-11-20", "status": "scored", "world_pct": 0.0}, "10": {"day": "2026-11-20", "status": "scored", "world_pct": 0.0}}}], "outlook": {"10": {"bucket": "lean", "dir": -1, "facts": {"fx": "USD −1,1% · tỷ giá −0,4%", "hist": "cùng chiều 3/3", "lag": "10–13 ngày", "world": "Nhôm LME ↓ 1,4% từ 05/12"}, "label": "◐ Nghiêng giảm", "note": "Chưa tới 2%: chỉ đáng để ý nếu thế giới đi tiếp.", "quiet": "", "short": "nghiêng giảm", "why": "Nhôm LME giảm 1,4% theo VND (USD −1,1% · tỷ giá −0,4%) từ lần vựa báo giá Nhôm 05/12. Chưa tới 2%: chỉ đáng để ý nếu thế giới đi tiếp."}, "3": {"bucket": "lean", "dir": -1, "facts": {"fx": "USD −1,1% · tỷ giá −0,4%", "hist": "cùng chiều 3/3", "lag": "10–13 ngày", "world": "Nhôm LME ↓ 1,4% từ 05/12"}, "label": "◐ Nghiêng giảm", "note": "Chưa tới 2%: chỉ đáng để ý nếu thế giới đi tiếp.", "quiet": "", "short": "nghiêng giảm", "why": "Nhôm LME giảm 1,4% theo VND (USD −1,1% · tỷ giá −0,4%) từ lần vựa báo giá Nhôm 05/12. Chưa tới 2%: chỉ đáng để ý nếu thế giới đi tiếp."}, "5": {"bucket": "lean", "dir": -1, "facts": {"fx": "USD −1,1% · tỷ giá −0,4%", "hist": "cùng chiều 3/3", "lag": "10–13 ngày", "world": "Nhôm LME ↓ 1,4% từ 05/12"}, "label": "◐ Nghiêng giảm", "note": "Chưa tới 2%: chỉ đáng để ý nếu thế giới đi tiếp.", "quiet": "", "short": "nghiêng giảm", "why": "Nhôm LME giảm 1,4% theo VND (USD −1,1% · tỷ giá −0,4%) từ lần vựa báo giá Nhôm 05/12. Chưa tới 2%: chỉ đáng để ý nếu thế giới đi tiếp."}, "7": {"bucket": "lean", "dir": -1, "facts": {"fx": "USD −1,1% · tỷ giá −0,4%", "hist": "cùng chiều 3/3", "lag": "10–13 ngày", "world": "Nhôm LME ↓ 1,4% từ 05/12"}, "label": "◐ Nghiêng giảm", "note": "Chưa tới 2%: chỉ đáng để ý nếu thế giới đi tiếp.", "quiet": "", "short": "nghiêng giảm", "why": "Nhôm LME giảm 1,4% theo VND (USD −1,1% · tỷ giá −0,4%) từ lần vựa báo giá Nhôm 05/12. Chưa tới 2%: chỉ đáng để ý nếu thế giới đi tiếp."}}, "lag": {"max": 13, "median": 11.5, "min": 10}, "today": "2026-12-11", "base_world": {"day": "2026-12-04", "value": 2842.0}, "world": {"label": "Nhôm LME", "unit": "USD/t", "points": [["2026-11-27", 2835.5], ["2026-11-30", 2806.0], ["2026-12-01", 2818.0], ["2026-12-02", 2845.0], ["2026-12-03", 2807.5], ["2026-12-04", 2842.0], ["2026-12-07", 2816.5], ["2026-12-08", 2814.0], ["2026-12-09", 2811.0], ["2026-12-10", 2812.0]]}, "strong": {"pct": 8.1, "n": 230, "from": "2026-01-02"}}, {"key": "cu", "name": "Đồng", "main": "Đồng mô tơ", "driver": "LME_CU_3M", "ccy": "USD", "label": "Đồng LME", "stretches": [{"base_day": "2026-12-10", "base_price": 318.0, "base_world": {"day": "2026-12-09", "value": 12265.0}, "next": null, "mornings": [{"day": "2026-12-11", "pct": 0.4, "src": 0.2, "fx": 0.1, "bucket": "quiet", "logged": true, "after": null}], "scores": {"3": {"day": "2026-12-11", "status": "waiting", "end": "2026-12-14", "world_pct": null}, "5": {"day": "2026-12-11", "status": "waiting", "end": "2026-12-16", "world_pct": null}, "7": {"day": "2026-12-11", "status": "waiting", "end": "2026-12-18", "world_pct": null}, "10": {"day": "2026-12-11", "status": "waiting", "end": "2026-12-21", "world_pct": null}}}], "outlook": {"10": {"bucket": "quiet", "dir": 0, "facts": {"fx": "USD +0,2% · tỷ giá +0,1%", "hist": "chưa có", "lag": "chưa biết", "world": "Đồng LME ↑ 0,4% từ 10/12"}, "label": "→ Đứng yên", "note": "", "quiet": "thế giới đổi dưới 1% từ lần báo giá cuối (10/12)", "short": "", "why": "Thế giới đổi dưới 1% từ lần báo giá cuối (10/12)."}, "3": {"bucket": "quiet", "dir": 0, "facts": {"fx": "USD +0,2% · tỷ giá +0,1%", "hist": "chưa có", "lag": "chưa biết", "world": "Đồng LME ↑ 0,4% từ 10/12"}, "label": "→ Đứng yên", "note": "", "quiet": "thế giới đổi dưới 1% từ lần báo giá cuối (10/12)", "short": "", "why": "Thế giới đổi dưới 1% từ lần báo giá cuối (10/12)."}, "5": {"bucket": "quiet", "dir": 0, "facts": {"fx": "USD +0,2% · tỷ giá +0,1%", "hist": "chưa có", "lag": "chưa biết", "world": "Đồng LME ↑ 0,4% từ 10/12"}, "label": "→ Đứng yên", "note": "", "quiet": "thế giới đổi dưới 1% từ lần báo giá cuối (10/12)", "short": "", "why": "Thế giới đổi dưới 1% từ lần báo giá cuối (10/12)."}, "7": {"bucket": "quiet", "dir": 0, "facts": {"fx": "USD +0,2% · tỷ giá +0,1%", "hist": "chưa có", "lag": "chưa biết", "world": "Đồng LME ↑ 0,4% từ 10/12"}, "label": "→ Đứng yên", "note": "", "quiet": "thế giới đổi dưới 1% từ lần báo giá cuối (10/12)", "short": "", "why": "Thế giới đổi dưới 1% từ lần báo giá cuối (10/12)."}}, "lag": null, "today": "2026-12-11", "base_world": {"day": "2026-12-09", "value": 12265.0}, "world": {"label": "Đồng LME", "unit": "USD/t", "points": [["2026-11-27", 12330.0], ["2026-11-30", 12173.0], ["2026-12-01", 12310.0], ["2026-12-02", 12330.0], ["2026-12-03", 12322.0], ["2026-12-04", 12175.0], ["2026-12-07", 12145.0], ["2026-12-08", 12160.0], ["2026-12-09", 12265.0], ["2026-12-10", 12291.0]]}, "strong": {"pct": 6.1, "n": 230, "from": "2026-01-02"}}, {"key": "pb", "name": "Bình ắc quy", "main": "Bình Honda", "driver": "LME_PB_3M", "ccy": "USD", "label": "Chì LME", "stretches": [{"base_day": "2026-12-10", "base_price": 22.0, "base_world": {"day": "2026-12-09", "value": 1890.0}, "next": null, "mornings": [{"day": "2026-12-11", "pct": 1.3, "src": 1.2, "fx": 0.1, "bucket": "lean_up", "logged": true, "after": null}], "scores": {"3": {"day": "2026-12-11", "status": "waiting", "end": "2026-12-14", "world_pct": null}, "5": {"day": "2026-12-11", "status": "waiting", "end": "2026-12-16", "world_pct": null}, "7": {"day": "2026-12-11", "status": "waiting", "end": "2026-12-18", "world_pct": null}, "10": {"day": "2026-12-11", "status": "waiting", "end": "2026-12-21", "world_pct": null}}}, {"base_day": "2026-12-03", "base_price": 22.0, "base_world": {"day": "2026-12-02", "value": 1876.0}, "next": {"day": "2026-12-10", "price": 22.0, "pct": 0.0, "actual": 0}, "mornings": [{"day": "2026-12-04", "pct": -0.1, "src": -0.5, "fx": 0.5, "bucket": "quiet", "logged": false, "after": 1.3}, {"day": "2026-12-05", "pct": 0.2, "src": 0.6, "fx": -0.3, "bucket": "quiet", "logged": false, "after": 1.0}, {"day": "2026-12-06", "pct": 0.2, "src": 0.6, "fx": -0.3, "bucket": "quiet", "logged": false, "after": 1.0}, {"day": "2026-12-07", "pct": 0.2, "src": 0.6, "fx": -0.3, "bucket": "quiet", "logged": false, "after": 1.0}, {"day": "2026-12-08", "pct": -0.3, "src": 0.3, "fx": -0.5, "bucket": "quiet", "logged": false, "after": 1.5}, {"day": "2026-12-09", "pct": -0.3, "src": 0.3, "fx": -0.5, "bucket": "quiet", "logged": false, "after": 1.5}, {"day": "2026-12-10", "pct": -0.1, "src": 0.8, "fx": -0.9, "bucket": "quiet", "logged": false, "after": 1.3}], "scores": {"3": {"day": "2026-12-07", "status": "scored", "world_pct": 1.0}, "5": {"day": "2026-12-05", "status": "scored", "world_pct": 1.0}, "7": {"day": "2026-12-04", "status": "scored", "world_pct": 1.3}, "10": {"day": "2026-12-04", "status": "scored", "world_pct": 1.3}}}, {"base_day": "2026-11-30", "base_price": 21.7, "base_world": {"day": "2026-11-27", "value": 1871.0}, "next": {"day": "2026-12-03", "price": 22.0, "pct": 1.4, "actual": 1}, "mornings": [{"day": "2026-12-01", "pct": -0.6, "src": -0.6, "fx": 0.0, "bucket": "quiet", "logged": false, "after": 3.4}, {"day": "2026-12-02", "pct": 0.6, "src": 0.1, "fx": 0.5, "bucket": "quiet", "logged": false, "after": 2.1}, {"day": "2026-12-03", "pct": 1.6, "src": 0.3, "fx": 1.3, "bucket": "lean_up", "logged": false, "after": 1.2}], "scores": {"3": {"day": "2026-12-01", "status": "scored", "world_pct": 2.1}, "5": {"day": "2026-12-01", "status": "scored", "world_pct": 2.1}, "7": {"day": "2026-12-01", "status": "scored", "world_pct": 2.1}, "10": {"day": "2026-12-01", "status": "scored", "world_pct": 2.1}}}, {"base_day": "2026-11-27", "base_price": 22.0, "base_world": {"day": "2026-11-26", "value": 1869.0}, "next": {"day": "2026-11-30", "price": 21.7, "pct": -1.4, "actual": -1}, "mornings": [{"day": "2026-11-28", "pct": 0.2, "src": 0.1, "fx": 0.1, "bucket": "quiet", "logged": false, "after": 2.8}, {"day": "2026-11-29", "pct": 0.2, "src": 0.1, "fx": 0.1, "bucket": "quiet", "logged": false, "after": 2.8}, {"day": "2026-11-30", "pct": 0.2, "src": 0.1, "fx": 0.1, "bucket": "quiet", "logged": false, "after": 2.8}], "scores": {"3": {"day": "2026-11-28", "status": "scored", "world_pct": -0.6}, "5": {"day": "2026-11-28", "status": "scored", "world_pct": -0.6}, "7": {"day": "2026-11-28", "status": "scored", "world_pct": -0.6}, "10": {"day": "2026-11-28", "status": "scored", "world_pct": -0.6}}}, {"base_day": "2026-11-26", "base_price": 22.2, "base_world": {"day": "2026-11-25", "value": 1827.0}, "next": {"day": "2026-11-27", "price": 22.0, "pct": -0.9, "actual": -1}, "mornings": [{"day": "2026-11-27", "pct": 2.3, "src": 2.3, "fx": -0.0, "bucket": "up", "logged": false, "after": 3.0}], "scores": {"3": {"day": "2026-11-27", "status": "scored", "world_pct": 0.2}, "5": {"day": "2026-11-27", "status": "scored", "world_pct": 0.2}, "7": {"day": "2026-11-27", "status": "scored", "world_pct": 0.2}, "10": {"day": "2026-11-27", "status": "scored", "world_pct": 0.2}}}, {"base_day": "2026-11-11", "base_price": 22.5, "base_world": {"day": "2026-11-10", "value": 1882.0}, "next": {"day": "2026-11-26", "price": 22.2, "pct": -1.3, "actual": -1}, "mornings": [{"day": "2026-11-12", "pct": 0.1, "src": -0.1, "fx": 0.2, "bucket": "quiet", "logged": false, "after": 3.1}, {"day": "2026-11-13", "pct": 0.2, "src": -0.2, "fx": 0.3, "bucket": "quiet", "logged": false, "after": 3.0}, {"day": "2026-11-14", "pct": 0.7, "src": 0.2, "fx": 0.5, "bucket": "quiet", "logged": false, "after": 2.5}, {"day": "2026-11-15", "pct": 0.7, "src": 0.2, "fx": 0.5, "bucket": "quiet", "logged": false, "after": 2.5}, {"day": "2026-11-16", "pct": 0.7, "src": 0.2, "fx": 0.5, "bucket": "quiet", "logged": false, "after": 2.5}, {"day": "2026-11-17", "pct": 0.8, "src": 0.2, "fx": 0.6, "bucket": "quiet", "logged": false, "after": 2.3}, {"day": "2026-11-18", "pct": -0.0, "src": -0.4, "fx": 0.4, "bucket": "quiet", "logged": false, "after": 3.2}, {"day": "2026-11-19", "pct": -0.5, "src": -1.0, "fx": 0.4, "bucket": "quiet", "logged": false, "after": 3.7}, {"day": "2026-11-20", "pct": -0.6, "src": -1.2, "fx": 0.6, "bucket": "quiet", "logged": false, "after": 3.8}, {"day": "2026-11-21", "pct": -0.4, "src": -1.1, "fx": 0.7, "bucket": "quiet", "logged": false, "after": 3.6}, {"day": "2026-11-22", "pct": -0.4, "src": -1.1, "fx": 0.7, "bucket": "quiet", "logged": false, "after": 3.6}, {"day": "2026-11-23", "pct": -0.4, "src": -1.1, "fx": 0.7, "bucket": "quiet", "logged": false, "after": 3.6}, {"day": "2026-11-24", "pct": -1.9, "src": -2.7, "fx": 0.8, "bucket": "lean_down", "logged": false, "after": 5.2}, {"day": "2026-11-25", "pct": -2.1, "src": -2.9, "fx": 0.8, "bucket": "down", "logged": false, "after": 5.4}, {"day": "2026-11-26", "pct": -2.1, "src": -2.9, "fx": 0.9, "bucket": "down", "logged": false, "after": 5.3}], "scores": {"3": {"day": "2026-11-23", "status": "scored", "world_pct": 0.5}, "5": {"day": "2026-11-21", "status": "scored", "world_pct": 0.5}, "7": {"day": "2026-11-19", "status": "scored", "world_pct": 0.7}, "10": {"day": "2026-11-16", "status": "scored", "world_pct": -0.5}}}], "outlook": {"10": {"bucket": "lean", "dir": 1, "facts": {"fx": "USD +1,2% · tỷ giá +0,1%", "hist": "cùng chiều 2/4", "lag": "1–2 ngày", "world": "Chì LME ↑ 1,3% từ 10/12"}, "label": "◐ Nghiêng tăng", "note": "Chưa tới 2%: chỉ đáng để ý nếu thế giới đi tiếp.", "quiet": "", "short": "nghiêng tăng", "why": "Chì LME tăng 1,3% theo VND (USD +1,2% · tỷ giá +0,1%) từ lần vựa báo giá Bình Honda 10/12. Chưa tới 2%: chỉ đáng để ý nếu thế giới đi tiếp."}, "3": {"bucket": "lean", "dir": 1, "facts": {"fx": "USD +1,2% · tỷ giá +0,1%", "hist": "cùng chiều 2/4", "lag": "1–2 ngày", "world": "Chì LME ↑ 1,3% từ 10/12"}, "label": "◐ Nghiêng tăng", "note": "Chưa tới 2%: chỉ đáng để ý nếu thế giới đi tiếp.", "quiet": "", "short": "nghiêng tăng", "why": "Chì LME tăng 1,3% theo VND (USD +1,2% · tỷ giá +0,1%) từ lần vựa báo giá Bình Honda 10/12. Chưa tới 2%: chỉ đáng để ý nếu thế giới đi tiếp."}, "5": {"bucket": "lean", "dir": 1, "facts": {"fx": "USD +1,2% · tỷ giá +0,1%", "hist": "cùng chiều 2/4", "lag": "1–2 ngày", "world": "Chì LME ↑ 1,3% từ 10/12"}, "label": "◐ Nghiêng tăng", "note": "Chưa tới 2%: chỉ đáng để ý nếu thế giới đi tiếp.", "quiet": "", "short": "nghiêng tăng", "why": "Chì LME tăng 1,3% theo VND (USD +1,2% · tỷ giá +0,1%) từ lần vựa báo giá Bình Honda 10/12. Chưa tới 2%: chỉ đáng để ý nếu thế giới đi tiếp."}, "7": {"bucket": "lean", "dir": 1, "facts": {"fx": "USD +1,2% · tỷ giá +0,1%", "hist": "cùng chiều 2/4", "lag": "1–2 ngày", "world": "Chì LME ↑ 1,3% từ 10/12"}, "label": "◐ Nghiêng tăng", "note": "Chưa tới 2%: chỉ đáng để ý nếu thế giới đi tiếp.", "quiet": "", "short": "nghiêng tăng", "why": "Chì LME tăng 1,3% theo VND (USD +1,2% · tỷ giá +0,1%) từ lần vựa báo giá Bình Honda 10/12. Chưa tới 2%: chỉ đáng để ý nếu thế giới đi tiếp."}}, "lag": {"max": 2, "median": 1.5, "min": 1}, "today": "2026-12-11", "base_world": {"day": "2026-12-09", "value": 1890.0}, "world": {"label": "Chì LME", "unit": "USD/t", "points": [["2026-11-27", 1871.0], ["2026-11-30", 1860.0], ["2026-12-01", 1873.0], ["2026-12-02", 1876.0], ["2026-12-03", 1866.0], ["2026-12-04", 1887.0], ["2026-12-07", 1881.0], ["2026-12-08", 1881.0], ["2026-12-09", 1890.0], ["2026-12-10", 1912.5]]}, "strong": {"pct": 2.8, "n": 230, "from": "2026-01-02"}}, {"key": "fe", "name": "Sắt", "main": "Sắt", "driver": "SHFE_RB", "ccy": "CNY", "label": "Thép thanh SHFE", "stretches": [{"base_day": "2026-12-10", "base_price": 8.1, "base_world": {"day": "2026-12-09", "value": 3022.0}, "next": null, "mornings": [{"day": "2026-12-11", "pct": -0.2, "src": -0.4, "fx": 0.2, "bucket": "quiet", "logged": true, "after": null}], "scores": {"3": {"day": "2026-12-11", "status": "waiting", "end": "2026-12-14", "world_pct": null}, "5": {"day": "2026-12-11", "status": "waiting", "end": "2026-12-16", "world_pct": null}, "7": {"day": "2026-12-11", "status": "waiting", "end": "2026-12-18", "world_pct": null}, "10": {"day": "2026-12-11", "status": "waiting", "end": "2026-12-21", "world_pct": null}}}], "outlook": {"10": {"bucket": "quiet", "dir": 0, "facts": {"fx": "CNY −0,4% · tỷ giá +0,2%", "hist": "chưa có", "lag": "chưa biết", "world": "Thép thanh SHFE ↓ 0,2% từ 10/12"}, "label": "→ Đứng yên", "note": "", "quiet": "thế giới đổi dưới 1% từ lần báo giá cuối (10/12)", "short": "", "why": "Thế giới đổi dưới 1% từ lần báo giá cuối (10/12)."}, "3": {"bucket": "quiet", "dir": 0, "facts": {"fx": "CNY −0,4% · tỷ giá +0,2%", "hist": "chưa có", "lag": "chưa biết", "world": "Thép thanh SHFE ↓ 0,2% từ 10/12"}, "label": "→ Đứng yên", "note": "", "quiet": "thế giới đổi dưới 1% từ lần báo giá cuối (10/12)", "short": "", "why": "Thế giới đổi dưới 1% từ lần báo giá cuối (10/12)."}, "5": {"bucket": "quiet", "dir": 0, "facts": {"fx": "CNY −0,4% · tỷ giá +0,2%", "hist": "chưa có", "lag": "chưa biết", "world": "Thép thanh SHFE ↓ 0,2% từ 10/12"}, "label": "→ Đứng yên", "note": "", "quiet": "thế giới đổi dưới 1% từ lần báo giá cuối (10/12)", "short": "", "why": "Thế giới đổi dưới 1% từ lần báo giá cuối (10/12)."}, "7": {"bucket": "quiet", "dir": 0, "facts": {"fx": "CNY −0,4% · tỷ giá +0,2%", "hist": "chưa có", "lag": "chưa biết", "world": "Thép thanh SHFE ↓ 0,2% từ 10/12"}, "label": "→ Đứng yên", "note": "", "quiet": "thế giới đổi dưới 1% từ lần báo giá cuối (10/12)", "short": "", "why": "Thế giới đổi dưới 1% từ lần báo giá cuối (10/12)."}}, "lag": null, "today": "2026-12-11", "base_world": {"day": "2026-12-09", "value": 3022.0}, "world": {"label": "Thép thanh SHFE", "unit": "CNY/t", "points": [["2026-11-27", 3029.0], ["2026-11-30", 3042.0], ["2026-12-01", 3043.0], ["2026-12-02", 3053.0], ["2026-12-03", 3053.0], ["2026-12-04", 3059.0], ["2026-12-07", 3035.0], ["2026-12-08", 3024.0], ["2026-12-09", 3022.0], ["2026-12-10", 3010.0]]}, "strong": {"pct": 3.0, "n": 217, "from": "2026-01-05"}}, {"key": "oil", "name": "Nhớt", "main": "Nhớt", "driver": "BRENT_FRED", "ccy": "USD", "label": "Dầu Brent", "stretches": [{"base_day": "2026-12-09", "base_price": 12.0, "base_world": {"day": "2026-12-08", "value": 101.36}, "next": null, "mornings": [{"day": "2026-12-10", "pct": null, "src": null, "fx": null, "bucket": "unknown", "logged": false, "after": null}, {"day": "2026-12-11", "pct": null, "src": null, "fx": null, "bucket": "unknown", "logged": true, "after": null}], "scores": {"3": {"day": "2026-12-11", "status": "waiting", "end": "2026-12-14", "world_pct": null}, "5": {"day": "2026-12-11", "status": "waiting", "end": "2026-12-16", "world_pct": null}, "7": {"day": "2026-12-11", "status": "waiting", "end": "2026-12-18", "world_pct": null}, "10": {"day": "2026-12-11", "status": "waiting", "end": "2026-12-21", "world_pct": null}}}, {"base_day": "2026-12-01", "base_price": 11.7, "base_world": {"day": "2026-11-30", "value": 99.13}, "next": {"day": "2026-12-09", "price": 12.0, "pct": 2.6, "actual": 1}, "mornings": [{"day": "2026-12-02", "pct": -0.3, "src": -0.9, "fx": 0.5, "bucket": "quiet", "logged": false, "after": 3.4}, {"day": "2026-12-03", "pct": 4.0, "src": 2.7, "fx": 1.3, "bucket": "up", "logged": false, "after": -1.0}, {"day": "2026-12-04", "pct": 2.2, "src": 0.4, "fx": 1.8, "bucket": "up", "logged": false, "after": 0.8}, {"day": "2026-12-05", "pct": -1.3, "src": -2.3, "fx": 1.0, "bucket": "lean_down", "logged": false, "after": 4.4}, {"day": "2026-12-06", "pct": -1.3, "src": -2.3, "fx": 1.0, "bucket": "lean_down", "logged": false, "after": 4.4}, {"day": "2026-12-07", "pct": -1.3, "src": -2.3, "fx": 1.0, "bucket": "lean_down", "logged": false, "after": 4.4}, {"day": "2026-12-08", "pct": -3.2, "src": -4.0, "fx": 0.8, "bucket": "down", "logged": false, "after": 6.5}, {"day": "2026-12-09", "pct": 3.0, "src": 2.2, "fx": 0.8, "bucket": "up", "logged": false, "after": null}], "scores": {"3": {"day": "2026-12-06", "status": "scored", "world_pct": 4.4}, "5": {"day": "2026-12-04", "status": "scored", "world_pct": 0.8}, "7": {"day": "2026-12-02", "status": "scored", "world_pct": 3.4}, "10": {"day": "2026-12-02", "status": "scored", "world_pct": 3.4}}}, {"base_day": "2026-11-30", "base_price": 11.5, "base_world": {"day": "2026-11-27", "value": 99.91}, "next": {"day": "2026-12-01", "price": 11.7, "pct": 1.7, "actual": 1}, "mornings": [{"day": "2026-12-01", "pct": -0.8, "src": -0.8, "fx": 0.0, "bucket": "quiet", "logged": false, "after": 3.0}], "scores": {"3": {"day": "2026-12-01", "status": "scored", "world_pct": -0.3}, "5": {"day": "2026-12-01", "status": "scored", "world_pct": -0.3}, "7": {"day": "2026-12-01", "status": "scored", "world_pct": -0.3}, "10": {"day": "2026-12-01", "status": "scored", "world_pct": -0.3}}}, {"base_day": "2026-10-30", "base_price": 10.5, "base_world": {"day": "2026-10-29", "value": 115.28}, "next": {"day": "2026-11-30", "price": 11.5, "pct": 9.5, "actual": 1}, "mornings": [{"day": "2026-10-31", "pct": 4.1, "src": 4.2, "fx": -0.1, "bucket": "up", "logged": false, "after": -14.9}, {"day": "2026-11-01", "pct": 4.1, "src": 4.2, "fx": -0.1, "bucket": "up", "logged": false, "after": -14.9}, {"day": "2026-11-02", "pct": 4.1, "src": 4.2, "fx": -0.1, "bucket": "up", "logged": false, "after": -14.9}, {"day": "2026-11-03", "pct": -7.0, "src": -6.8, "fx": -0.1, "bucket": "down", "logged": false, "after": -4.7}, {"day": "2026-11-04", "pct": -7.4, "src": -7.2, "fx": -0.2, "bucket": "down", "logged": false, "after": -4.3}, {"day": "2026-11-05", "pct": -20.7, "src": -20.3, "fx": -0.4, "bucket": "down", "logged": false, "after": 11.7}, {"day": "2026-11-06", "pct": -15.7, "src": -15.0, "fx": -0.8, "bucket": "down", "logged": false, "after": 5.2}, {"day": "2026-11-07", "pct": -15.9, "src": -15.1, "fx": -0.9, "bucket": "down", "logged": false, "after": 5.4}, {"day": "2026-11-08", "pct": -15.9, "src": -15.1, "fx": -0.9, "bucket": "down", "logged": false, "after": 5.4}, {"day": "2026-11-09", "pct": -15.9, "src": -15.1, "fx": -0.9, "bucket": "down", "logged": false, "after": 5.4}, {"day": "2026-11-10", "pct": -22.0, "src": -21.0, "fx": -1.2, "bucket": "down", "logged": false, "after": 13.6}, {"day": "2026-11-11", "pct": -22.5, "src": -21.8, "fx": -0.9, "bucket": "down", "logged": false, "after": 14.3}, {"day": "2026-11-12", "pct": -20.6, "src": -20.1, "fx": -0.7, "bucket": "down", "logged": false, "after": 11.7}, {"day": "2026-11-13", "pct": -17.7, "src": -17.2, "fx": -0.6, "bucket": "down", "logged": false, "after": 7.7}, {"day": "2026-11-14", "pct": -17.8, "src": -17.4, "fx": -0.4, "bucket": "down", "logged": false, "after": 7.8}, {"day": "2026-11-15", "pct": -17.8, "src": -17.4, "fx": -0.4, "bucket": "down", "logged": false, "after": 7.8}, {"day": "2026-11-16", "pct": -17.8, "src": -17.4, "fx": -0.4, "bucket": "down", "logged": false, "after": 7.8}, {"day": "2026-11-17", "pct": -19.6, "src": -19.4, "fx": -0.3, "bucket": "down", "logged": false, "after": 10.3}, {"day": "2026-11-18", "pct": -19.8, "src": -19.4, "fx": -0.5, "bucket": "down", "logged": false, "after": 10.4}, {"day": "2026-11-19", "pct": -19.8, "src": -19.4, "fx": -0.5, "bucket": "down", "logged": false, "after": 10.5}, {"day": "2026-11-20", "pct": -17.7, "src": -17.4, "fx": -0.3, "bucket": "down", "logged": false, "after": 7.7}, {"day": "2026-11-21", "pct": -19.7, "src": -19.5, "fx": -0.1, "bucket": "down", "logged": false, "after": 10.3}, {"day": "2026-11-22", "pct": -19.7, "src": -19.5, "fx": -0.1, "bucket": "down", "logged": false, "after": 10.3}, {"day": "2026-11-23", "pct": -19.7, "src": -19.5, "fx": -0.1, "bucket": "down", "logged": false, "after": 10.3}, {"day": "2026-11-24", "pct": -21.0, "src": -20.9, "fx": -0.1, "bucket": "down", "logged": false, "after": 12.2}, {"day": "2026-11-25", "pct": -20.5, "src": -20.4, "fx": -0.1, "bucket": "down", "logged": false, "after": 11.4}, {"day": "2026-11-26", "pct": -16.6, "src": -16.6, "fx": 0.0, "bucket": "down", "logged": false, "after": 6.3}, {"day": "2026-11-27", "pct": -14.9, "src": -14.9, "fx": -0.0, "bucket": "down", "logged": false, "after": 4.2}, {"day": "2026-11-28", "pct": -13.3, "src": -13.3, "fx": 0.0, "bucket": "down", "logged": false, "after": 2.2}, {"day": "2026-11-29", "pct": -13.3, "src": -13.3, "fx": 0.0, "bucket": "down", "logged": false, "after": 2.2}, {"day": "2026-11-30", "pct": -13.3, "src": -13.3, "fx": 0.0, "bucket": "down", "logged": false, "after": 2.2}], "scores": {"3": {"day": "2026-11-27", "status": "scored", "world_pct": 1.1}, "5": {"day": "2026-11-25", "status": "scored", "world_pct": 8.2}, "7": {"day": "2026-11-23", "status": "scored", "world_pct": 7.1}, "10": {"day": "2026-11-20", "status": "scored", "world_pct": 4.5}}}], "outlook": {"10": {"bucket": "unknown", "dir": 0, "facts": {"fx": "", "hist": "cùng chiều 3/3", "lag": "4–14 ngày", "world": "?"}, "label": "Chưa đo được", "note": "", "quiet": "chưa đo được: chưa có phiên Dầu Brent nào sau lần vựa báo giá 09/12 (EIA ra số theo tuần)", "short": "", "why": "Chưa đo được: chưa có phiên Dầu Brent nào sau lần vựa báo giá 09/12 (EIA ra số theo tuần)."}, "3": {"bucket": "unknown", "dir": 0, "facts": {"fx": "", "hist": "cùng chiều 3/3", "lag": "4–14 ngày", "world": "?"}, "label": "Chưa đo được", "note": "", "quiet": "chưa đo được: chưa có phiên Dầu Brent nào sau lần vựa báo giá 09/12 (EIA ra số theo tuần)", "short": "", "why": "Chưa đo được: chưa có phiên Dầu Brent nào sau lần vựa báo giá 09/12 (EIA ra số theo tuần)."}, "5": {"bucket": "unknown", "dir": 0, "facts": {"fx": "", "hist": "cùng chiều 3/3", "lag": "4–14 ngày", "world": "?"}, "label": "Chưa đo được", "note": "", "quiet": "chưa đo được: chưa có phiên Dầu Brent nào sau lần vựa báo giá 09/12 (EIA ra số theo tuần)", "short": "", "why": "Chưa đo được: chưa có phiên Dầu Brent nào sau lần vựa báo giá 09/12 (EIA ra số theo tuần)."}, "7": {"bucket": "unknown", "dir": 0, "facts": {"fx": "", "hist": "cùng chiều 3/3", "lag": "4–14 ngày", "world": "?"}, "label": "Chưa đo được", "note": "", "quiet": "chưa đo được: chưa có phiên Dầu Brent nào sau lần vựa báo giá 09/12 (EIA ra số theo tuần)", "short": "", "why": "Chưa đo được: chưa có phiên Dầu Brent nào sau lần vựa báo giá 09/12 (EIA ra số theo tuần)."}}, "lag": {"max": 14, "median": 12, "min": 4}, "today": "2026-12-11", "base_world": {"day": "2026-12-08", "value": 101.36}, "world": {"label": "Dầu Brent", "unit": "USD/bbl", "points": [["2026-11-25", 96.11], ["2026-11-26", 98.14], ["2026-11-27", 99.91], ["2026-11-30", 99.13], ["2026-12-01", 98.28], ["2026-12-02", 101.81], ["2026-12-03", 99.52], ["2026-12-04", 96.89], ["2026-12-07", 95.19], ["2026-12-08", 101.36]]}, "strong": {"pct": 23.8, "n": 228, "from": "2026-01-02"}}]};
+const state = { h: 3, g: DATA.groups[0].key };
+const fmt = (x, d = 1) => x == null ? "?" : x.toLocaleString("vi-VN", { maximumFractionDigits: d });
+const signed = (x) => x == null ? "?" : (Math.abs(x) < 0.05 ? "0" : (x > 0 ? "+" : "−") + fmt(Math.abs(x))) + "%";
+const dm = (s) => s.slice(8, 10) + "/" + s.slice(5, 7);
+const addDays = (s, n) => { const d = new Date(s + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const DIR = { up: 1, lean_up: 1, down: -1, lean_down: -1, quiet: 0 };
+const BADGE = { very_up: ["b-vup", "▲▲ Tăng rất mạnh"], up: ["b-up", "▲ Tăng mạnh"], lean_up: ["b-lup", "↗ Tăng nhẹ"],
+  quiet: ["b-flat", "→ Đứng yên"], lean_down: ["b-ldown", "↘ Giảm nhẹ"], down: ["b-down", "▼ Giảm mạnh"],
+  very_down: ["b-vdown", "▼▼ Giảm rất mạnh"], unknown: ["b-unk", "? Chưa đo được"] };
+/** Level from the bucket; "rất mạnh" when the move beats the group's own 90th percentile of 10-session moves. */
+const level = (b, pct, g) => (b === "up" || b === "down") && g && g.strong && pct != null && Math.abs(pct) >= g.strong.pct ? "very_" + b : b;
+const badge = (b, pct, g) => { const k = level(b, pct, g); return `<span class="badge ${BADGE[k][0]}">${BADGE[k][1]}</span>`; };
+const split = (x, ccy) => x.src == null ? "" : ` <span class="muted small">(${ccy} ${signed(x.src)} · tỷ giá ${signed(x.fx)})</span>`;
+const sign = (x) => Math.abs(x) < 0.5 ? 0 : Math.sign(x);
+
+/** Hint while waiting: what the world did after that morning. Not a yard result, never scored. */
+function worldHint(c) {
+  const head = `<div class="ghint"><b>Gợi ý, chưa phải kết quả vựa:</b> thế giới từ sáng ${dm(c.day)} đến nay `;
+  if (c.after == null) return head + `<b>?</b> (chưa có số mới).</div>`;
+  const d = DIR[c.bucket], w = Math.abs(c.after) < 1 ? 0 : Math.sign(c.after);
+  const verdict = w === 0 ? "gần như đi ngang" : d === 0 ? "đã đổi, dù dự kiến là đứng yên"
+    : w === d ? "đang đi <b class=\"ok\">cùng hướng</b> dự kiến" : "đang đi <b class=\"bad\">ngược hướng</b> dự kiến";
+  return head + `<b>${signed(c.after)}</b> → ${verdict}.</div>`;
+}
+
+/** Every morning (any stretch) with its own mốc; every yard quote in date order. */
+function prep(g) {
+  const mornings = {}, quotes = [];
+  for (const st of [...g.stretches].reverse()) {
+    quotes.push({ day: st.base_day, price: st.base_price });
+    for (const m of st.mornings) if (!mornings[m.day]) mornings[m.day] = { ...m, base_day: st.base_day, base_price: st.base_price };
+  }
+  return { mornings, quotes };
+}
+
+/** Quote q, horizon h: the call shown on the morning h days before q, and the yard move since that morning. */
+function judge(g, P, q, h) {
+  const day = addDays(q.day, -h), call = P.mornings[day];
+  if (!call) return { status: "none", day };
+  if (call.bucket === "unknown") return { status: "unknown", day, call };
+  // yard price in force that morning = the call's mốc (the last quote before that morning)
+  const pct = (q.price / call.base_price - 1) * 100, actual = sign(pct);
+  return { status: "scored", day, call, pct, actual, ok: actual === DIR[call.bucket] };
+}
+
+function summary(g, h) {
+  const P = prep(g), s = { n: 0, right: 0, hold: 0, marks: [] };
+  for (const q of P.quotes.slice(1)) {
+    const r = judge(g, P, q, h);
+    if (r.status !== "scored") continue;
+    s.n++; s.right += r.ok; s.hold += r.actual === 0; s.marks.push(r.ok);
+  }
+  return s;
+}
+
+/** World price, last sessions: sparkline + each session vs the mốc (source currency, as stored). */
+function worldBox(g) {
+  const w = g.world, b = g.base_world;
+  if (!w || !w.points.length) return "";
+  const pts = w.points, vals = pts.map((p) => p[1]), lo = Math.min(...vals), hi = Math.max(...vals), pad = (hi - lo) * 0.15 || 1;
+  const X = (i) => 6 + i * (588 / Math.max(pts.length - 1, 1)), Y = (v) => 64 - ((v - lo + pad) / (hi - lo + 2 * pad)) * 58;
+  const bi = b ? pts.findIndex((p) => p[0] === b.day) : -1;
+  const line = pts.map((p, i) => `${X(i)},${Y(p[1])}`).join(" ");
+  const svg = `<svg viewBox="0 0 600 70" preserveAspectRatio="none" aria-label="giá thế giới gần đây">
+    ${b ? `<line x1="0" x2="600" y1="${Y(b.value)}" y2="${Y(b.value)}" stroke="var(--accent)" stroke-dasharray="4 4" stroke-width="1" vector-effect="non-scaling-stroke"/>` : ""}
+    <polyline points="${line}" fill="none" stroke="var(--fg2)" stroke-width="2" vector-effect="non-scaling-stroke"/>
+    ${bi >= 0 ? `<circle cx="${X(bi)}" cy="${Y(b.value)}" r="4" fill="var(--accent)"/>` : ""}
+    <circle cx="${X(pts.length - 1)}" cy="${Y(vals.at(-1))}" r="4" fill="var(--fg)"/></svg>`;
+  const chips = pts.map((p, i) => {
+    const pct = b && i > bi && bi >= 0 ? (p[1] / b.value - 1) * 100 : null;
+    const cls = pct == null ? "" : Math.abs(pct) < 1 ? "muted" : pct > 0 ? "ok" : "bad";
+    return `<span class="${i === bi ? "base" : ""}">${dm(p[0])} <b>${fmt(p[1], 2)}</b>${i === bi ? ` <span class="muted">← mốc (vựa báo ${dm(g.stretches[0].base_day)})</span>` : pct == null ? "" : ` <span class="${cls}">${signed(pct)}</span>`}</span>`;
+  }).join("");
+  return `<div class="wbox"><div class="label">GIÁ THẾ GIỚI GẦN ĐÂY — ${w.label} (${w.unit})</div>${svg}<div class="wchips">${chips}</div>
+    <span class="hint">Đường đứt nét = mốc: phiên cuối đã có trước lúc vựa báo giá ${b ? dm(g.stretches[0].base_day) : "?"}. % = so với mốc, theo ${w.unit.split("/")[0]};
+      tổng theo VND ở dòng "Giá thế giới" bên dưới. Phiên mới nhất có thể chậm 1 ngày (sàn đóng cửa sau giờ VN).</span></div>`;
+}
+
+/** Today's call for the next 3/5/7/10 days + the reasons (text comes from site-data outlook, built in Python). */
+function renderNow(g, h, P) {
+  const o = g.outlook, today = g.today, last = P.quotes.at(-1), lag = g.lag;
+  if (!o) return `<h3>Hôm nay: chưa có dự kiến</h3>`;
+  const pNow = (P.mornings[today] || {}).pct;
+  const BK = (x) => x.bucket === "lean" ? (x.dir > 0 ? "lean_up" : "lean_down") : x.bucket === "watch" ? (x.dir > 0 ? "up" : "down") : x.bucket;
+  const rows = DATA.horizons.map((n) => {
+    const x = o[String(n)], t = summary(g, n), end = addDays(today, n);
+    const slow = lag && n < lag.min ? `<span class="hint">ngắn hơn thời gian vựa thường đổi giá (${lag.min}–${lag.max} ngày)</span>` : "";
+    return `<tr class="${n === h ? "sel" : ""}"><td><b>${n} ngày tới</b> <span class="muted">→ ${dm(end)}</span></td>
+      <td>${x.bucket === "watch" ? `${badge(BK(x), pNow, g)} <span class="badge b-watch">⏱ có thể chưa kịp</span>` : badge(BK(x), pNow, g)}${slow}</td>
+      <td class="muted">chấm nếu vựa báo giá ngày ${dm(end)}</td>
+      <td>${t.n ? `trước đây đúng <b>${t.right}/${t.n}</b>` : `<span class="muted">chưa chấm được lần nào</span>`}</td></tr>`;
+  }).join("");
+  const x = o[String(h)], f = x.facts, why = [];
+  if (x.bucket === "unknown") why.push(x.why);
+  else {
+    why.push(`<b>Giá thế giới:</b> ${f.world.replace("↓", "giảm").replace("↑", "tăng")} (lần vựa báo giá ${g.main}: ${fmt(last.price)})${f.fx ? ` — theo VND, gồm <b>${f.fx}</b>` : ""}.`);
+    const k = level(BK(x), pNow, g), lv = k.startsWith("very") ? "rất mạnh" : k === "quiet" ? "đứng yên" : k.startsWith("lean") ? "nhẹ" : "mạnh";
+    const st = g.strong ? `rất mạnh từ <b>${fmt(g.strong.pct)}%</b> (lớn hơn 90% các lần dao động 10 phiên của ${g.world.label} trong ${g.strong.n} lần đo, từ ${dm(g.strong.from)})`
+      : "chưa đủ dữ liệu để tính mức rất mạnh";
+    why.push(`<b>Mức đổi:</b> ${signed(pNow)} → <b>${lv}</b>. Nhẹ 1–2%, mạnh từ 2%, ${st}.`);
+  }
+  why.push(`<b>Vựa thường chậm:</b> ${f.lag === "chưa biết" ? "chưa biết vựa thường đổi giá sau bao lâu" : `vựa thường đổi giá sau <b>${f.lag}</b> khi thế giới đổi`}.`);
+  why.push(`<b>Trước đây:</b> ${f.hist === "chưa có" ? "chưa có lần nào để so" : `vựa đi ${f.hist} lần với thế giới`}.`);
+  return `<h3>Hôm nay ${dm(today)} — ${g.name}: ${badge(BK(x), pNow, g)}${x.bucket === "watch" ? ` <span class="badge b-watch">⏱ có thể chưa kịp</span>` : ""}</h3>
+    <table class="num"><tbody>${rows}</tbody></table>
+    ${worldBox(g)}
+    <ul class="why">${why.map((w) => `<li>${w}</li>`).join("")}</ul>
+    <span class="hint">Chiều giống nhau cho 3/5/7/10 ngày: trang chỉ dựa vào giá thế giới <b>đến hôm nay</b>, không đoán thế giới sẽ đi tiếp ra sao.
+      Mỗi sáng tính lại khi có giá mới.</span>`;
+}
+
+function render() {
+  document.getElementById("hz").innerHTML = DATA.horizons.map((h) => `<button class="${h === state.h ? "on" : ""}" data-h="${h}">${h} ngày</button>`).join("");
+  document.getElementById("gs").innerHTML = DATA.groups.map((g) => `<button class="${g.key === state.g ? "on" : ""}" data-g="${g.key}">${g.name}</button>`).join("");
+  const g = DATA.groups.find((x) => x.key === state.g), h = state.h, s = summary(g, h), P = prep(g);
+  const across = DATA.horizons.map((x) => { const t = summary(g, x); return `<b>${x} ngày:</b> ${t.n ? `${t.right}/${t.n}` : "–"}`; }).join(" · ");
+  document.getElementById("now").innerHTML = renderNow(g, h, P);
+  document.getElementById("answer").innerHTML = !s.n
+    ? `<b>${g.name}:</b> chưa có lần vựa báo giá nào mà ${h} ngày trước đó trang đã có dự kiến — chưa chấm được.
+       <span class="hint">Các mốc khác: ${across}</span>`
+    : `<b>${g.name} — dự kiến ${h} ngày trước:</b> chấm được <b>${s.n} lần</b> vựa báo giá. Đúng chiều <b class="ok">${s.right} lần</b>, sai <b class="bad">${s.n - s.right} lần</b>.
+       <span class="muted">(Nếu cứ đoán "vựa giữ giá" thì đúng ${s.hold} lần.)</span>
+       <div class="bar">${s.marks.map((ok) => `<span class="${ok ? "y" : "n"}" title="${ok ? "đúng" : "sai"}"></span>`).join("")}</div>
+       <span class="hint">So các mốc: ${across}. ${s.n < 15 ? `Mới ${s.n} lần — chưa đủ để tin (cần 15).` : ""}</span>`;
+  document.getElementById("hCall").textContent = `Trang nói gì ${h} ngày trước`;
+  document.querySelector("thead tr th:nth-child(3)").textContent = `Giá vựa sau ${h} ngày — đúng không?`;
+  const last = P.quotes[P.quotes.length - 1];
+  const rows = P.quotes.slice(1).reverse().map((q) => {
+    const r = judge(g, P, q, h);
+    const prevQ = P.quotes[P.quotes.indexOf(q) - 1];
+    const head = `<b>${dm(q.day)}</b> · ${fmt(q.price)}<span class="hint">lần trước ${dm(prevQ.day)} · ${fmt(prevQ.price)}</span>`;
+    if (r.status === "none") return `<tr><td>${head}</td><td colspan="2"><span class="wait">–</span><span class="hint">Sáng ${dm(r.day)} trang chưa có dự kiến (trước lần báo giá đầu ${dm(P.quotes[0].day)}).</span></td><td></td></tr>`;
+    const said = `Sáng <b>${dm(r.day)}</b>: ${badge(r.call.bucket, r.call.pct, g)} ${signed(r.call.pct)} so với mốc ${dm(r.call.base_day)} (${fmt(r.call.base_price)})${split(r.call, g.ccy)}`;
+    if (r.status === "unknown") return `<tr><td>${head}</td><td>${said}</td><td><span class="wait">Không chấm — sáng đó chưa có số thế giới</span></td><td></td></tr>`;
+    const yard = `vựa ${fmt(r.call.base_price)} → ${fmt(q.price)} (${signed(r.pct)})`;
+    const verdict = r.ok ? (r.actual === 0 ? `✓ Đúng — vựa giữ giá` : `✓ Đúng chiều`)
+      : DIR[r.call.bucket] === 0 ? `✗ Vựa vẫn đổi` : r.actual === 0 ? `✗ Vựa giữ giá` : `✗ Sai chiều`;
+    return `<tr><td>${head}</td><td>${said}</td><td><span class="${r.ok ? "ok" : "bad"}">${verdict}</span><span class="hint">${yard}</span></td>
+      <td><span class="src ${r.call.logged ? "logged" : ""}">${r.call.logged ? "bot đã ghi" : "tính lại"}</span></td></tr>`;
+  });
+  // waiting row follows N: which call a quote TOMORROW would be scored on, and when TODAY's call gets scored
+  const calls = Object.values(P.mornings).sort((a, b) => a.day < b.day ? -1 : 1), todayCall = calls.at(-1);
+  let waiting = "";
+  if (todayCall && todayCall.day > last.day) {
+    const tomorrow = addDays(todayCall.day, 1), nextCall = P.mornings[addDays(tomorrow, -h)];
+    const line = (c) => `${badge(c.bucket, c.pct, g)} ${signed(c.pct)} so với mốc ${dm(c.base_day)} (${fmt(c.base_price)})${split(c, g.ccy)}`;
+    waiting = `<tr><td><span class="muted">Chưa báo lại</span><span class="hint">lần cuối ${dm(last.day)} · ${fmt(last.price)}</span></td>
+      <td>Nếu vựa báo giá <b>ngày mai ${dm(tomorrow)}</b> → chấm dự kiến sáng <b>${dm(addDays(tomorrow, -h))}</b>:
+        ${nextCall ? line(nextCall) + worldHint(nextCall) : `<span class="muted">sáng đó chưa có dự kiến</span>`}
+        <span class="hint">Dự kiến hôm nay (${dm(todayCall.day)}): ${line(todayCall)} — sẽ được chấm nếu vựa báo giá ngày ${dm(addDays(todayCall.day, h))}.</span></td>
+      <td><span class="wait">Đang chờ vựa báo giá</span><span class="hint">giá vựa đang là ${fmt(last.price)} (từ ${dm(last.day)})</span></td>
+      <td><span class="src ${todayCall.logged ? "logged" : ""}">${todayCall.logged ? "bot đã ghi" : "tính lại"}</span></td></tr>`;
+  }
+  document.getElementById("rows").innerHTML = waiting + rows.join("");
+  document.getElementById("ov").innerHTML = DATA.groups.map((x) => `<tr><td><b>${x.name}</b> <span class="muted small">· ${x.main}</span></td>${
+    DATA.horizons.map((hh) => { const t = summary(x, hh); return `<td>${t.n ? `${t.right}/${t.n} <span class="muted small">(giữ giá ${t.hold}/${t.n})</span>` : "–"}</td>`; }).join("")}</tr>`).join("");
+}
+document.getElementById("hz").addEventListener("click", (e) => { const v = e.target.dataset.h; if (v) { state.h = +v; render(); } });
+document.getElementById("gs").addEventListener("click", (e) => { const k = e.target.dataset.g; if (k) { state.g = k; render(); } });
+render();
+</script>
+</body>
+</html>
