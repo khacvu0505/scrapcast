@@ -69,5 +69,11 @@ MATCH_MIN_WORLD_PCT = 1.0    # world must move at least this much to count as a 
 EVIDENCE_TARGETS = (15, 25)  # price changes per item: first look / trustworthy
 EVIDENCE_WINDOW_DAYS = 14    # fixed look-back before each yard change (yards lag the world)
 
+# Yards kept APART from our main yard series (phase 15, user 12-11): their quotes never mix with ours, because a steady
+# level gap (Hoàng Huân ≈ 1 below on every item) would look like a price move. label -> "Nguồn" values (lower case).
+SEPARATE_SOURCES: dict[str, tuple[str, ...]] = {
+    "Hoàng Huân": ("phế liệu hoàng huân", "hoàng huân"),
+}
+
 # Sanity bounds for a yard price in thousand VND per kg/litre (copper ~320, iron ~8)
 YARD_PRICE_MIN, YARD_PRICE_MAX = 0.5, 2000.0

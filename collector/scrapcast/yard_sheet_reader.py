@@ -3,6 +3,8 @@
 Only date, item and price matter (source is optional). Prices use Vietnamese comma
 decimals ("10,5"). Several quotes for the same item on the same day (different yards)
 are reduced to the daily median so one yard's level does not look like a price move.
+Sources in config.SEPARATE_SOURCES (another yard's price list, phase 15) are kept OUT of the
+main series and returned per source by other_series(), for comparison only.
 """
 from __future__ import annotations
 
@@ -26,6 +28,7 @@ class YardPrice:
     day: str        # YYYY-MM-DD (Ngày áp dụng, else date part of Ngày giờ tin)
     item: str       # canonical name (see config.ITEM_DRIVERS / ITEM_ALIASES)
     price: float    # thousand VND per kg (nhớt: per litre)
+    source: str = ""  # "Nguồn" as typed (optional)
 
 
 def _nfc(text: str) -> str:
@@ -39,6 +42,12 @@ def _canonical(name: str) -> str:
         if _nfc(known).lower() == clean.lower():
             return known
     return config.ITEM_ALIASES.get(clean.lower(), clean)
+
+
+def separate_label(source: str) -> str | None:
+    """Short label when the source is a yard kept apart (config.SEPARATE_SOURCES), else None."""
+    key = " ".join(_nfc(source).split()).lower()
+    return next((label for label, names in config.SEPARATE_SOURCES.items() if key in names), None)
 
 
 def _day(text: str) -> str | None:
@@ -83,6 +92,7 @@ def parse(raw_csv: str, today: str | None = None) -> tuple[list[YardPrice], list
     header = reader.fieldnames or []
     col_day, col_time = _column(header, "ngày áp dụng"), _column(header, "ngày giờ")
     col_item, col_price = _column(header, "mặt hàng"), _column(header, "giá")
+    col_source = _column(header, "nguồn")
     if not (col_item and col_price and (col_day or col_time)):
         raise ValueError(f"sheet: missing columns, got {header}")
     prices, problems = [], []
@@ -99,16 +109,31 @@ def parse(raw_csv: str, today: str | None = None) -> tuple[list[YardPrice], list
         if day > today:
             problems.append(f"row {line_no}: skipped, date {day} is in the future")
             continue
-        prices.append(YardPrice(day, _canonical(item), price))
+        source = (row.get(col_source) or "").strip() if col_source else ""
+        prices.append(YardPrice(day, _canonical(item), price, source))
     return prices, problems
 
 
-def daily_series(prices: list[YardPrice]) -> dict[str, list[tuple[str, float]]]:
-    """item -> sorted [(day, median price of that day)]."""
+def _series(prices: list[YardPrice]) -> dict[str, list[tuple[str, float]]]:
     grouped: dict[str, dict[str, list[float]]] = {}
     for p in prices:
         grouped.setdefault(p.item, {}).setdefault(p.day, []).append(p.price)
     return {item: sorted((d, float(median(v))) for d, v in days.items()) for item, days in grouped.items()}
+
+
+def daily_series(prices: list[YardPrice]) -> dict[str, list[tuple[str, float]]]:
+    """item -> sorted [(day, median price of that day)] — our yard(s) only; separate sources are left out."""
+    return _series([p for p in prices if separate_label(p.source) is None])
+
+
+def other_series(prices: list[YardPrice]) -> dict[str, dict[str, list[tuple[str, float]]]]:
+    """label -> item -> sorted [(day, price)] for each separate source (comparison only)."""
+    out: dict[str, list[YardPrice]] = {}
+    for p in prices:
+        label = separate_label(p.source)
+        if label:
+            out.setdefault(label, []).append(p)
+    return {label: _series(ps) for label, ps in sorted(out.items())}
 
 
 def fetch() -> tuple[list[YardPrice], list[str]]:

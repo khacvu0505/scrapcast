@@ -276,7 +276,8 @@ def _item_row(c: dict) -> dict:
     last, prev = c["yard"][-1], (c["yard"][-2] if len(c["yard"]) > 1 else None)
     return {"item": c["item"], "slug": c["slug"], "unit": c["unit"], "last_day": last[0], "last_price": last[1],
             "prev_price": prev[1] if prev else None,
-            "change_pct": round((last[1] / prev[1] - 1) * 100, 2) if prev else None}
+            "change_pct": round((last[1] / prev[1] - 1) * 100, 2) if prev else None,
+            "others": [{k: v for k, v in o.items() if k != "yard"} for o in c.get("others", [])]}
 
 
 def build_group(key: str, name: str, cards: list[dict], world: dict, rows: dict, today: str) -> dict:

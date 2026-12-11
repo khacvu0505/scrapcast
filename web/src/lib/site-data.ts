@@ -85,6 +85,17 @@ export interface MarketRow {
   fx_included: boolean;
 }
 
+/** Another yard's quotes for the same item (phase 15): comparison only, never mixed into our yard's series. */
+export interface OtherYard {
+  source: string; // short label, e.g. "Hoàng Huân"
+  last_day: string;
+  last_price: number;
+  prev_day: string | null;
+  prev_price: number | null;
+  change_pct: number | null; // vs THAT yard's own previous quote
+  yard?: Point[]; // full history (item pages only)
+}
+
 export interface Item {
   item: string;
   slug: string;
@@ -100,6 +111,7 @@ export interface Item {
   intervals: Interval[];
   signals: LoggedSignal[];
   horizon_scores: Record<string, HorizonScore>;
+  others?: OtherYard[];
 }
 
 export interface SourceStatus {
@@ -183,6 +195,7 @@ export interface GroupItemRow {
   last_price: number;
   prev_price: number | null;
   change_pct: number | null;
+  others?: OtherYard[];
 }
 
 // ---- prediction history (phase 13, scrapcast/history.py) ----

@@ -92,6 +92,11 @@ export function GroupTable({ groups, horizon, period, compare, open, selected, o
                               {it.prev_price === null ? "mới có 1 lần báo giá"
                                 : `lần trước ${num(it.prev_price)} (${signed(it.change_pct)})`}
                             </Prev>
+                            {it.others?.map((o) => (
+                              <Prev key={o.source}>
+                                vựa {o.source}: <strong className="text-fg">{num(o.last_price)}</strong> ({dm(o.last_day)})
+                              </Prev>
+                            ))}
                           </Link>
                         ))}
                       </div>

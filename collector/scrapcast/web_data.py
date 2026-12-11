@@ -17,7 +17,7 @@ from pathlib import Path
 from scrapcast import config, evidence_report, group_data, history, signal_log, site_data
 from scrapcast import world_moves as wm
 
-SCHEMA_VERSION = 4          # 2: + market, signals, horizon_scores · 3: + groups · 4: + groups[].history, strong
+SCHEMA_VERSION = 4          # 2: + market, signals, horizon_scores · 3: + groups · 4: + groups[].history, strong (+ optional items[].others, phase 15)
 RECENT_SIGNALS = 30
 HISTORY_DAYS = 400
 WEB_DATA_FILE = config.DATA_DIR / "site-data.json"
@@ -88,8 +88,24 @@ def _signals(item: str, logged: list[dict], yard: list[tuple[str, float]], today
             for r in reversed(rows)]
 
 
+def _others(item: str, others: dict[str, dict[str, list[tuple[str, float]]]] | None) -> list[dict]:
+    """Other yards' quotes for one item (phase 15): last price + change vs THAT yard's own previous quote."""
+    out = []
+    for label, by_item in sorted((others or {}).items()):
+        pts = by_item.get(item)
+        if not pts:
+            continue
+        (day, price), prev = pts[-1], (pts[-2] if len(pts) > 1 else None)
+        out.append({"source": label, "last_day": day, "last_price": price,
+                    "prev_day": prev[0] if prev else None, "prev_price": prev[1] if prev else None,
+                    "change_pct": round((price / prev[1] - 1) * 100, 2) if prev else None,
+                    "yard": [[d, p] for d, p in pts]})
+    return out
+
+
 def build(series: dict[str, list[tuple[str, float]]], problems: list[str], rows: dict,
-          log_path: Path, now=None, signals_path: Path = signal_log.SIGNALS_FILE) -> dict:
+          log_path: Path, now=None, signals_path: Path = signal_log.SIGNALS_FILE,
+          others: dict[str, dict[str, list[tuple[str, float]]]] | None = None) -> dict:
     data = site_data.build(series, problems, rows, log_path, now)
     today = date.fromisoformat(data["today"])
     evidence = {ev.item: ev for ev in evidence_report.build_all(series, rows)}
@@ -107,7 +123,8 @@ def build(series: dict[str, list[tuple[str, float]]], problems: list[str], rows:
                     crosses=list(config.ITEM_DRIVERS.get(card["item"], (None, ()))[1]),
                     intervals=_intervals(ev),
                     signals=_signals(card["item"], logged, ev.prices, data["today"]),
-                    horizon_scores={str(h): v for h, v in scores.get(card["item"], {}).items()})
+                    horizon_scores={str(h): v for h, v in scores.get(card["item"], {}).items()},
+                    others=_others(card["item"], others))
     data["schema_version"] = SCHEMA_VERSION
     data["horizons"] = list(signal_log.HORIZONS)
     first_yard = min((p[0][0] for p in series.values() if p), default=None)

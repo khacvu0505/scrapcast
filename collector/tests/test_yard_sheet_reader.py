@@ -74,3 +74,24 @@ def test_unknown_item_is_kept_with_its_own_name():
 def test_missing_columns_raise():
     with pytest.raises(ValueError, match="missing columns"):
         reader.parse("Ngày,Tên,Số\n2026-12-01,Nhôm,52\n")
+
+
+def test_separate_yard_is_kept_out_of_our_series():
+    # phase 15: Hoàng Huân is ~1 below our yard; mixed, 70 -> 68,5 would look like a −2,1% move
+    raw = ("Ngày áp dụng,Nguồn (không bắt buộc),Mặt hàng,Giá\n"
+           "2026-11-25,Nhôm Trường Thành,Xingfa + sàn cont,70\n"
+           "2026-12-10,,Xingfa + sàn cont,70\n"
+           "2026-12-10,Phế liệu Hoàng Huân,Xingfa + sàn cont,\"68,5\"\n"
+           "2026-12-11,  phế LIỆU   hoàng huân ,bình nhỏ,21\n")
+    prices, problems = reader.parse(raw)
+    assert problems == [] and prices[2].source == "Phế liệu Hoàng Huân"
+    assert reader.daily_series(prices)["Xingfa + sàn cont"] == [("2026-11-25", 70.0), ("2026-12-10", 70.0)]
+    assert "Bình Honda" not in reader.daily_series(prices)
+    assert reader.other_series(prices) == {"Hoàng Huân": {"Xingfa + sàn cont": [("2026-12-10", 68.5)],
+                                                          "Bình Honda": [("2026-12-11", 21.0)]}}
+
+
+def test_separate_label_matching():
+    import unicodedata
+    assert reader.separate_label(unicodedata.normalize("NFD", "Hoàng Huân")) == "Hoàng Huân"
+    assert reader.separate_label("Phế Liệu Sài Gòn") is None and reader.separate_label("") is None

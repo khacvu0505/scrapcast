@@ -6,7 +6,7 @@ import { PriceChart, type ChartSeries } from "@/components/price-chart";
 import { SignalBadge } from "@/components/signal-badge";
 import { HorizonScores, SignalsTable } from "@/components/signal-scores";
 import { YardPriceTable } from "@/components/yard-price-table";
-import { dm, num } from "@/lib/format";
+import { dm, num, signed } from "@/lib/format";
 import { getItem, getSiteData } from "@/lib/site-data";
 
 // Static export: every item page is built ahead of time; unknown slugs are 404.
@@ -46,6 +46,13 @@ export default async function ItemPage({ params }: PageProps<"/item/[slug]">) {
         <p className="tabular text-3xl font-bold">
           {num(item.last_price)} <span className="text-base font-normal text-fg2">{item.unit} · ngày {dm(item.last_day)}</span>
         </p>
+        {item.others?.map((o) => (
+          <p key={o.source} className="text-sm text-fg2">
+            Vựa {o.source}: <strong className="tabular text-fg">{num(o.last_price)}</strong> {item.unit} · ngày {dm(o.last_day)}
+            {o.prev_price !== null && <> (lần trước của vựa này {num(o.prev_price)}, {signed(o.change_pct)})</>}
+            <span className="block text-xs">Chỉ để so sánh — không tính vào dự kiến.</span>
+          </p>
+        ))}
         {item.driver && <SignalBadge item={item} label={label} threshold={data.threshold_pct} />}
       </section>
 
@@ -98,6 +105,13 @@ export default async function ItemPage({ params }: PageProps<"/item/[slug]">) {
         <h2 className="font-semibold">Lịch sử giá vựa</h2>
         <YardPriceTable points={item.yard} unit={item.unit} />
       </section>
+
+      {item.others?.filter((o) => o.yard?.length).map((o) => (
+        <section key={o.source} className="space-y-2">
+          <h2 className="font-semibold">Giá vựa {o.source} <span className="text-sm font-normal text-fg2">(chỉ để so sánh)</span></h2>
+          <YardPriceTable points={o.yard!} unit={item.unit} />
+        </section>
+      ))}
     </div>
   );
 }

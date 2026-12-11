@@ -33,7 +33,8 @@ def cmd_site(args: argparse.Namespace) -> int:
         # same data as the page, so the signal log always matches what the page showed
         n = signal_log.record(data["items"], data["today"])
         print(f"signals: {n} items recorded for {data['today']} -> {signal_log.SIGNALS_FILE}")
-    web_path = web_data.write(web_data.build(series, problems, rows, store.FETCH_LOG_FILE))  # Next.js data
+    others = yard_sheet_reader.other_series(prices)                    # other yards: comparison only (phase 15)
+    web_path = web_data.write(web_data.build(series, problems, rows, store.FETCH_LOG_FILE, others=others))
     flagged = [i["item"] for i in data["items"] if i.get("since_last", {}).get("signal")]
     print(f"web data: {web_path} ({len(data['items'])} items, signal on: {', '.join(flagged) or 'none'})")
     return 0

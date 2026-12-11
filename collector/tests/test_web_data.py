@@ -91,3 +91,13 @@ def test_market_shfe_gap_is_unknown_not_a_wrong_number(tmp_path):
 def test_written_json_round_trips(tmp_path):
     path = web_data.write({"schema_version": 1, "items": [{"item": "Nhôm"}]}, tmp_path / "site-data.json")
     assert json.loads(path.read_text(encoding="utf-8"))["items"][0]["item"] == "Nhôm"
+
+
+def test_other_yards_are_shown_against_their_own_previous_quote():
+    others = {"Hoàng Huân": {"Bình Honda": [("2026-12-08", 20.5), ("2026-12-10", 21.0)]}}
+    out = web_data._others("Bình Honda", others)
+    assert out == [{"source": "Hoàng Huân", "last_day": "2026-12-10", "last_price": 21.0, "prev_day": "2026-12-08",
+                    "prev_price": 20.5, "change_pct": 2.44, "yard": [["2026-12-08", 20.5], ["2026-12-10", 21.0]]}]
+    assert web_data._others("Nhôm", others) == [] and web_data._others("Nhôm", None) == []
+    one = web_data._others("Bình Honda", {"Hoàng Huân": {"Bình Honda": [("2026-12-10", 21.0)]}})[0]
+    assert one["prev_price"] is None and one["change_pct"] is None
