@@ -46,6 +46,50 @@ def _sign(x: float | None, floor: float) -> int | None:
     return None if x is None else 0 if abs(x) < floor else (1 if x > 0 else -1)
 
 
+# ---- strength level of a world move vs the mốc (phase 13) ----
+LEVEL_LABELS = {"very_up": "▲▲ Tăng rất mạnh", "up": "▲ Tăng mạnh", "lean_up": "↗ Tăng nhẹ", "quiet": "→ Đứng yên",
+                "lean_down": "↘ Giảm nhẹ", "down": "▼ Giảm mạnh", "very_down": "▼▼ Giảm rất mạnh",
+                "unknown": "? Chưa đo được"}
+LEVEL_DIR = {"very_up": 1, "up": 1, "lean_up": 1, "quiet": 0, "lean_down": -1, "down": -1, "very_down": -1}
+LEVEL_WORD = {"very": "rất mạnh", "up": "mạnh", "down": "mạnh", "lean": "nhẹ", "quiet": "đứng yên"}
+
+
+def strong_line(points: list[list]) -> dict | None:
+    """The "rất mạnh" line of one world series: STRONG_QUANTILE of |move over STRONG_WINDOW sessions| in the
+    stored history (series' own unit; SHFE already chained). None with too little history."""
+    n = config.STRONG_WINDOW
+    moves = sorted(abs(points[i][1] / points[i - n][1] - 1) * 100 for i in range(n, len(points)))
+    if len(moves) < config.STRONG_MIN_WINDOWS:
+        return None
+    return {"pct": round(moves[int(config.STRONG_QUANTILE * (len(moves) - 1))], 1), "n": len(moves),
+            "from": points[0][0], "window": n}
+
+
+def level(pct: float | None, strong: dict | None) -> str:
+    """very_up / up / lean_up / quiet / lean_down / down / very_down / unknown for a world move in %."""
+    if pct is None:
+        return "unknown"
+    a, d = abs(pct), "up" if pct > 0 else "down"
+    if a < config.LEAN_PCT:
+        return "quiet"
+    if a < config.ALERT_THRESHOLD_PCT:
+        return "lean_" + d
+    return ("very_" + d) if strong and a >= strong["pct"] else d
+
+
+def level_note(pct: float | None, strong: dict | None, label: str) -> str:
+    """'−1,4% → nhẹ. Nhẹ 1–2%, mạnh từ 2%, rất mạnh từ 8,1% (…)' — the "Mức đổi" reason."""
+    if pct is None:
+        return ""
+    lv = level(pct, strong)
+    word = LEVEL_WORD[lv.split("_")[0]]
+    line = (f"rất mạnh từ {num(strong['pct'])}% (lớn hơn {round(config.STRONG_QUANTILE * 100)}% các lần dao động "
+            f"{strong['window']} phiên của {label}, {strong['n']} lần đo từ {dm(strong['from'])})"
+            if strong else "chưa đủ dữ liệu để tính mức rất mạnh")
+    return (f"{signed(pct)} → {word}. Nhẹ {num(config.LEAN_PCT)}–{num(config.ALERT_THRESHOLD_PCT)}%, "
+            f"mạnh từ {num(config.ALERT_THRESHOLD_PCT)}%, {line}.")
+
+
 def kind(world_pct: float | None, yard_pct: float | None) -> str:
     """How the yard moved vs the world between two quotes: unknown (world "?"), flat (world < 1%),
     yard_flat (world moved, yard < 0,5%: not a direction), same / opp."""
@@ -92,8 +136,9 @@ def _quiet_reason(since: dict, last_day: str, today: str, label: str, driver: st
     return f"thế giới đổi dưới {num(config.LEAN_PCT)}% từ lần báo giá cuối ({dm(last_day)})"
 
 
-def outlook(main: dict, label: str, h: int, today: str, ccy: str = "USD") -> dict:
-    """Direction for the next h days from the main item's world move since its last quote."""
+def outlook(main: dict, label: str, h: int, today: str, ccy: str = "USD", strong: dict | None = None) -> dict:
+    """Direction for the next h days from the main item's world move since its last quote.
+    level / level_note: how strong the world move is (strong = this series' "rất mạnh" line)."""
     since, ev, last = main["since_last"], main["evidence"], main["last_day"]
     lag, (hits, n_win) = ev["lag"], ev["window_match"]
     p = since["pct"]
@@ -102,13 +147,15 @@ def outlook(main: dict, label: str, h: int, today: str, ccy: str = "USD") -> dic
              "fx": note,
              "lag": f"{lag['min']}–{lag['max']} ngày" if lag else "chưa biết",
              "hist": f"cùng chiều {hits}/{n_win}" if n_win else "chưa có"}
-    out = {"dir": 0, "facts": facts, "note": "", "short": "", "quiet": ""}
+    lv = level(p, strong)
+    out = {"dir": 0, "facts": facts, "note": "", "short": "", "quiet": "", "level": lv, "level_label": LEVEL_LABELS[lv],
+           "level_note": level_note(p, strong, label)}
     if p is None or abs(p) < config.LEAN_PCT:
         reason = _quiet_reason(since, last, today, label, main["driver"])
         why = (f"Vựa vừa báo giá {main['item']} hôm nay ({dm(last)}), chưa có gì để so."
                if reason.startswith("vựa vừa") else reason[0].upper() + reason[1:] + ".")
         return {**out, "bucket": "unknown" if p is None else "quiet",
-                "label": "Chưa đo được" if p is None else "→ Đứng yên", "quiet": reason, "why": why}
+                "label": LEVEL_LABELS[lv], "quiet": reason, "why": why}
     d = 1 if p > 0 else -1
     word = "tăng" if d > 0 else "giảm"
     vnd_txt = f" theo VND ({note})" if note else ""
@@ -117,15 +164,15 @@ def outlook(main: dict, label: str, h: int, today: str, ccy: str = "USD") -> dic
     hist_txt = f" Trước đây đi cùng chiều thế giới {hits}/{n_win} lần." if n_win else ""
     if abs(p) < config.ALERT_THRESHOLD_PCT:
         note = f"Chưa tới {num(config.ALERT_THRESHOLD_PCT)}%: chỉ đáng để ý nếu thế giới đi tiếp."
-        return {**out, "bucket": "lean", "dir": d, "label": f"◐ Nghiêng {word}", "short": f"nghiêng {word}",
+        return {**out, "bucket": "lean", "dir": d, "label": LEVEL_LABELS[lv], "short": f"{word} nhẹ",
                 "note": note, "why": f"{base} {note}"}
     if lag and h < lag["min"]:
         note = f"{h} ngày có thể chưa đủ để vựa đổi giá."
-        return {**out, "bucket": "watch", "dir": d, "label": f"⏱ {word.capitalize()} nhưng có thể chưa kịp",
+        return {**out, "bucket": "watch", "dir": d, "label": f"{LEVEL_LABELS[lv]} · ⏱ có thể chưa kịp",
                 "short": f"có thể {word}, nhưng vựa thường chậm {facts['lag']}", "note": note,
                 "why": f"{base}{lag_txt}{hist_txt} {h} ngày có thể chưa đủ."}
     return {**out, "bucket": "up" if d > 0 else "down", "dir": d,
-            "label": f"{'▲' if d > 0 else '▼'} Có thể {word}", "short": f"có thể {word}",
+            "label": LEVEL_LABELS[lv], "short": f"có thể {word}",
             "why": f"{base}{lag_txt}{hist_txt}"}
 
 
@@ -248,12 +295,14 @@ def build_group(key: str, name: str, cards: list[dict], world: dict, rows: dict,
                          "prev": _stats(index, points, driver, prev_start, start, rows),
                          "chart": chart_summary(main, world, start, end)}
     n_changes = main["evidence"]["changes"]
+    strong = strong_line(world["points"])
     return {"key": key, "name": name, "driver": driver, "world_label": label, "world_unit": world["unit"],
             "main": main["item"], "main_slug": main["slug"], "unit": main["unit"],
             "since": {**{k: main["since_last"].get(k) for k in ("pct", "fx_included", "reason", "pct_src", "fx_pct")},
                       "day": main["last_day"], "fx_note": fx_note(main["since_last"].get("pct_src"),
                                                                   main["since_last"].get("fx_pct"), ccy)},
-            "outlook": {str(h): outlook(main, label, h, today, ccy) for h in signal_log.HORIZONS},
+            "outlook": {str(h): outlook(main, label, h, today, ccy, strong) for h in signal_log.HORIZONS},
+            "strong": strong,
             "lag": main["evidence"]["lag"], "match": main["evidence"]["window_match"],
             "trust": {"n": n_changes, "target": config.EVIDENCE_TARGETS[0], "level": trust(n_changes)},
             "track": main.get("horizon_scores", {}), "bands": _bands(main),

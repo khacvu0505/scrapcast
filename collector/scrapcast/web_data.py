@@ -14,10 +14,10 @@ import unicodedata
 from datetime import date, timedelta
 from pathlib import Path
 
-from scrapcast import config, evidence_report, group_data, signal_log, site_data
+from scrapcast import config, evidence_report, group_data, history, signal_log, site_data
 from scrapcast import world_moves as wm
 
-SCHEMA_VERSION = 3          # 2: + market, signals, horizon_scores · 3: + groups
+SCHEMA_VERSION = 4          # 2: + market, signals, horizon_scores · 3: + groups · 4: + groups[].history, strong
 RECENT_SIGNALS = 30
 HISTORY_DAYS = 400
 WEB_DATA_FILE = config.DATA_DIR / "site-data.json"
@@ -115,6 +115,10 @@ def build(series: dict[str, list[tuple[str, float]]], problems: list[str], rows:
     data["market"] = _market(data["world_series"], rows)
     data["lean_pct"] = config.LEAN_PCT
     data["groups"] = group_data.build(data["items"], data["world_series"], rows, data["today"])
+    cards = {c["item"]: c for c in data["items"]}
+    for g in data["groups"]:                       # phase 13: past calls of the main item, scored per horizon
+        g["history"] = history.build(cards[g["main"]], data["world_series"][g["driver"]], rows, data["today"],
+                                     logged, g["strong"])
     return data
 
 

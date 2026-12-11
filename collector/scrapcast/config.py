@@ -56,7 +56,12 @@ SHEET_CSV_URL = ("https://docs.google.com/spreadsheets/d/"
 
 # World move (in VND terms) since the item's last yard price that triggers an alert.
 ALERT_THRESHOLD_PCT = 2.0
-LEAN_PCT = 1.0               # 1–2% world move = "nghiêng tăng/giảm" on the group page (not a signal)
+LEAN_PCT = 1.0               # 1–2% world move = "tăng/giảm nhẹ" on the group page (not a signal)
+# "Rất mạnh" (phase 13, user 12-11): a move bigger than this share of the world series' own |10-session| moves
+# in the stored history. Per series, because Brent's usual move (~9%) is far above lead's (~1.4%).
+STRONG_QUANTILE = 0.9
+STRONG_WINDOW = 10           # sessions (~2 weeks, close to the yards' usual lag)
+STRONG_MIN_WINDOWS = 60      # less history than this -> no "rất mạnh" level for that series
 
 # Evidence report
 NOISE_FLOOR_PCT = 0.5        # yard change smaller than this = "no change" (mixed sources)
