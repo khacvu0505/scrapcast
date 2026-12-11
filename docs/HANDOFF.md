@@ -249,6 +249,7 @@ khi < 15 lần tín hiệu; luôn so với mốc "không đổi" trên **cùng c
 - **Google Sheet giá vựa (user cho phép 12-11):** được **thêm dòng mới** qua connector Google Sheets khi user nhờ — đưa dòng (đúng 7 cột:
   Ngày giờ tin · Ngày áp dụng · Nguồn · Mặt hàng · Giá · Tin gốc · Ghi chú) cho user xem, user ok mới ghi, ghi xong đọc lại để kiểm.
   **Không** sửa / xoá / sắp xếp dòng cũ (sai thì báo user tự sửa). Trước khi thêm: đọc Sheet, bỏ dòng đã có (cùng ngày + mặt hàng + giá).
+  Connector **Google Sheets** `append_values` ghi được (đã thử 12-11: dòng 33 Nhớt 10/12); Drive báo `canEdit: false` là của connector Drive, bỏ qua.
   Thiếu quyền ghi hoặc connector chưa kết nối → báo user, đưa dòng để dán tay. (Ngoại lệ riêng cho Sheet này so với quy tắc chung "không ghi dữ liệu".)
 - Repo dùng danh tính git **cá nhân** (cấu hình local của thư mục này); không đổi cấu hình global (email công ty).
 - Hook trên máy chặn lệnh Bash có chứa tên một số thư mục (thư mục gói npm, thư mục build output, `.venv`…) → dùng `../.venv/bin/python` từ `collector/`, công cụ Read/Write, hoặc tránh nhắc tên đó trong lệnh.
