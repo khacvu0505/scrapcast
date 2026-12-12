@@ -136,6 +136,43 @@ def test_threshold_gap(pct, text):
     assert o["gap"] == text
 
 
+def test_check_morning_skips_sunday_and_monday():
+    # the bot reads the previous weekday's session: new data only on Tue–Sat mornings
+    assert gd.check_morning("2026-12-12") == "2026-12-15"        # Sat -> Tue
+    assert gd.check_morning("2026-12-14") == "2026-12-15"        # Mon -> Tue
+    assert gd.check_morning("2026-12-18") == "2026-12-19"        # Fri -> Sat
+    assert gd.check_morning("2026-12-12", 3) == "2026-12-17"     # Tue, Wed, Thu
+
+
+def _series(step_pct: float, n: int = 100) -> list[list]:
+    pts, v = [], 100.0
+    for i in range(n):
+        pts.append([f"d{i:03d}", v])
+        v *= 1 + step_pct / 100
+    return pts
+
+
+def test_sessions_needed_follows_how_fast_the_series_moves():
+    assert gd.sessions_needed(_series(2.5), 2.0) == (1, True)      # every session moves 2,5%
+    assert gd.sessions_needed(_series(0.7), 2.0) == (3, True)      # 0,7% a session: 3 sessions ≈ 2,1%
+    assert gd.sessions_needed(_series(0.1), 2.0) == (5, False)     # never reaches 2% within a week
+    assert gd.sessions_needed(_series(0.7, 10), 2.0) == (1, True)  # too little history: look soon
+
+
+def test_recheck_texts():
+    slow, mid = _series(0.1), _series(0.7)
+    assert gd.recheck(0.0, "LME_AL_3M", mid, "2026-12-12") == {
+        "day": "2026-12-17", "when": "sáng thứ Năm 17/12", "text": "sáng thứ Năm 17/12 — thường cần khoảng 3 phiên thế giới mới đổi thêm 2%"}
+    assert gd.recheck(0.0, "LME_PB_3M", slow, "2026-12-12") == {
+        "day": "2026-12-19", "when": "sáng thứ Bảy 19/12", "text": "sáng thứ Bảy 19/12 — giá thế giới này đổi chậm, ít khi đủ 2% trong 5 phiên"}
+    assert gd.recheck(-1.7, "LME_AL_3M", slow, "2026-12-12")["text"] == "sáng thứ Ba 15/12 — đã sát ngưỡng 2%"
+    assert gd.recheck(2.4, "LME_AL_3M", slow, "2026-12-15")["text"] == "sáng thứ Tư 16/12 — đang có tín hiệu, nên xem mỗi sáng"
+    assert gd.recheck(None, "LME_AL_3M", mid, "2026-12-12")["text"] == "sáng thứ Ba 15/12 (đang thiếu giá thế giới)"
+    assert gd.recheck(0.5, "BRENT_FRED", mid, "2026-12-12") == {
+        "day": None, "when": "", "text": "sau lần EIA ra số Brent tới (theo tuần, thường giữa tuần)"}
+    assert gd.recheck(1.6, "LME_AL_3M", _series(0.5), "2026-12-12")["day"] == "2026-12-15"   # gap 0,4% but already ≥ 1%
+
+
 def test_collector_gap_is_not_reworded_as_normal_for_metals():
     gap = "không có dữ liệu thế giới mới trong ngày thường (collector gap?)"
     o = gd.outlook(card("Nhôm", [("2026-12-05", 53)], pct=None, reason=gap), "Nhôm LME", 3, TODAY)

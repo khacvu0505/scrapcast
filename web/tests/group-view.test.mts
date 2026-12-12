@@ -1,7 +1,7 @@
 // Run with: npm test
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { addDays, bandsIn, byColumn, clusterByGap, headline, lateHorizons, quotesIn, valueAt, visibleYRange, yRange } from "../src/lib/group-view.ts";
+import { addDays, bandsIn, byColumn, clusterByGap, headline, lateHorizons, nextLook, quotesIn, valueAt, visibleYRange, yRange } from "../src/lib/group-view.ts";
 import type { Bucket, Group, GroupOutlook, Point } from "../src/lib/site-data.ts";
 
 const out = (bucket: Bucket, extra: Partial<GroupOutlook> = {}): GroupOutlook => ({
@@ -29,6 +29,15 @@ test("late horizons: only the ones Python marked 'watch' (yard usually slower th
   const quiet = { outlook: { "1": out("quiet"), "10": out("quiet") } } as unknown as Group;
   assert.deepEqual(lateHorizons(quiet, [1, 10]), []);
   assert.deepEqual(lateHorizons(quiet, [1, 3]), []);                     // missing horizon in old data: not late
+});
+
+test("next look: earliest dated 'Nên xem lại' morning and every group on it; undated (Nhớt/EIA) ignored", () => {
+  const g = (name: string, day: string | null, when = "") => ({ name, recheck: { day, when, text: when } }) as unknown as Group;
+  assert.deepEqual(nextLook([g("Bình", "2026-12-19", "sáng thứ Bảy 19/12"), g("Nhôm", "2026-12-17", "sáng thứ Năm 17/12"),
+    g("Nhớt", null), g("Đồng", "2026-12-17", "sáng thứ Năm 17/12")]),
+  { day: "2026-12-17", when: "sáng thứ Năm 17/12", names: ["Nhôm", "Đồng"] });
+  assert.equal(nextLook([g("Nhớt", null)]), null);
+  assert.equal(nextLook([{ name: "old" } as unknown as Group]), null);   // older data without recheck
 });
 
 test("bands inside the period; one that starts earlier is only DRAWN from the start", () => {

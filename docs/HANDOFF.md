@@ -60,7 +60,8 @@ Chỉ đổi web, không đổi quy tắc: ô DỰ KIẾN bỏ 5 nút → một 
 "chấm sau N ngày: trang đúng r/n · cứ đoán giữ giá h/n" (+ cột "vựa kịp đổi giá?" khi có tín hiệu); nút "Chấm sau" chuyển xuống mục
 "Dự kiến các lần trước". Plan + mockup `phase-16-*`. test 16/16, lint, build ✓; trạng thái có tín hiệu chưa xem được trên dữ liệu thật.
 Số thật 12-12 (chấm sau 3 ngày, trang vs cứ đoán giữ giá): Bình 3/7 vs 2/7, Nhôm 1/5 vs 2/5, Nhớt 0/6 vs 0/6 — mẫu nhỏ, chưa kết luận.
-Sau đó user: "10 ngày max không đảm bảo được" → đổi chữ thành **"DỰ KIẾN HÔM NAY — tính lại mỗi sáng, có thể đổi ngay ngày mai"** và thêm
+Sau đó user: "10 ngày max không đảm bảo được" → đổi chữ thành "DỰ KIẾN HÔM NAY" (đã push `bad845d`) — user thấy như dự báo cho hôm nay → đổi tiếp thành **"DỰ KIẾN GIÁ VỰA CÁC NGÀY TỚI —
+lập sáng nay dd/mm, tính lại mỗi sáng 06:30, có thể đổi khi thế giới đổi thêm hoặc vựa báo giá mới"** (+ "Các ngày tới: …") và thêm
 dòng **"còn x% nữa là ↑/↓"** (Python `group_data.threshold_gap` → khoá `gap` trong outlook, schema vẫn 4) để user biết khi nào nên xem lại.
 User hỏi "ngày nào nên vào lại": dự kiến chỉ đổi khi có phiên thế giới mới (bot lấy được sáng thứ Ba–thứ Bảy; Nhớt theo EIA hằng tuần) hoặc vựa báo giá mới.
 **Telegram báo khi dự kiến đổi: user muốn, nhưng để sau** (12-12) — làm lại phase 03 theo nhóm: đọc `site-data.json`, so trạng thái
@@ -215,7 +216,9 @@ Vercel **đã tự deploy theo commit bot** (lượt tay 11/12 → trang có sch
   Tin mẫu đã cho user xem 12-12: "ScrapCast — dự kiến đổi (15/12) • Nhôm: đứng yên → ▼ có thể giảm (Nhôm LME ↓ 2,3% từ 12/12; vựa thường
   đổi sau 10–13 ngày) / Chưa đổi: Đồng, Bình, Sắt (đứng yên) · Nhớt (?) / Xem: https://scrapcastcheck.vercel.app/".
   Phase 03 cũ (`phase-03-telegram-seller-alert.md`, theo từng mặt hàng) thay bằng phase 17.
-- **Hướng dẫn dùng đã nói với user 12-12** (chưa đưa lên web; user chưa trả lời có muốn ô "Cách dùng" không): web chỉ đổi sáng thứ Ba–thứ Bảy
+- **"Nên xem lại" đã đưa lên web (phase 16, 12-12, chưa push):** ô ở đầu DỰ KIẾN "Nên xem lại sớm nhất: sáng thứ Năm 17/12 (Nhôm, Đồng)" +
+  mỗi nhóm 1 dòng; Python `group_data.recheck`, quy tắc trong `config` (CHECK_WEEKDAYS, RECHECK_CHANCE 25%, RECHECK_MAX_SESSIONS 5).
+  Hướng dẫn dùng đã nói với user 12-12: web chỉ đổi sáng thứ Ba–thứ Bảy
   (hoặc khi vựa báo giá mới); vào lại theo dòng "còn x%": < 1% → sáng hôm sau; "cần đổi thêm 2%": Nhôm/Đồng 2–3 ngày làm việc, Bình ~1 tuần,
   Nhớt theo lần EIA ra số. Căn cứ (đo 12-12 trên `world_prices.csv` 2026, theo USD): trung vị 1 phiên Nhôm/Đồng LME 3M ~0,7%, Chì ~0,5%,
   Brent FRED ~2,4%; tỉ lệ cửa sổ chạm ≥ 2% sau 1/3/5 phiên: Nhôm 12/31/44%, Đồng 10/34/44%, Chì 1/9/19%, Brent 57/74/81%. Sắt chưa đo.
@@ -327,6 +330,8 @@ khi < 15 lần tín hiệu; luôn so với mốc "không đổi" trên **cùng c
 - SHFE đổi hợp đồng (vd 2701→2702) trông như nhảy ~2% → luôn nối theo `value/prev_value` cùng hợp đồng.
 - Westmetall chỉ hiện **năm hiện tại**; SHFE 404 vào ngày nghỉ; Vietcombank: dùng API `vietcombank.com.vn/api/exchangerates?date=` (giá bán **cuối ngày**), chỉ lấy ngày **đã qua** (giờ VN), nghỉ 5 s giữa các request; bản XML cũ (giá trong ngày) đã bỏ 12-10; Yahoo không chính thức (chỉ đối chiếu); FRED Brent = EIA spot, EIA ra số **theo tuần** (thứ Tư; 12-11 thấy "Release 12/9, Next 12/16") nên Nhớt hay "?" vài ngày; lệch ~6–12% so với Yahoo BZ=F và nhảy mạnh hơn (sd ngày 4,64% vs 2,81%) — chỉ so % đổi, không so mức giá.
 - GitHub `schedule` có thể trễ hoặc **bị bỏ** khi tải cao (11/12 và 12/12 lượt 06:30 không chạy) → từ 12-12 dùng cron ngoài gọi `workflow_dispatch`, schedule phút lẻ chỉ dự phòng; vẫn có thể bấm Run workflow tay; chạy lại trong ngày an toàn.
+- **Push code thay đổi Python → Vercel trễ hơn GitHub Pages:** lượt push tính lại `site-data.json` chỉ trong job build (cho Pages), không commit;
+  Vercel dựng từ `data/site-data.json` đã commit → trường mới chỉ lên Vercel sau lượt bot kế tiếp (hoặc bấm Run workflow). Thấy 12-12 (`bad845d`).
 - Yahoo: ngày phải tính theo múi giờ sàn (mùa hè EDT) — từng lệch 1 ngày, đã sửa.
 - Sheet xuất số dạng `"10,5"`; ngày VN `dd/mm/yyyy` được hiểu; giá ngoài 0,5–2000 (nghìn đ) và ngày tương lai bị bỏ qua.
 

@@ -58,6 +58,12 @@ SHEET_CSV_URL = ("https://docs.google.com/spreadsheets/d/"
 # World move (in VND terms) since the item's last yard price that triggers an alert.
 ALERT_THRESHOLD_PCT = 2.0
 LEAN_PCT = 1.0               # 1–2% world move = "tăng/giảm nhẹ" on the group page (not a signal)
+# "Nên xem lại" (phase 16): mornings with possibly new world data = Tue–Sat (the bot reads the previous weekday's session).
+# Far from the line: the first morning by which >= RECHECK_CHANCE of past n-session windows moved at least the remaining
+# gap, never more than RECHECK_MAX_SESSIONS mornings away. Close to the line (>= LEAN_PCT) or a signal: next morning.
+CHECK_WEEKDAYS = (1, 2, 3, 4, 5)   # date.weekday(): Tue..Sat
+RECHECK_CHANCE = 0.25
+RECHECK_MAX_SESSIONS = 5
 # "Rất mạnh" (phase 13, user 12-11): a move bigger than this share of the world series' own |10-session| moves
 # in the stored history. Per series, because Brent's usual move (~9%) is far above lead's (~1.4%).
 STRONG_QUANTILE = 0.9

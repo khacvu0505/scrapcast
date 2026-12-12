@@ -1,5 +1,5 @@
 import { dm } from "@/lib/format";
-import { byOutlook, column, headline, lateHorizons, type Column } from "@/lib/group-view";
+import { byOutlook, column, headline, lateHorizons, nextLook, type Column } from "@/lib/group-view";
 import type { Group } from "@/lib/site-data";
 import { GroupDetail } from "./group-detail";
 import { OutlookBadge } from "./outlook-badge";
@@ -21,6 +21,7 @@ export function OutlookPanel({ groups, horizons, horizon, today, selected, onSel
 }) {
   const h = horizon;
   const head = headline(groups, h);
+  const look = nextLook(groups);
   const sorted = byOutlook(groups, h);
   const empty = [!head.up.length && "▲ Tăng: không có", !head.down.length && "▼ Giảm: không có"].filter(Boolean);
   const current = groups.find((g) => g.key === selected) ?? sorted[0];
@@ -29,22 +30,23 @@ export function OutlookPanel({ groups, horizons, horizon, today, selected, onSel
     <section className="rounded-xl border border-line bg-card p-4" aria-labelledby="outlook-title">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h2 id="outlook-title" className="scroll-mt-16 text-xs font-semibold tracking-wide text-fg2">DỰ KIẾN HÔM NAY ({dm(today)})</h2>
+          <h2 id="outlook-title" className="scroll-mt-16 text-xs font-semibold tracking-wide text-fg2">DỰ KIẾN GIÁ VỰA CÁC NGÀY TỚI</h2>
           <p className="mt-0.5 text-xs text-fg2">
-            <strong className="text-fg">Tính lại mỗi sáng 06:30</strong> theo giá thế giới mới nhất. Giữ nguyên đến khi thế giới đổi thêm
-            hoặc vựa báo giá mới — <strong className="text-fg">có thể đổi ngay ngày mai</strong>, không phải lời hứa cho {h} ngày.
+            Lập sáng nay <strong className="text-fg">{dm(today)}</strong> theo giá thế giới mới nhất, <strong className="text-fg">tính lại
+            mỗi sáng 06:30</strong>. Có thể đổi khi thế giới đổi thêm hoặc vựa báo giá mới, nên không phải lời hứa cho cả {h} ngày.
           </p>
         </div>
       </div>
 
       <p className="mt-3 text-base">
+        <strong>Các ngày tới:</strong>{" "}
         {head.up.length || head.down.length ? (
           <>
             {head.up.length > 0 && <><strong className="text-up-fg">{head.up.join(", ")}</strong> có thể tăng</>}
             {head.up.length > 0 && head.down.length > 0 && "; "}
             {head.down.length > 0 && <><strong className="text-down-fg">{head.down.join(", ")}</strong> có thể giảm</>}.
           </>
-        ) : "Chưa nhóm nào chắc tăng hay giảm."}
+        ) : "chưa nhóm nào có dấu hiệu tăng hay giảm rõ (giá thế giới chưa đổi đủ 2% từ lần vựa báo giá gần nhất)."}
         {head.watch.length > 0 && (
           <> Để ý {head.watch.map((w, i) => (
             <span key={w.name}>{i > 0 && " và "}<strong>{w.name}</strong> ({w.short})</span>
@@ -52,6 +54,14 @@ export function OutlookPanel({ groups, horizons, horizon, today, selected, onSel
         )}
       </p>
       {empty.length > 0 && <p className="text-xs text-fg2">{empty.join(" · ")}</p>}
+      {look && (
+        <p className="mt-2 rounded-lg border border-accent px-3 py-2 text-sm">
+          <strong>Nên xem lại sớm nhất: {look.when}</strong> ({look.names.join(", ")}) — hoặc ngay khi vựa báo giá mới.
+          <span className="mt-0.5 block text-xs text-fg2">
+            Gợi ý theo tốc độ giá thế giới từng nhóm trong dữ liệu đã lưu, chưa tính ngày lễ; thế giới biến động mạnh thì có thể đổi sớm hơn.
+          </span>
+        </p>
+      )}
 
       {SECTIONS.map(({ col, title, tone }) => {
         const list = sorted.filter((g) => column(g.outlook[h].bucket) === col);
@@ -76,6 +86,7 @@ export function OutlookPanel({ groups, horizons, horizon, today, selected, onSel
                         <>{o.facts.world}{o.facts.fx && <span className="text-xs text-fg2"> · theo VND: {o.facts.fx}</span>}</>
                       )}
                       {o.gap && <span className="block text-xs text-fg2">{o.gap}</span>}
+                      {g.recheck && <span className="block text-xs text-fg2">Nên xem lại: {g.recheck.text}</span>}
                       {late.length > 0 && g.lag && (
                         <span className="block text-xs text-flat-fg">
                           ⏱ vựa thường đổi giá sau {g.lag.min}–{g.lag.max} ngày: {late.join(", ")} ngày tới có thể chưa kịp

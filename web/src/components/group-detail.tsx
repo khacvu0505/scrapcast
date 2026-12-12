@@ -28,12 +28,14 @@ export function GroupDetail({ g, H, h, horizons, today }: { g: Group; H: GroupHi
   return (
     <div id="group-detail" className="mt-3 scroll-mt-16 rounded-lg border border-accent p-3">
       <h3 className="flex flex-wrap items-center gap-1.5 text-base font-semibold">
-        Chi tiết — {g.name} · hôm nay {dm(today)}: <OutlookBadge bucket={o.bucket} label={o.label} level={o.level} levelLabel={o.level_label} />
+        Chi tiết — {g.name} · các ngày tới (lập {dm(today)}): <OutlookBadge bucket={o.bucket} label={o.label} level={o.level} levelLabel={o.level_label} />
       </h3>
       <p className="mt-2 rounded-md bg-bg px-2.5 py-1.5 text-sm">
-        <strong>Một dự kiến cho hôm nay, tính lại mỗi sáng.</strong> Trang chỉ dựa vào giá thế giới <strong>đến hôm nay</strong>, không
-        đoán thế giới sẽ đi tiếp ra sao, nên không có dự báo riêng cho {horizons.join(", ")} ngày và có thể đổi ngay ngày mai.
+        <strong>Một dự kiến chung cho các ngày tới</strong>, lập sáng nay và tính lại mỗi sáng. Trang chỉ dựa vào giá thế giới{" "}
+        <strong>đến hôm nay</strong>, không đoán thế giới sẽ đi tiếp ra sao, nên không có dự báo riêng cho {horizons.join(", ")} ngày và
+        có thể đổi ngay ngày mai.
         {o.gap && <> Hiện tại: <strong>{o.gap}</strong>.</>}
+        {g.recheck && <> Nên xem lại: <strong>{g.recheck.text}</strong>, hoặc ngay khi vựa báo giá mới.</>}
       </p>
       <p className="mt-3 text-sm font-semibold">Các lần trước, dự báo kiểu này đúng bao nhiêu?</p>
       <div className="mt-1 overflow-x-auto">

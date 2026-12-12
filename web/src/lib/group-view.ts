@@ -18,6 +18,15 @@ export const column = (b: Bucket): Column => COLUMN[b];
 /** Horizons for which Python marked the call "⏱ có thể chưa kịp" (signal, but the yard is usually slower than N days). */
 export const lateHorizons = (g: Group, horizons: number[]): number[] => horizons.filter((n) => g.outlook[n]?.bucket === "watch");
 
+/** Earliest "Nên xem lại" morning over the groups (phase 16) and which groups it is for; null without dated suggestions. */
+export function nextLook(groups: Group[]): { day: string; when: string; names: string[] } | null {
+  const dated = groups.filter((g) => g.recheck?.day);
+  if (!dated.length) return null;
+  const day = dated.map((g) => g.recheck!.day!).sort()[0];
+  const first = dated.filter((g) => g.recheck!.day === day);
+  return { day, when: first[0].recheck!.when, names: first.map((g) => g.name) };
+}
+
 /** Groups in outlook order for horizon h (stable: same rank keeps the config order). */
 export function byOutlook(groups: Group[], h: number): Group[] {
   return [...groups].sort((a, b) => RANK[a.outlook[h].bucket] - RANK[b.outlook[h].bucket]);

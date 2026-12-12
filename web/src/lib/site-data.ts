@@ -271,6 +271,9 @@ export interface Group {
   lag: { median: number; min: number; max: number } | null;
   match: [number, number];
   trust: { n: number; target: number; level: string };
+  /** phase 16 "Nên xem lại": day = ISO morning or null (Nhớt: after the next EIA release); when = "sáng thứ Năm 17/12"
+   *  or ""; text = when + why. Absent in older data. */
+  recheck?: { day: string | null; when: string; text: string };
   track: Record<string, HorizonScore>;
   bands: Band[];
   items: GroupItemRow[];

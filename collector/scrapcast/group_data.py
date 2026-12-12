@@ -105,6 +105,59 @@ def threshold_gap(pct: float | None) -> str:
     return f"chỉ còn dưới 0,1% nữa là {side}" if gap == "0" else f"còn {gap}% nữa là {side}"
 
 
+WEEKDAYS_VN = ("thứ Hai", "thứ Ba", "thứ Tư", "thứ Năm", "thứ Sáu", "thứ Bảy", "Chủ nhật")
+
+
+def check_morning(today: str, n: int = 1) -> str:
+    """The n-th morning after today on which the web can change (config.CHECK_WEEKDAYS). Holidays are not known."""
+    d, seen = date.fromisoformat(today), 0
+    while seen < n:
+        d += timedelta(days=1)
+        seen += d.weekday() in config.CHECK_WEEKDAYS
+    return d.isoformat()
+
+
+def sessions_needed(points: list[list], gap: float) -> tuple[int, bool]:
+    """Fewest sessions n (1..RECHECK_MAX_SESSIONS) such that >= RECHECK_CHANCE of the stored n-session windows moved
+    at least `gap` %. (n, False) when even the longest window rarely does; (1, True) with too little history."""
+    vals = [p[1] for p in points]
+    if len(vals) < config.STRONG_MIN_WINDOWS:
+        return 1, True
+    for n in range(1, config.RECHECK_MAX_SESSIONS + 1):
+        moves = [abs(vals[i] / vals[i - n] - 1) * 100 for i in range(n, len(vals))]
+        if sum(m >= gap for m in moves) >= config.RECHECK_CHANCE * len(moves):
+            return n, True
+    return config.RECHECK_MAX_SESSIONS, False
+
+
+def recheck(pct: float | None, driver: str, points: list[list], today: str) -> dict:
+    """'Nên xem lại' for a group (phase 16): {"day": ISO or None, "when": "sáng thứ Ba 15/12" or "", "text": "<when> — why"}. A suggestion from
+    how fast this world price moved in the stored history; a new yard quote resets the mốc anyway."""
+    def at(day: str) -> str:
+        return f"sáng {WEEKDAYS_VN[date.fromisoformat(day).weekday()]} {dm(day)}"
+
+    if driver == "BRENT_FRED":
+        return {"day": None, "when": "", "text": "sau lần EIA ra số Brent tới (theo tuần, thường giữa tuần)"}
+    nxt = check_morning(today)
+    if pct is None:
+        return {"day": nxt, "when": at(nxt), "text": f"{at(nxt)} (đang thiếu giá thế giới)"}
+    a = abs(pct)
+    if a >= config.ALERT_THRESHOLD_PCT:
+        return {"day": nxt, "when": at(nxt), "text": f"{at(nxt)} — đang có tín hiệu, nên xem mỗi sáng"}
+    if a >= config.LEAN_PCT:
+        return {"day": nxt, "when": at(nxt), "text": f"{at(nxt)} — đã sát ngưỡng {num(config.ALERT_THRESHOLD_PCT)}%"}
+    gap = config.ALERT_THRESHOLD_PCT - a
+    n, often = sessions_needed(points, gap)
+    day = check_morning(today, n)
+    if not often:
+        why = f"giá thế giới này đổi chậm, ít khi đủ {num(gap)}% trong {n} phiên"
+    elif n == 1:
+        return {"day": day, "when": at(day), "text": at(day)}
+    else:
+        why = f"thường cần khoảng {n} phiên thế giới mới đổi thêm {num(gap)}%"
+    return {"day": day, "when": at(day), "text": f"{at(day)} — {why}"}
+
+
 def kind(world_pct: float | None, yard_pct: float | None) -> str:
     """How the yard moved vs the world between two quotes: unknown (world "?"), flat (world < 1%),
     yard_flat (world moved, yard < 0,5%: not a direction), same / opp."""
@@ -318,6 +371,7 @@ def build_group(key: str, name: str, cards: list[dict], world: dict, rows: dict,
                       "day": main["last_day"], "fx_note": fx_note(main["since_last"].get("pct_src"),
                                                                   main["since_last"].get("fx_pct"), ccy)},
             "outlook": {str(h): outlook(main, label, h, today, ccy, strong) for h in signal_log.HORIZONS},
+            "recheck": recheck(main["since_last"]["pct"], driver, world["points"], today),
             "strong": strong,
             "lag": main["evidence"]["lag"], "match": main["evidence"]["window_match"],
             "trust": {"n": n_changes, "target": config.EVIDENCE_TARGETS[0], "level": trust(n_changes)},

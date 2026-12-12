@@ -7,12 +7,23 @@ open questions taken as proposed (row shows "độ tin", history default 3 days)
 - Wording: no promise for 10 days. Panel title "DỰ KIẾN HÔM NAY (dd/mm)" + "Tính lại mỗi sáng 06:30 … có thể đổi ngay ngày
   mai, không phải lời hứa cho 10 ngày". Detail box: "Một dự kiến cho hôm nay, tính lại mỗi sáng". Chart "dự kiến hôm nay",
   table "DỰ KIẾN HÔM NAY", section titles without "TRONG N NGÀY", footer reworded.
+  → Later the same day the user read "DỰ KIẾN HÔM NAY" as a forecast for today: renamed to **"DỰ KIẾN GIÁ VỰA CÁC NGÀY TỚI"**
+  ("Lập sáng nay dd/mm … tính lại mỗi sáng 06:30 …"), headline "Các ngày tới: …", detail "các ngày tới (lập dd/mm)",
+  table "DỰ KIẾN CÁC NGÀY TỚI", chart "dự kiến các ngày tới".
 - New: **how far from a ↑/↓ call** (so the user knows when to look again). Python `group_data.threshold_gap` → outlook key
   `gap` (additive, schema stays 4): "còn 0,3% nữa là ↓ giảm" / "thế giới cần đổi thêm 2% (tăng hoặc giảm) …" / "" when
   unknown or already a call. Shown under each DỰ KIẾN row and in the detail box. +8 Python tests (157).
 - Checked the signal state with an illustrative data copy (`SITE_DATA_FILE`, Nhôm −2,5%, not committed): ▼ section,
   "1, 3, 5, 7 ngày tới có thể chưa kịp", "vựa kịp đổi giá?" column (4× chưa kịp, 10 ngày kịp).
 - Telegram alert when the outlook changes: user wants it, **later** (phase 03 to be re-planned on top of groups).
+- New, user asked "web phải nói khi nào nên vào xem lại": **"Nên xem lại"** per group (Python `group_data.recheck` →
+  `groups[].recheck = {day, when, text}`, additive). Rule (config, written before trying it): web can change only on
+  Tue–Sat mornings (`CHECK_WEEKDAYS`); signal or ≥ 1% → next such morning; < 1% → first morning by which ≥ 25%
+  (`RECHECK_CHANCE`) of the stored n-session windows of that world series moved at least the remaining gap, max 5
+  (`RECHECK_MAX_SESSIONS`); Brent → "sau lần EIA ra số Brent tới". No holidays. Web: one box "Nên xem lại sớm nhất: …
+  (nhóm) — hoặc ngay khi vựa báo giá mới" (`group-view.nextLook`) + a line per row + the detail box.
+  12-12 real data: Nhôm, Đồng → thứ Năm 17/12 (≈ 3 phiên); Bình, Sắt → thứ Bảy 19/12 (đổi chậm); Nhớt → EIA.
+  Tests: Python 160 (+3), web 17 (+1); build OK with new data and with the old committed data (fields absent).
 
 ## Progress (12-12)
 - Done as listed below. Small differences from the mockup: panel title "DỰ KIẾN 10 NGÀY TỚI"; the slow-yard hint on a
