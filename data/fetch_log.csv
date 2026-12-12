@@ -708,3 +708,12 @@ run_at,source,status,rows,detail
 2026-12-11T12:16:26+00:00,yahoo:HG=F,OK,4,added=0 changed=0
 2026-12-11T12:16:26+00:00,yahoo:ALI=F,OK,4,added=0 changed=0
 2026-12-11T12:16:26+00:00,yahoo:BZ=F,OK,4,added=0 changed=0
+2026-12-12T08:17:40+00:00,westmetall:CU,OK,723,added=3 changed=0
+2026-12-12T08:17:41+00:00,westmetall:AL,OK,723,added=3 changed=0
+2026-12-12T08:17:41+00:00,westmetall:PB,OK,723,added=3 changed=0
+2026-12-12T08:17:44+00:00,vietcombank:2026-12-11,OK,2,added=2 changed=0
+2026-12-12T08:17:44+00:00,fred:brent,OK,238,added=0 changed=0
+2026-12-12T08:17:44+00:00,yahoo:HG=F,OK,4,added=0 changed=0
+2026-12-12T08:17:44+00:00,yahoo:ALI=F,OK,4,added=0 changed=0
+2026-12-12T08:17:44+00:00,yahoo:BZ=F,OK,4,added=0 changed=0
+2026-12-12T08:17:46+00:00,shfe:2026-12-11,OK,4,added=4 changed=0
