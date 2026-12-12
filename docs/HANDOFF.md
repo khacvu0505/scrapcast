@@ -46,6 +46,8 @@ Repo trên máy nằm ở `~/Documents/scrapcast` (không phải `~/Documents/Mi
 06:30 ngày 11/12 và 12/12 **bị bỏ** (workflow `active`, cron đúng). User phải bấm Run workflow (12/12: `48951429614` 15:17 VN, mọi nguồn OK).
 Sửa (user chọn làm cả 2): (A) `daily.yml` đổi cron sang phút lẻ + 1 lượt dự phòng: `17 23 * * *` (06:17 VN) và `43 0 * * *` (07:43 VN);
 (B) cron ngoài (cron-job.org) gọi `workflow_dispatch` lúc 06:30 VN bằng token fine-grained chỉ repo này, quyền Actions — **user tự tạo**, token không ghi vào repo.
+A đã push `de4c52c` (run 48955464253 ✓). B đã cài 12-12: Test run → 204 → run 48957143762 (data/build/deploy ✓, bot `c23eeb6`; `signals.csv` vẫn 12 dòng 12/12 → lượt đầu thắng, đúng).
+Lần đầu Test run ra 401 (header Authorization sai) → sửa thành `Bearer github_pat_…` thì 204. **Nhớ gia hạn token** trước ngày hết hạn (user giữ ngày).
 Chạy nhiều lượt/ngày an toàn (`signal_log.record`: lượt đầu trong ngày thắng; concurrency `daily-data` xếp hàng — lượt đang chờ có thể bị huỷ bởi lượt mới hơn, vô hại).
 Máy mới: repo giờ ở `D:\scrapcast` (Windows, Python 3.12, Node 24) — **chưa có `.venv` / gói npm** → chưa chạy test trên máy này.
 
