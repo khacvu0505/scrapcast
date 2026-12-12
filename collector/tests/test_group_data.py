@@ -125,13 +125,16 @@ def test_bands_classify_each_interval():
         ["same", "opp", "flat", "unknown", "yard_flat"]
 
 
+FLAT_GAP = "giá thế giới cần đổi 2% (tăng hoặc giảm) so với lúc vựa báo giá 05/12 mới có dự kiến tăng/giảm"
+
+
 @pytest.mark.parametrize("pct,text", [
-    (-1.7, "còn 0,3% nữa là ↓ giảm"), (0.4, "còn 1,6% nữa là ↑ tăng"), (0.0, "thế giới cần đổi thêm 2% (tăng hoặc giảm) mới có dự kiến tăng/giảm"),
-    (0.04, "thế giới cần đổi thêm 2% (tăng hoặc giảm) mới có dự kiến tăng/giảm"), (-1.97, "chỉ còn dưới 0,1% nữa là ↓ giảm"),
+    (-1.7, "còn 0,3% nữa là ↓ giảm (so với lúc vựa báo giá 05/12)"), (0.4, "còn 1,6% nữa là ↑ tăng (so với lúc vựa báo giá 05/12)"),
+    (0.0, FLAT_GAP), (0.04, FLAT_GAP), (-1.97, "chỉ còn dưới 0,1% nữa là ↓ giảm (so với lúc vựa báo giá 05/12)"),
     (-2.0, ""), (2.6, ""), (None, "")])
 def test_threshold_gap(pct, text):
-    # phase 16: "how far from a ↑/↓ call" so the user knows whether to look again soon
-    assert gd.threshold_gap(pct) == text
+    # phase 16: "how far from a ↑/↓ call" so the user knows whether to look again soon; says what it is measured from
+    assert gd.threshold_gap(pct, "2026-12-05") == text
     o = gd.outlook(card("Nhôm", [("2026-12-05", 53)], pct=pct, reason="" if pct is not None else "x"), "Nhôm LME", 3, TODAY)
     assert o["gap"] == text
 

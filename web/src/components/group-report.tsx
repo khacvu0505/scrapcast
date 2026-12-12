@@ -13,8 +13,9 @@ import { PredictionHistory } from "./prediction-history";
  *  Phase 16: the direction does not depend on the horizon (it only uses the world price up to today), so the outlook,
  *  chart and table show ONE call for today (read at the longest horizon, recomputed every morning); the day count is
  *  chosen only where it changes the result — how past calls are scored (PredictionHistory). */
-export function GroupReport({ groups, world, yards, horizons, today }: {
+export function GroupReport({ groups, world, yards, horizons, today, generatedAt }: {
   groups: Group[]; world: Record<string, WorldSeries>; yards: Record<string, ItemYard>; horizons: number[]; today: string;
+  generatedAt: string;
 }) {
   const outlookH = horizons[horizons.length - 1];
   const [period, setPeriod] = useState<PeriodKey>("91");
@@ -34,7 +35,7 @@ export function GroupReport({ groups, world, yards, horizons, today }: {
 
   return (
     <div className="space-y-5">
-      <OutlookPanel groups={groups} horizons={horizons} horizon={outlookH} today={today} selected={group.key}
+      <OutlookPanel groups={groups} horizons={horizons} horizon={outlookH} today={today} generatedAt={generatedAt} selected={group.key}
         onSelect={setSelected} />
 
       <PeriodPicker periods={group.periods} period={period} compare={compare} onPeriod={setPeriod} onCompare={setCompare} />

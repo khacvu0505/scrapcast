@@ -1,7 +1,7 @@
 // Run with: npm test
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { addDays, bandsIn, byColumn, clusterByGap, headline, lateHorizons, nextLook, quotesIn, valueAt, visibleYRange, yRange } from "../src/lib/group-view.ts";
+import { addDays, bandsIn, byColumn, clusterByGap, headline, lateHorizons, nextLook, quotesIn, sharedReason, valueAt, visibleYRange, yRange } from "../src/lib/group-view.ts";
 import type { Bucket, Group, GroupOutlook, Point } from "../src/lib/site-data.ts";
 
 const out = (bucket: Bucket, extra: Partial<GroupOutlook> = {}): GroupOutlook => ({
@@ -29,6 +29,13 @@ test("late horizons: only the ones Python marked 'watch' (yard usually slower th
   const quiet = { outlook: { "1": out("quiet"), "10": out("quiet") } } as unknown as Group;
   assert.deepEqual(lateHorizons(quiet, [1, 10]), []);
   assert.deepEqual(lateHorizons(quiet, [1, 3]), []);                     // missing horizon in old data: not late
+});
+
+test("shared reason: said once when ≥ 2 rows have the same reason + gap; rows with their own reason keep it", () => {
+  const same = { quiet: "vựa vừa báo giá hôm nay (12/12)", gap: "giá thế giới cần đổi 2%" };
+  assert.equal(sharedReason([same, same, { quiet: "chưa đo được" }]), "vựa vừa báo giá hôm nay (12/12): giá thế giới cần đổi 2%");
+  assert.equal(sharedReason([same, { quiet: "chưa đo được" }]), "");
+  assert.equal(sharedReason([]), "");
 });
 
 test("next look: earliest dated 'Nên xem lại' morning and every group on it; undated (Nhớt/EIA) ignored", () => {

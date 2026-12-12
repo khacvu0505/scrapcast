@@ -18,6 +18,16 @@ export const column = (b: Bucket): Column => COLUMN[b];
 /** Horizons for which Python marked the call "⏱ có thể chưa kịp" (signal, but the yard is usually slower than N days). */
 export const lateHorizons = (g: Group, horizons: number[]): number[] => horizons.filter((n) => g.outlook[n]?.bucket === "watch");
 
+/** The "why still quiet" text (reason + distance to the 2% line) shared by at least 2 rows of a section, so the panel
+ *  says it once above the rows instead of repeating it on each (phase 16). "" when every row has its own. */
+export function sharedReason(rows: { quiet?: string; gap?: string }[]): string {
+  const key = (o: { quiet?: string; gap?: string }) => [o.quiet, o.gap].filter(Boolean).join(": ");
+  const count = new Map<string, number>();
+  for (const k of rows.map(key).filter(Boolean)) count.set(k, (count.get(k) ?? 0) + 1);
+  const [best, n] = [...count].sort((a, b) => b[1] - a[1])[0] ?? ["", 0];
+  return n >= 2 ? best : "";
+}
+
 /** Earliest "Nên xem lại" morning over the groups (phase 16) and which groups it is for; null without dated suggestions. */
 export function nextLook(groups: Group[]): { day: string; when: string; names: string[] } | null {
   const dated = groups.filter((g) => g.recheck?.day);

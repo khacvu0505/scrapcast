@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { dm, num } from "@/lib/format";
-import { addDays } from "@/lib/group-view";
 import type { Group, GroupHistory } from "@/lib/site-data";
 import { OutlookBadge } from "./outlook-badge";
 import { WorldRecent } from "./world-recent";
@@ -31,7 +30,7 @@ export function GroupDetail({ g, H, h, horizons, today }: { g: Group; H: GroupHi
         Chi tiết — {g.name} · các ngày tới (lập {dm(today)}): <OutlookBadge bucket={o.bucket} label={o.label} level={o.level} levelLabel={o.level_label} />
       </h3>
       <p className="mt-2 rounded-md bg-bg px-2.5 py-1.5 text-sm">
-        <strong>Một dự kiến chung cho các ngày tới</strong>, lập sáng nay và tính lại mỗi sáng. Trang chỉ dựa vào giá thế giới{" "}
+        <strong>Một dự kiến chung cho các ngày tới</strong>, tính lại mỗi sáng 06:30. Trang chỉ dựa vào giá thế giới{" "}
         <strong>đến hôm nay</strong>, không đoán thế giới sẽ đi tiếp ra sao, nên không có dự báo riêng cho {horizons.join(", ")} ngày và
         có thể đổi ngay ngày mai.
         {o.gap && <> Hiện tại: <strong>{o.gap}</strong>.</>}
@@ -53,7 +52,7 @@ export function GroupDetail({ g, H, h, horizons, today }: { g: Group; H: GroupHi
               const s = H.summary[n];
               return (
                 <tr key={n} className="border-t border-line align-top">
-                  <td className="p-2"><strong>{n} ngày</strong> <Hint>lần chấm tới: nếu vựa báo giá ngày {dm(addDays(today, n))}</Hint></td>
+                  <td className="p-2"><strong>{n} ngày</strong></td>
                   {signal && (
                     <td className="p-2">
                       {g.outlook[n].bucket === "watch"

@@ -90,19 +90,20 @@ def level_note(pct: float | None, strong: dict | None, label: str) -> str:
             f"mạnh từ {num(config.ALERT_THRESHOLD_PCT)}%, {line}.")
 
 
-def threshold_gap(pct: float | None) -> str:
+def threshold_gap(pct: float | None, last_day: str) -> str:
     """How far the world move still is from a ↑/↓ call (phase 16), so the user knows whether to look again soon:
-    'còn 0,3% nữa là ↓ giảm'. Empty when unknown or already at/over the threshold."""
+    'còn 0,3% nữa là ↓ giảm (so với lúc vựa báo giá 05/12)'. Empty when unknown or already at/over the threshold."""
     if pct is None:
         return ""
     t, a = config.ALERT_THRESHOLD_PCT, abs(pct)
     if a >= t:
         return ""
+    base = f"so với lúc vựa báo giá {dm(last_day)}"
     if num(a) == "0":
-        return f"thế giới cần đổi thêm {num(t)}% (tăng hoặc giảm) mới có dự kiến tăng/giảm"
+        return f"giá thế giới cần đổi {num(t)}% (tăng hoặc giảm) {base} mới có dự kiến tăng/giảm"
     side = "↑ tăng" if pct > 0 else "↓ giảm"
     gap = num(t - a)
-    return f"chỉ còn dưới 0,1% nữa là {side}" if gap == "0" else f"còn {gap}% nữa là {side}"
+    return (f"chỉ còn dưới 0,1% nữa là {side}" if gap == "0" else f"còn {gap}% nữa là {side}") + f" ({base})"
 
 
 WEEKDAYS_VN = ("thứ Hai", "thứ Ba", "thứ Tư", "thứ Năm", "thứ Sáu", "thứ Bảy", "Chủ nhật")
@@ -217,7 +218,7 @@ def outlook(main: dict, label: str, h: int, today: str, ccy: str = "USD", strong
              "hist": f"cùng chiều {hits}/{n_win}" if n_win else "chưa có"}
     lv = level(p, strong)
     out = {"dir": 0, "facts": facts, "note": "", "short": "", "quiet": "", "level": lv, "level_label": LEVEL_LABELS[lv],
-           "level_note": level_note(p, strong, label), "gap": threshold_gap(p)}
+           "level_note": level_note(p, strong, label), "gap": threshold_gap(p, last)}
     if p is None or abs(p) < config.LEAN_PCT:
         reason = _quiet_reason(since, last, today, label, main["driver"])
         why = (f"Vựa vừa báo giá {main['item']} hôm nay ({dm(last)}), chưa có gì để so."

@@ -10,6 +10,14 @@ open questions taken as proposed (row shows "độ tin", history default 3 days)
   → Later the same day the user read "DỰ KIẾN HÔM NAY" as a forecast for today: renamed to **"DỰ KIẾN GIÁ VỰA CÁC NGÀY TỚI"**
   ("Lập sáng nay dd/mm … tính lại mỗi sáng 06:30 …"), headline "Các ngày tới: …", detail "các ngày tới (lập dd/mm)",
   table "DỰ KIẾN CÁC NGÀY TỚI", chart "dự kiến các ngày tới".
+- Clarity pass (user ok, after `87c5d6c`): (1) a reason + distance shared by ≥ 2 quiet rows is said once above them
+  (`group-view.sharedReason`); rows keep only "Nên xem lại: <when>" (the why stays in the detail box); (2) "Lập dd/mm lúc
+  HH:MM" from `generated_at` (a manual afternoon run is not "sáng nay"); (3) dropped "▲ Tăng: không có · ▼ Giảm: không có";
+  (4) Python `threshold_gap(pct, last_day)` says what the 2% is measured from: "… so với lúc vựa báo giá 12/12";
+  (5) detail table: dropped "lần chấm tới: nếu vựa báo giá ngày …"; (6) "độ tin thấp · mới so được 3/15 lần".
+  Tests: Python 160, web 18 (+1); build OK with old and new data.
+- Noted, not changed (scoring = wait for data, ~02–03/2027): history scores 1–2% "nhẹ" calls as up/down while the panel
+  calls < 2% "chưa có dấu hiệu rõ".
 - New: **how far from a ↑/↓ call** (so the user knows when to look again). Python `group_data.threshold_gap` → outlook key
   `gap` (additive, schema stays 4): "còn 0,3% nữa là ↓ giảm" / "thế giới cần đổi thêm 2% (tăng hoặc giảm) …" / "" when
   unknown or already a call. Shown under each DỰ KIẾN row and in the detail box. +8 Python tests (157).
