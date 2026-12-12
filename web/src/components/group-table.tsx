@@ -27,7 +27,7 @@ export function GroupTable({ groups, horizon, period, compare, open, selected, o
             <th className="p-2.5">GIÁ VỰA NHÓM<span className="block font-normal tracking-normal">đổi trong kỳ</span></th>
             <th className="p-2.5">VỰA ĐỔI GIÁ<span className="block font-normal tracking-normal">số ngày đổi trong kỳ</span></th>
             <th className="p-2.5">GIÁ THẾ GIỚI<span className="block font-normal tracking-normal">đổi trong kỳ (theo VND)</span></th>
-            <th className="p-2.5 text-left">DỰ KIẾN {h} NGÀY TỚI<span className="block font-normal tracking-normal">chiều · vì sao</span></th>
+            <th className="p-2.5 text-left">DỰ KIẾN HÔM NAY<span className="block font-normal tracking-normal">chiều · vì sao</span></th>
             <th className="p-2.5">ĐỘ TIN<span className="block font-normal tracking-normal">số lần để so</span></th>
           </tr>
         </thead>

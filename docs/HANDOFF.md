@@ -3,7 +3,8 @@
 ## ▶ Prompt để bắt đầu session mới (copy dán nguyên khối)
 
 ```
-Đây là dự án ScrapCast ở ~/Documents/scrapcast (mở Claude Code trong đúng thư mục này).
+Đây là dự án ScrapCast ở D:\scrapcast (Windows, từ 12-12; trước đó ~/Documents/scrapcast trên Mac) — mở Claude Code trong đúng thư mục này.
+Việc đã hẹn: Telegram báo khi dự kiến đổi (xem "Việc tiếp theo", mục 13/12). Kiểm phase 16 đã push chưa.
 Đọc TOÀN BỘ docs/HANDOFF.md trước (nhất là "Trạng thái", "Việc tiếp theo", "Lộ trình tăng độ chính xác",
 "Quyết định đã chốt", "Bẫy đã biết"), rồi docs/plans/261210-1515-phase-1-collector-evidence-alert/plan.md.
 
@@ -35,7 +36,7 @@ Việc tôi muốn làm hôm nay: <ghi vào đây — gợi ý: (a) xác nhận 
 mới (ĐÃ làm 12-10 23:1x, mockup đã dùng dữ liệu sau backfill); (b2) kiểm tra Brent FRED 08/12 vs Yahoo (O8, xem "Việc tiếp theo"); (c) bắt đầu phase 9 sau khi trả lời 3 câu hỏi mở cuối phase-09-group-report-ui.md>
 ```
 
-Cập nhật lần cuối: **2026-12-11 ~09:40 (giờ VN)**. Khi kết thúc session, cập nhật mục "Trạng thái" và "Việc tiếp theo".
+Cập nhật lần cuối: **2026-12-12 chiều (giờ VN)**. Khi kết thúc session, cập nhật mục "Trạng thái" và "Việc tiếp theo".
 Repo trên máy nằm ở `~/Documents/scrapcast` (không phải `~/Documents/Mine/...`; `.venv` đã tạo lại 12-10, Python 3.13; web chưa `npm ci` nên `npm run lint` chưa chạy được).
 
 ---
@@ -47,7 +48,23 @@ Repo trên máy nằm ở `~/Documents/scrapcast` (không phải `~/Documents/Mi
 Sửa (user chọn làm cả 2): (A) `daily.yml` đổi cron sang phút lẻ + 1 lượt dự phòng: `17 23 * * *` (06:17 VN) và `43 0 * * *` (07:43 VN);
 (B) cron ngoài (cron-job.org) gọi `workflow_dispatch` lúc 06:30 VN bằng token fine-grained chỉ repo này, quyền Actions — **user tự tạo**, token không ghi vào repo.
 A đã push `de4c52c` (run 48955464253 ✓). B đã cài 12-12: Test run → 204 → run 48957143762 (data/build/deploy ✓, bot `c23eeb6`; `signals.csv` vẫn 12 dòng 12/12 → lượt đầu thắng, đúng).
-Lần đầu Test run ra 401 (header Authorization sai) → sửa thành `Bearer github_pat_…` thì 204. **Nhớ gia hạn token** trước ngày hết hạn (user giữ ngày).
+Lần đầu Test run ra 401 (header Authorization sai) → sửa thành `Bearer github_pat_…` thì 204. Token hết hạn **đầu 01/2029** (user nói) — gia hạn trước đó; hết hạn thì cron-job.org báo lỗi 401 qua email.
+
+**Sheet 12-12:** Claude thêm 7 dòng giá 12/12 (dòng 61–67, Phế Liệu Sài Gòn; ghi thẳng vào 61–67 vì dòng 17 đang trống): Sắt 8, Bình Honda 21,5,
+Bình tải 20,5, Nhôm 53, Đồng mô tơ 317, Đồng phế 290, Nhớt 11,5. Bộ đọc của bot: 65 dòng, 0 lỗi. Run tay 48958173981 ✓ (bot `dee4de0`), web có giá 12/12.
+Connector Google Sheets: phải `/mcp` → claude.ai Google Sheets → Authenticate mỗi khi chưa kết nối; dùng `update_values` với range cụ thể
+(không `append_values`) để tránh rơi vào dòng trống. Ngày ghi dạng chuỗi `2026-12-12` (Sheet tự hiểu là ngày, locale vi_VN), giá gửi số.
+
+**Phase 16 (12-12, code xong, CHƯA push):** user thấy 5 nút "1/3/5/7/10 ngày tới" không khác gì nhau (đúng: mọi mốc dùng cùng một % thế giới).
+Chỉ đổi web, không đổi quy tắc: ô DỰ KIẾN bỏ 5 nút → một dự báo cho 10 ngày (dòng nhóm ghi "độ tin"); ô Chi tiết: nhãn 1 lần + bảng
+"chấm sau N ngày: trang đúng r/n · cứ đoán giữ giá h/n" (+ cột "vựa kịp đổi giá?" khi có tín hiệu); nút "Chấm sau" chuyển xuống mục
+"Dự kiến các lần trước". Plan + mockup `phase-16-*`. test 16/16, lint, build ✓; trạng thái có tín hiệu chưa xem được trên dữ liệu thật.
+Số thật 12-12 (chấm sau 3 ngày, trang vs cứ đoán giữ giá): Bình 3/7 vs 2/7, Nhôm 1/5 vs 2/5, Nhớt 0/6 vs 0/6 — mẫu nhỏ, chưa kết luận.
+Sau đó user: "10 ngày max không đảm bảo được" → đổi chữ thành **"DỰ KIẾN HÔM NAY — tính lại mỗi sáng, có thể đổi ngay ngày mai"** và thêm
+dòng **"còn x% nữa là ↑/↓"** (Python `group_data.threshold_gap` → khoá `gap` trong outlook, schema vẫn 4) để user biết khi nào nên xem lại.
+User hỏi "ngày nào nên vào lại": dự kiến chỉ đổi khi có phiên thế giới mới (bot lấy được sáng thứ Ba–thứ Bảy; Nhớt theo EIA hằng tuần) hoặc vựa báo giá mới.
+**Telegram báo khi dự kiến đổi: user muốn, nhưng để sau** (12-12) — làm lại phase 03 theo nhóm: đọc `site-data.json`, so trạng thái
+nhóm (tăng/giảm/đứng yên, bỏ qua "?") với `data/alerts.csv`, chỉ nhắn khi đổi; secrets `TELEGRAM_BOT_TOKEN`/`TELEGRAM_CHAT_ID`; thiếu secrets thì bỏ qua.
 Chạy nhiều lượt/ngày an toàn (`signal_log.record`: lượt đầu trong ngày thắng; concurrency `daily-data` xếp hàng — lượt đang chờ có thể bị huỷ bởi lượt mới hơn, vô hại).
 Máy mới: repo giờ ở `D:\scrapcast` (Windows, Python 3.12, Node 24) — **chưa có `.venv` / gói npm** → chưa chạy test trên máy này.
 
@@ -180,13 +197,40 @@ Vercel **đã tự deploy theo commit bot** (lượt tay 11/12 → trang có sch
   (cron ngoài) và/hoặc `schedule` ~06:17 / 07:43; trang web "Cập nhật" = 13/12. cron-job.org có nhật ký từng lần gọi: mã 204 = OK,
   401/403 = token sai/hết hạn/thiếu quyền Actions, 404 = sai đường dẫn hoặc token không thấy repo. Ghi lịch gia hạn token trước ngày hết hạn.
 - Vercel deploy theo commit bot: **đã chạy 11/12 và 12/12** — chỉ cần liếc ngày "Cập nhật".
+- **13/12 (user hẹn) — Telegram báo khi dự kiến đổi (làm lại phase 03 theo nhóm, ~1,5–2 giờ cả lượt):**
+  1. Viết plan `phase-17-telegram-outlook-change.md` → user duyệt. Hai câu cần user chốt: (a) nhắn khi nào — đề xuất **chỉ khi một nhóm
+     đổi trạng thái** (đứng yên ↔ tăng ↔ giảm; "?" không tính là đổi, giữ trạng thái biết gần nhất); (b) nhắn cho riêng user hay **nhóm gia đình**.
+  2. User (~15 phút): @BotFather `/newbot` → token; nhắn bot 1 tin (hoặc thêm bot vào nhóm) → lấy chat id qua
+     `https://api.telegram.org/bot<token>/getUpdates` (user tự mở, không dán token vào chat); GitHub → Settings → Secrets → Actions:
+     `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`.
+  3. Code (dự kiến): `collector/scrapcast/alert.py` đọc `data/site-data.json` vừa ghi (cùng số với web), trạng thái nhóm lấy từ
+     `outlook[<mốc dài nhất>]` (up/watch + dir>0 = tăng, down/watch + dir<0 = giảm, quiet/lean = đứng yên, unknown = bỏ qua);
+     so với dòng cuối mỗi nhóm trong `data/alerts.csv` (date, time, group, state, label, world); có đổi → 1 tin gộp mọi nhóm đổi +
+     dòng "Chưa đổi: …" + link web + "chỉ là gợi ý theo giá thế giới". Lần đầu (chưa có alerts.csv) → 1 tin tóm tắt để user biết đã bật.
+     Thiếu secrets → bỏ qua, **không ghi log** (để khi có secrets thì gửi tóm tắt). Gửi lỗi → không ghi log (lượt sau thử lại), lượt chạy
+     vẫn xanh. `cli.py alert [--dry-run]` (dry-run chỉ in tin). Test với dữ liệu giả.
+  4. `daily.yml` job `data`: bước `python -m scrapcast.cli alert` sau bước `site --record-signals`, trước "Save data" (để commit alerts.csv),
+     `env` lấy 2 secrets, `continue-on-error: true`. Concurrency `daily-data` đã xếp hàng các lượt → không nhắn trùng.
+  5. Gửi 1 tin thử (Run workflow) → user xác nhận nhận được.
+  Tin mẫu đã cho user xem 12-12: "ScrapCast — dự kiến đổi (15/12) • Nhôm: đứng yên → ▼ có thể giảm (Nhôm LME ↓ 2,3% từ 12/12; vựa thường
+  đổi sau 10–13 ngày) / Chưa đổi: Đồng, Bình, Sắt (đứng yên) · Nhớt (?) / Xem: https://scrapcastcheck.vercel.app/".
+  Phase 03 cũ (`phase-03-telegram-seller-alert.md`, theo từng mặt hàng) thay bằng phase 17.
+- **Hướng dẫn dùng đã nói với user 12-12** (chưa đưa lên web; user chưa trả lời có muốn ô "Cách dùng" không): web chỉ đổi sáng thứ Ba–thứ Bảy
+  (hoặc khi vựa báo giá mới); vào lại theo dòng "còn x%": < 1% → sáng hôm sau; "cần đổi thêm 2%": Nhôm/Đồng 2–3 ngày làm việc, Bình ~1 tuần,
+  Nhớt theo lần EIA ra số. Căn cứ (đo 12-12 trên `world_prices.csv` 2026, theo USD): trung vị 1 phiên Nhôm/Đồng LME 3M ~0,7%, Chì ~0,5%,
+  Brent FRED ~2,4%; tỉ lệ cửa sổ chạm ≥ 2% sau 1/3/5 phiên: Nhôm 12/31/44%, Đồng 10/34/44%, Chì 1/9/19%, Brent 57/74/81%. Sắt chưa đo.
+- **Phase 16:** user bấm thử bản local rồi push. Ngày đầu tiên có nhóm hiện ↑/↓: xem ô Chi tiết có cột "vựa kịp đổi giá?" đúng không
+  (Nhôm chậm 10–13 ngày → 1/3/5/7 "có thể chưa kịp", 10 "kịp").
+- Máy Windows `D:\scrapcast`: đã `npm ci` và tạo `.venv` (Python 3.12 + requirements + **`tzdata`**: Windows thiếu dữ liệu múi giờ, không có
+  thì 4 file test lỗi `ZoneInfoNotFoundError`). Lệnh test trên Windows: `cd collector` rồi `../.venv/Scripts/python -m pytest -q` (157 test).
+  Xem web với dữ liệu khác mà không đụng `data/`: đặt `SITE_DATA_FILE=<file>` trước `npm run dev` / `next build`.
 - **~16–17/12:** EIA ra số Brent mới → Nhớt hết "chưa đo được"; xem lại tín hiệu nhớt.
 - **~17/12:** user gửi giá nhôm vựa mới → kiểm tra dự đoán "giữ 53 hoặc xuống 52, không tăng" (đưa ra 10/12).
 - **28–31/12 (bắt buộc):** ít nhất 1 lần `collect` (Westmetall chỉ hiện năm hiện tại). Bot hằng ngày lo nếu nó vẫn chạy — kiểm lại.
 - **~giữa 01/2027 (nếu muốn đo Tết 2027):** đánh dấu cửa sổ Tết trên dữ liệu (chỉ ghi, không đổi luật). User 12-11: đợi thêm dữ liệu, làm sau.
   Có giá vựa Tết các năm trước thì nhập Sheet lúc nào cũng được. Tết 2027 ≈ 06/02/2027 (chưa kiểm lịch).
 - **~02–03/2027 (≥ 15 lần đổi giá / nhóm):** Giai đoạn 2–3 của "Lộ trình tăng độ chính xác"; xem lại O1–O8 trong plan.md; so FRED vs Yahoo BZ=F cho Nhớt (phase 10).
-- Ý tưởng nhỏ (chưa làm): ô Chi tiết hiện chiều thế giới **1 lần** + mỗi mốc N chỉ ghi "kịp / có thể chưa kịp" và "đúng x/y" (bỏ 5 badge giống nhau — user 12-11 thấy như 5 dự báo; chỉ đổi chữ, không đổi quy tắc); zoom cho biểu đồ trang từng mặt hàng;
+- Ý tưởng nhỏ (chưa làm): zoom cho biểu đồ trang từng mặt hàng (ý "chiều thế giới 1 lần, bỏ 5 badge" = phase 16, đã làm 12-12);
   cột "Giá thế giới" trong bảng xuống dòng chữ "USD … · tỷ giá …" (cột hẹp).
 - Để sau: cảnh báo Telegram, giá thép nội địa (Sắt), giá xăng dầu trong nước (Nhớt / O4). Tác nhân không đo được (nhà máy khát hàng, chính sách): bỏ qua.
 

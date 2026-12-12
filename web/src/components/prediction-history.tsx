@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { dm, num, signed } from "@/lib/format";
 import type { Group, HistoryCall, HistoryRow, HistoryWaiting } from "@/lib/site-data";
 import { LevelBadge } from "./outlook-badge";
@@ -78,16 +78,17 @@ function QuoteRow({ r, ccy }: { r: HistoryRow; ccy: string }) {
   );
 }
 
-/** "Dự kiến các lần trước — đã đúng chưa?" (phase 13, bottom of the home page). No pickers of its own (phase 14):
- *  it follows the horizon and group chosen in the DỰ KIẾN panel. Every number and verdict comes from Python. */
-export function PredictionHistory({ groups, horizons, horizon, selected }: {
-  groups: Group[]; horizons: number[]; horizon: number; selected: string;
+/** "Dự kiến các lần trước — đã đúng chưa?" (phase 13, bottom of the home page). The group follows the DỰ KIẾN panel
+ *  (phase 14); the day count is picked HERE (phase 16), because scoring is the only place where it changes the result.
+ *  Every number and verdict comes from Python. */
+export function PredictionHistory({ groups, horizons, selected }: {
+  groups: Group[]; horizons: number[]; selected: string;
 }) {
+  const [h, setH] = useState(horizons.includes(3) ? 3 : horizons[0]);   // 3 days stays the default
   const withHistory = groups.filter((g) => g.history);
   if (!withHistory.length) return null;                     // schema 3 data: section appears after the next daily run
   const g = withHistory.find((x) => x.key === selected) ?? withHistory[0];
   const H = g.history!;
-  const h = horizon;
   const s = H.summary[h];
   const ccy = g.world_unit.split("/")[0];
   const across = horizons.map((x) => `${x} ngày: ${H.summary[x].n ? `${H.summary[x].right}/${H.summary[x].n}` : "–"}`).join(" · ");
@@ -120,8 +121,17 @@ export function PredictionHistory({ groups, horizons, horizon, selected }: {
         quả khác nhau.
       </div>
 
-      <p className="mt-3 text-sm text-fg2">
-        Số ngày và nhóm <strong>đi theo ô Dự kiến ở đầu trang</strong> — đang chọn: <strong className="text-fg">{h} ngày · {g.name}</strong>{" "}
+      <div className="mt-3 flex flex-wrap items-center gap-1" role="group" aria-label="Chấm sau bao nhiêu ngày">
+        <span className="mr-1 text-sm text-fg2">Chấm sau:</span>
+        {horizons.map((x) => (
+          <button key={x} type="button" onClick={() => setH(x)} aria-pressed={x === h}
+            className={`min-h-11 rounded-lg border px-3 text-sm ${x === h ? "border-world bg-world font-semibold text-bg" : "border-line text-fg2"}`}>
+            {x} ngày
+          </button>
+        ))}
+      </div>
+      <p className="mt-2 text-sm text-fg2">
+        Nhóm <strong>đi theo ô Dự kiến ở đầu trang</strong> — đang chọn: <strong className="text-fg">{g.name}</strong>{" "}
         (<a href="#outlook-title" className="text-accent underline">đổi ↑</a>).
       </p>
 

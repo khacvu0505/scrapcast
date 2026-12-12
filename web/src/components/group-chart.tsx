@@ -243,7 +243,7 @@ export function GroupChart({ group, world, yards, period, horizon }: {
       </p>
       <p className="mt-2.5 text-sm font-semibold">
         {world.label} ({world.unit}) · chấm = vựa báo giá {group.main} ({group.unit})
-        <span className="ml-2 text-xs font-normal text-fg2">{horizon} ngày tới:</span>{" "}
+        <span className="ml-2 text-xs font-normal text-fg2">dự kiến hôm nay:</span>{" "}
         <OutlookBadge bucket={o.bucket} label={o.label} level={o.level} levelLabel={o.level_label} />
       </p>
       <div className="mt-1 flex flex-wrap items-center justify-between gap-2 text-xs text-fg2">

@@ -1,7 +1,7 @@
 // Run with: npm test
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { addDays, bandsIn, byColumn, clusterByGap, headline, quotesIn, valueAt, visibleYRange, yRange } from "../src/lib/group-view.ts";
+import { addDays, bandsIn, byColumn, clusterByGap, headline, lateHorizons, quotesIn, valueAt, visibleYRange, yRange } from "../src/lib/group-view.ts";
 import type { Bucket, Group, GroupOutlook, Point } from "../src/lib/site-data.ts";
 
 const out = (bucket: Bucket, extra: Partial<GroupOutlook> = {}): GroupOutlook => ({
@@ -21,6 +21,14 @@ test("headline: signals by name, watch/lean with a short reason, nothing grouped
   assert.deepEqual(h.watch, [{ name: "Nhôm", short: "nghiêng giảm" }]);
   assert.deepEqual(h.quiet, [{ reason: "vựa vừa báo giá hôm nay (10/12)", names: ["Đồng", "Sắt"] }]);
   assert.deepEqual(byColumn(gs, 3).map((g) => g.name), ["Nhớt", "Nhôm", "Đồng", "Sắt"]);
+});
+
+test("late horizons: only the ones Python marked 'watch' (yard usually slower than N days)", () => {
+  const g = { outlook: { "1": out("watch"), "3": out("watch"), "5": out("watch"), "7": out("watch"), "10": out("down") } } as unknown as Group;
+  assert.deepEqual(lateHorizons(g, [1, 3, 5, 7, 10]), [1, 3, 5, 7]);
+  const quiet = { outlook: { "1": out("quiet"), "10": out("quiet") } } as unknown as Group;
+  assert.deepEqual(lateHorizons(quiet, [1, 10]), []);
+  assert.deepEqual(lateHorizons(quiet, [1, 3]), []);                     // missing horizon in old data: not late
 });
 
 test("bands inside the period; one that starts earlier is only DRAWN from the start", () => {

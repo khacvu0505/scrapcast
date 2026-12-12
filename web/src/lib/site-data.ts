@@ -141,6 +141,7 @@ export interface GroupOutlook {
   note: string;
   why: string;
   quiet: string; // reason, only for quiet / unknown
+  gap?: string; // phase 16: "còn 0,3% nữa là ↓ giảm" — empty when unknown or already a ↑/↓ call (absent in older data)
   facts: { world: string; fx: string; lag: string; hist: string }; // fx: "USD −1,6% · tỷ giá +0,2%" or ""
 }
 

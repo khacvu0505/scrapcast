@@ -125,6 +125,17 @@ def test_bands_classify_each_interval():
         ["same", "opp", "flat", "unknown", "yard_flat"]
 
 
+@pytest.mark.parametrize("pct,text", [
+    (-1.7, "còn 0,3% nữa là ↓ giảm"), (0.4, "còn 1,6% nữa là ↑ tăng"), (0.0, "thế giới cần đổi thêm 2% (tăng hoặc giảm) mới có dự kiến tăng/giảm"),
+    (0.04, "thế giới cần đổi thêm 2% (tăng hoặc giảm) mới có dự kiến tăng/giảm"), (-1.97, "chỉ còn dưới 0,1% nữa là ↓ giảm"),
+    (-2.0, ""), (2.6, ""), (None, "")])
+def test_threshold_gap(pct, text):
+    # phase 16: "how far from a ↑/↓ call" so the user knows whether to look again soon
+    assert gd.threshold_gap(pct) == text
+    o = gd.outlook(card("Nhôm", [("2026-12-05", 53)], pct=pct, reason="" if pct is not None else "x"), "Nhôm LME", 3, TODAY)
+    assert o["gap"] == text
+
+
 def test_collector_gap_is_not_reworded_as_normal_for_metals():
     gap = "không có dữ liệu thế giới mới trong ngày thường (collector gap?)"
     o = gd.outlook(card("Nhôm", [("2026-12-05", 53)], pct=None, reason=gap), "Nhôm LME", 3, TODAY)

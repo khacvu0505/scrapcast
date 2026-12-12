@@ -90,6 +90,21 @@ def level_note(pct: float | None, strong: dict | None, label: str) -> str:
             f"mạnh từ {num(config.ALERT_THRESHOLD_PCT)}%, {line}.")
 
 
+def threshold_gap(pct: float | None) -> str:
+    """How far the world move still is from a ↑/↓ call (phase 16), so the user knows whether to look again soon:
+    'còn 0,3% nữa là ↓ giảm'. Empty when unknown or already at/over the threshold."""
+    if pct is None:
+        return ""
+    t, a = config.ALERT_THRESHOLD_PCT, abs(pct)
+    if a >= t:
+        return ""
+    if num(a) == "0":
+        return f"thế giới cần đổi thêm {num(t)}% (tăng hoặc giảm) mới có dự kiến tăng/giảm"
+    side = "↑ tăng" if pct > 0 else "↓ giảm"
+    gap = num(t - a)
+    return f"chỉ còn dưới 0,1% nữa là {side}" if gap == "0" else f"còn {gap}% nữa là {side}"
+
+
 def kind(world_pct: float | None, yard_pct: float | None) -> str:
     """How the yard moved vs the world between two quotes: unknown (world "?"), flat (world < 1%),
     yard_flat (world moved, yard < 0,5%: not a direction), same / opp."""
@@ -149,7 +164,7 @@ def outlook(main: dict, label: str, h: int, today: str, ccy: str = "USD", strong
              "hist": f"cùng chiều {hits}/{n_win}" if n_win else "chưa có"}
     lv = level(p, strong)
     out = {"dir": 0, "facts": facts, "note": "", "short": "", "quiet": "", "level": lv, "level_label": LEVEL_LABELS[lv],
-           "level_note": level_note(p, strong, label)}
+           "level_note": level_note(p, strong, label), "gap": threshold_gap(p)}
     if p is None or abs(p) < config.LEAN_PCT:
         reason = _quiet_reason(since, last, today, label, main["driver"])
         why = (f"Vựa vừa báo giá {main['item']} hôm nay ({dm(last)}), chưa có gì để so."

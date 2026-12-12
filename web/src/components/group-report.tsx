@@ -9,11 +9,14 @@ import { OutlookPanel } from "./outlook-panel";
 import { PeriodPicker } from "./period-picker";
 import { PredictionHistory } from "./prediction-history";
 
-/** Home page body: outlook rows + detail of the selected group (phase 14) → period → chart → group table → past calls. */
+/** Home page body: outlook rows + detail of the selected group (phase 14) → period → chart → group table → past calls.
+ *  Phase 16: the direction does not depend on the horizon (it only uses the world price up to today), so the outlook,
+ *  chart and table show ONE call for today (read at the longest horizon, recomputed every morning); the day count is
+ *  chosen only where it changes the result — how past calls are scored (PredictionHistory). */
 export function GroupReport({ groups, world, yards, horizons, today }: {
   groups: Group[]; world: Record<string, WorldSeries>; yards: Record<string, ItemYard>; horizons: number[]; today: string;
 }) {
-  const [horizon, setHorizon] = useState(horizons.includes(3) ? 3 : horizons[0]);   // 3 days stays the default (1 = "ngày mai")
+  const outlookH = horizons[horizons.length - 1];
   const [period, setPeriod] = useState<PeriodKey>("91");
   const [compare, setCompare] = useState(false);
   const [selected, setSelected] = useState(groups[0].key);
@@ -31,8 +34,8 @@ export function GroupReport({ groups, world, yards, horizons, today }: {
 
   return (
     <div className="space-y-5">
-      <OutlookPanel groups={groups} horizons={horizons} horizon={horizon} today={today} selected={group.key}
-        onHorizon={setHorizon} onSelect={setSelected} />
+      <OutlookPanel groups={groups} horizons={horizons} horizon={outlookH} today={today} selected={group.key}
+        onSelect={setSelected} />
 
       <PeriodPicker periods={group.periods} period={period} compare={compare} onPeriod={setPeriod} onCompare={setCompare} />
 
@@ -45,20 +48,22 @@ export function GroupReport({ groups, world, yards, horizons, today }: {
             </button>
           ))}
         </div>
-        <GroupChart group={group} world={world[group.driver]} yards={groupYards} period={group.periods[period]} horizon={horizon} />
+        <GroupChart group={group} world={world[group.driver]} yards={groupYards} period={group.periods[period]} horizon={outlookH} />
       </section>
 
-      <GroupTable groups={groups} horizon={horizon} period={period} compare={compare} open={open} selected={group.key}
+      <GroupTable groups={groups} horizon={outlookH} period={period} compare={compare} open={open} selected={group.key}
         onToggle={(k) => { setSelected(k); setOpen(open === k ? null : k); }} />
 
-      <PredictionHistory groups={groups} horizons={horizons} horizon={horizon} selected={group.key} />
+      <PredictionHistory groups={groups} horizons={horizons} selected={group.key} />
 
       <p className="text-xs text-fg2">
         <strong className="text-fg">Nhóm</strong> = các loại đi theo cùng một giá thế giới. <strong className="text-fg">Mốc của nhóm</strong> = lần
         báo giá gần nhất của <strong className="text-fg">loại chính</strong> (loại vựa báo giá nhiều nhất); dự kiến so giá thế giới bây giờ
         với phiên trước ngày đó (theo VND). Mức đổi: 1–2% = <strong className="text-fg">nhẹ</strong>, từ 2% ={" "}
         <strong className="text-fg">mạnh</strong>, <strong className="text-fg">rất mạnh</strong> = lớn hơn 90% các lần dao động 2 tuần của
-        chính giá thế giới đó (mỗi nhóm một mức). Nếu vựa thường đổi chậm hơn số ngày đã chọn → <strong className="text-fg">cần để ý</strong>.{" "}
+        chính giá thế giới đó (mỗi nhóm một mức). Dự kiến chỉ dựa vào giá thế giới đến hôm nay, nên là <strong className="text-fg">một
+        chiều, tính lại mỗi sáng</strong> và có thể đổi ngay ngày mai; mốc {outlookH} ngày chỉ là cách chấm, không phải lời hứa. Nếu
+        vựa thường đổi giá chậm hơn N ngày thì mốc N ghi <strong className="text-fg">có thể chưa kịp</strong>.{" "}
         <strong className="text-fg">Độ tin</strong> = số lần loại chính đổi giá đã so được với thế giới: dưới 15 = thấp, 15–24 = vừa, từ 25 = cao.
         Chỉ dự kiến <em>chiều</em>, không đoán giá. &quot;?&quot; = không đủ dữ liệu.
       </p>

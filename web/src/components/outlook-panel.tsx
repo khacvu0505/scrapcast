@@ -1,25 +1,26 @@
-import { dm, dmy } from "@/lib/format";
-import { addDays, byOutlook, column, headline, type Column } from "@/lib/group-view";
+import { dm } from "@/lib/format";
+import { byOutlook, column, headline, lateHorizons, type Column } from "@/lib/group-view";
 import type { Group } from "@/lib/site-data";
 import { GroupDetail } from "./group-detail";
 import { OutlookBadge } from "./outlook-badge";
 
 const SECTIONS: { col: Column; title: (h: number) => string; tone: string }[] = [
-  { col: "up", title: (h) => `▲ CÓ THỂ TĂNG TRONG ${h} NGÀY`, tone: "text-up-fg" },
-  { col: "down", title: (h) => `▼ CÓ THỂ GIẢM TRONG ${h} NGÀY`, tone: "text-down-fg" },
+  { col: "up", title: () => "▲ CÓ THỂ TĂNG", tone: "text-up-fg" },
+  { col: "down", title: () => "▼ CÓ THỂ GIẢM", tone: "text-down-fg" },
   { col: "wait", title: () => "⏱ CẦN ĐỂ Ý", tone: "text-flat-fg" },
   { col: "quiet", title: () => "→ CHƯA CÓ GÌ", tone: "text-fg2" },
 ];
 
-/** Direction per group for the next h days (phase 14): one-sentence answer, one row per group (click = detail of
- *  that group right below), sections only when non-empty. */
-export function OutlookPanel({ groups, horizons, horizon, today, selected, onHorizon, onSelect }: {
+/** Direction per group (phase 14): one-sentence answer, one row per group (click = detail of that group right below),
+ *  sections only when non-empty. Phase 16: no day buttons — ONE call for today (outlook at `horizon` = the longest,
+ *  only so a very slow yard still shows "⏱ có thể chưa kịp"), recomputed every morning; per-horizon scores live in the
+ *  detail box and in PredictionHistory. Each row says how far the world still is from a ↑/↓ call (`gap`). */
+export function OutlookPanel({ groups, horizons, horizon, today, selected, onSelect }: {
   groups: Group[]; horizons: number[]; horizon: number; today: string; selected: string;
-  onHorizon: (h: number) => void; onSelect: (key: string) => void;
+  onSelect: (key: string) => void;
 }) {
   const h = horizon;
   const head = headline(groups, h);
-  const until = addDays(today, h);
   const sorted = byOutlook(groups, h);
   const empty = [!head.up.length && "▲ Tăng: không có", !head.down.length && "▼ Giảm: không có"].filter(Boolean);
   const current = groups.find((g) => g.key === selected) ?? sorted[0];
@@ -28,28 +29,22 @@ export function OutlookPanel({ groups, horizons, horizon, today, selected, onHor
     <section className="rounded-xl border border-line bg-card p-4" aria-labelledby="outlook-title">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h2 id="outlook-title" className="scroll-mt-16 text-xs font-semibold tracking-wide text-fg2">DỰ KIẾN (TỐI ĐA 10 NGÀY)</h2>
-          <div className="mt-1 flex flex-wrap gap-1" role="group" aria-label="Số ngày tới">
-            {horizons.map((x) => (
-              <button key={x} type="button" onClick={() => onHorizon(x)} aria-pressed={x === h}
-                className={`min-h-11 rounded-lg border px-3 text-sm ${x === h ? "border-world bg-world font-semibold text-bg" : "border-line text-fg2"}`}>
-                {x} ngày tới
-              </button>
-            ))}
-          </div>
+          <h2 id="outlook-title" className="scroll-mt-16 text-xs font-semibold tracking-wide text-fg2">DỰ KIẾN HÔM NAY ({dm(today)})</h2>
+          <p className="mt-0.5 text-xs text-fg2">
+            <strong className="text-fg">Tính lại mỗi sáng 06:30</strong> theo giá thế giới mới nhất. Giữ nguyên đến khi thế giới đổi thêm
+            hoặc vựa báo giá mới — <strong className="text-fg">có thể đổi ngay ngày mai</strong>, không phải lời hứa cho {h} ngày.
+          </p>
         </div>
-        <p className="text-xs text-fg2">Từ {dm(today)} đến {dmy(until)}</p>
       </div>
 
       <p className="mt-3 text-base">
-        <strong>{h} ngày tới:</strong>{" "}
         {head.up.length || head.down.length ? (
           <>
             {head.up.length > 0 && <><strong className="text-up-fg">{head.up.join(", ")}</strong> có thể tăng</>}
             {head.up.length > 0 && head.down.length > 0 && "; "}
             {head.down.length > 0 && <><strong className="text-down-fg">{head.down.join(", ")}</strong> có thể giảm</>}.
           </>
-        ) : "chưa nhóm nào chắc tăng hay giảm."}
+        ) : "Chưa nhóm nào chắc tăng hay giảm."}
         {head.watch.length > 0 && (
           <> Để ý {head.watch.map((w, i) => (
             <span key={w.name}>{i > 0 && " và "}<strong>{w.name}</strong> ({w.short})</span>
@@ -67,7 +62,7 @@ export function OutlookPanel({ groups, horizons, horizon, today, selected, onHor
             <div className="mt-1.5 grid gap-1.5">
               {list.map((g) => {
                 const o = g.outlook[h];
-                const s = g.history?.summary[h];
+                const late = lateHorizons(g, horizons);
                 const isSel = g.key === current.key;
                 return (
                   <button key={g.key} type="button" onClick={() => onSelect(g.key)} aria-pressed={isSel}
@@ -80,9 +75,15 @@ export function OutlookPanel({ groups, horizons, horizon, today, selected, onHor
                       {col === "quiet" ? <span className="text-fg2">{o.quiet}</span> : (
                         <>{o.facts.world}{o.facts.fx && <span className="text-xs text-fg2"> · theo VND: {o.facts.fx}</span>}</>
                       )}
+                      {o.gap && <span className="block text-xs text-fg2">{o.gap}</span>}
+                      {late.length > 0 && g.lag && (
+                        <span className="block text-xs text-flat-fg">
+                          ⏱ vựa thường đổi giá sau {g.lag.min}–{g.lag.max} ngày: {late.join(", ")} ngày tới có thể chưa kịp
+                        </span>
+                      )}
                     </span>
                     <span className="col-span-2 text-xs whitespace-nowrap text-accent md:col-span-1">
-                      {s && (s.n ? `đúng ${s.right}/${s.n}` : "chưa chấm")}{s && " · "}chi tiết ›
+                      độ tin {g.trust.level} ({g.trust.n}/{g.trust.target}) · chi tiết ›
                     </span>
                   </button>
                 );

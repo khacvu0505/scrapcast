@@ -15,6 +15,9 @@ const TABLE_ORDER: Record<Column, number> = { up: 0, down: 1, wait: 2, quiet: 3 
 
 export const column = (b: Bucket): Column => COLUMN[b];
 
+/** Horizons for which Python marked the call "⏱ có thể chưa kịp" (signal, but the yard is usually slower than N days). */
+export const lateHorizons = (g: Group, horizons: number[]): number[] => horizons.filter((n) => g.outlook[n]?.bucket === "watch");
+
 /** Groups in outlook order for horizon h (stable: same rank keeps the config order). */
 export function byOutlook(groups: Group[], h: number): Group[] {
   return [...groups].sort((a, b) => RANK[a.outlook[h].bucket] - RANK[b.outlook[h].bucket]);
