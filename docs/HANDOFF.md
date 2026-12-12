@@ -217,6 +217,7 @@ Vercel **đã tự deploy theo commit bot** (lượt tay 11/12 → trang có sch
   đổi sau 10–13 ngày) / Chưa đổi: Đồng, Bình, Sắt (đứng yên) · Nhớt (?) / Xem: https://scrapcastcheck.vercel.app/".
   Phase 03 cũ (`phase-03-telegram-seller-alert.md`, theo từng mặt hàng) thay bằng phase 17.
 - **"Nên xem lại" đã lên web (phase 16, push `87c5d6c` 12-12)**; sau đó thêm lượt "cho rõ" (6 điểm, xem plan phase-16; chờ user push): lý do chung nói 1 lần, "Lập dd/mm lúc HH:MM", "so với lúc vựa báo giá dd/mm", "mới so được n/15 lần".
+  User chốt: ngày "Nên xem lại" **tính lại mỗi sáng theo giá thế giới mới** (sớm lên khi gần ngưỡng, lùi dần khi đứng yên) — không giữ cố định.
   Chi tiết: ô ở đầu DỰ KIẾN "Nên xem lại sớm nhất: sáng thứ Năm 17/12 (Nhôm, Đồng)" +
   mỗi nhóm 1 dòng; Python `group_data.recheck`, quy tắc trong `config` (CHECK_WEEKDAYS, RECHECK_CHANCE 25%, RECHECK_MAX_SESSIONS 5).
   Hướng dẫn dùng đã nói với user 12-12: web chỉ đổi sáng thứ Ba–thứ Bảy

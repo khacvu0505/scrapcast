@@ -57,7 +57,8 @@ export function OutlookPanel({ groups, horizons, horizon, today, generatedAt, se
         <p className="mt-2 rounded-lg border border-accent px-3 py-2 text-sm">
           <strong>Nên xem lại sớm nhất: {look.when}</strong> ({look.names.join(", ")}) — hoặc ngay khi vựa báo giá mới.
           <span className="mt-0.5 block text-xs text-fg2">
-            Gợi ý theo tốc độ giá thế giới từng nhóm trong dữ liệu đã lưu, chưa tính ngày lễ; thế giới biến động mạnh thì có thể đổi sớm hơn.
+            Tính lại mỗi sáng theo giá thế giới mới nhất và tốc độ giá thế giới từng nhóm trong dữ liệu đã lưu (chưa tính ngày lễ):
+            thế giới nhích gần ngưỡng thì ngày này sớm lên, thế giới vẫn đứng yên thì ngày này lùi dần.
           </span>
         </p>
       )}

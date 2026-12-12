@@ -16,6 +16,9 @@ open questions taken as proposed (row shows "độ tin", history default 3 days)
   (4) Python `threshold_gap(pct, last_day)` says what the 2% is measured from: "… so với lúc vựa báo giá 12/12";
   (5) detail table: dropped "lần chấm tới: nếu vựa báo giá ngày …"; (6) "độ tin thấp · mới so được 3/15 lần".
   Tests: Python 160, web 18 (+1); build OK with old and new data.
+- Decision (user, 12-12): "Nên xem lại" stays **recomputed every morning from the latest world data**, counted from
+  today — it moves earlier when the world nears the line and slides later while the world stays flat. A date frozen
+  until reached was rejected ("đứng yên tới ngày cố định là sai"). The box says so in one line.
 - Noted, not changed (scoring = wait for data, ~02–03/2027): history scores 1–2% "nhẹ" calls as up/down while the panel
   calls < 2% "chưa có dấu hiệu rõ".
 - New: **how far from a ↑/↓ call** (so the user knows when to look again). Python `group_data.threshold_gap` → outlook key
