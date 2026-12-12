@@ -1,10 +1,15 @@
 # ScrapCast daily run: collect world prices -> evidence report -> web app -> GitHub Pages.
-# 23:30 UTC = 06:30 Vietnam time. Can also be started by hand (Actions tab -> Run workflow).
+# Main trigger: an external cron service calls workflow_dispatch at 06:30 Vietnam time (GitHub's own
+# schedule is best-effort and skipped/delayed runs here on 12-11 and 12-12). The two GitHub slots below
+# are a backup, on odd minutes (less load than :00/:30): 23:17 UTC = 06:17 VN, 00:43 UTC = 07:43 VN.
+# Extra runs on the same day are safe: the signal log keeps the first run of the day.
+# Can also be started by hand (Actions tab -> Run workflow).
 name: daily
 
 on:
   schedule:
-    - cron: "30 23 * * *"
+    - cron: "17 23 * * *"
+    - cron: "43 0 * * *"
   workflow_dispatch:
   push:                # your own code/UI changes go live right after you push (no data collection)
     branches: [main]

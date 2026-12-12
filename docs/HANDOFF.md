@@ -40,6 +40,15 @@ Repo trên máy nằm ở `~/Documents/scrapcast` (không phải `~/Documents/Mi
 
 ---
 
+## Trạng thái (2026-12-12)
+
+**Lịch chạy (12-12):** GitHub `schedule` gần như không chạy: cả repo chỉ có **1** lượt schedule (`48780764179`, 11/12 lúc 19:16 VN, trễ ~13 giờ);
+06:30 ngày 11/12 và 12/12 **bị bỏ** (workflow `active`, cron đúng). User phải bấm Run workflow (12/12: `48951429614` 15:17 VN, mọi nguồn OK).
+Sửa (user chọn làm cả 2): (A) `daily.yml` đổi cron sang phút lẻ + 1 lượt dự phòng: `17 23 * * *` (06:17 VN) và `43 0 * * *` (07:43 VN);
+(B) cron ngoài (cron-job.org) gọi `workflow_dispatch` lúc 06:30 VN bằng token fine-grained chỉ repo này, quyền Actions — **user tự tạo**, token không ghi vào repo.
+Chạy nhiều lượt/ngày an toàn (`signal_log.record`: lượt đầu trong ngày thắng; concurrency `daily-data` xếp hàng — lượt đang chờ có thể bị huỷ bởi lượt mới hơn, vô hại).
+Máy mới: repo giờ ở `D:\scrapcast` (Windows, Python 3.12, Node 24) — **chưa có `.venv` / gói npm** → chưa chạy test trên máy này.
+
 ## Trạng thái (2026-12-11 tối — hết session)
 
 **Mọi thứ đã push và chạy trên web** (code mới nhất `726b21e`, dữ liệu bot `fbc92b8` lúc 17:06 VN). Hôm nay: phase 13 (dự kiến + chấm đúng/sai,
@@ -165,9 +174,10 @@ Bài học 12-11: lệnh `git add` dài bị cắt khi dán → commit thiếu f
 Vercel **đã tự deploy theo commit bot** (lượt tay 11/12 → trang có schema 4) → việc (2) ngày 12/12 coi như đã kiểm.
 
 - **Hằng ngày (user):** nhập Sheet **mọi lần báo giá, kể cả không đổi**, đúng ngày nghe giá, mặt hàng chính (user 12-11): Đồng mô tơ, Đồng phế, Sắt, Bình nhỏ (= Bình Honda), Bình tải, Nhớt, Xingfa, **nhôm máy (= nhôm xe máy = dòng "Nhôm")**.
-- **12/12 sau 06:30:** (1) lượt `daily` có tự chạy theo lịch không (event `schedule`, commit "data: daily update 2026-12-12") — không thì bấm
-  Run workflow; hay bị bỏ (2–3 lần/tuần) → đổi cron sang phút lẻ, vd `17 23 * * *`; vẫn bỏ → cron ngoài gọi `workflow_dispatch` (plan).
-  (2) Vercel deploy theo commit bot: **đã thấy chạy 11/12** (lượt tay) — chỉ cần liếc ngày "Cập nhật".
+- **13/12 sáng (sau khi push cron mới + cài cron-job.org):** API `actions/runs?per_page=5` — phải thấy lượt `workflow_dispatch` ~06:30 VN
+  (cron ngoài) và/hoặc `schedule` ~06:17 / 07:43; trang web "Cập nhật" = 13/12. cron-job.org có nhật ký từng lần gọi: mã 204 = OK,
+  401/403 = token sai/hết hạn/thiếu quyền Actions, 404 = sai đường dẫn hoặc token không thấy repo. Ghi lịch gia hạn token trước ngày hết hạn.
+- Vercel deploy theo commit bot: **đã chạy 11/12 và 12/12** — chỉ cần liếc ngày "Cập nhật".
 - **~16–17/12:** EIA ra số Brent mới → Nhớt hết "chưa đo được"; xem lại tín hiệu nhớt.
 - **~17/12:** user gửi giá nhôm vựa mới → kiểm tra dự đoán "giữ 53 hoặc xuống 52, không tăng" (đưa ra 10/12).
 - **28–31/12 (bắt buộc):** ít nhất 1 lần `collect` (Westmetall chỉ hiện năm hiện tại). Bot hằng ngày lo nếu nó vẫn chạy — kiểm lại.
@@ -270,7 +280,7 @@ khi < 15 lần tín hiệu; luôn so với mốc "không đổi" trên **cùng c
 - LME **cash** có ngày nhảy ±8% (squeeze, không phải lỗi) → tín hiệu dùng **LME 3 tháng**.
 - SHFE đổi hợp đồng (vd 2701→2702) trông như nhảy ~2% → luôn nối theo `value/prev_value` cùng hợp đồng.
 - Westmetall chỉ hiện **năm hiện tại**; SHFE 404 vào ngày nghỉ; Vietcombank: dùng API `vietcombank.com.vn/api/exchangerates?date=` (giá bán **cuối ngày**), chỉ lấy ngày **đã qua** (giờ VN), nghỉ 5 s giữa các request; bản XML cũ (giá trong ngày) đã bỏ 12-10; Yahoo không chính thức (chỉ đối chiếu); FRED Brent = EIA spot, EIA ra số **theo tuần** (thứ Tư; 12-11 thấy "Release 12/9, Next 12/16") nên Nhớt hay "?" vài ngày; lệch ~6–12% so với Yahoo BZ=F và nhảy mạnh hơn (sd ngày 4,64% vs 2,81%) — chỉ so % đổi, không so mức giá.
-- GitHub `schedule` có thể trễ hoặc **bị bỏ** khi tải cao (11/12 lượt 06:30 không chạy) — bấm Run workflow tay; chạy lại trong ngày an toàn.
+- GitHub `schedule` có thể trễ hoặc **bị bỏ** khi tải cao (11/12 và 12/12 lượt 06:30 không chạy) → từ 12-12 dùng cron ngoài gọi `workflow_dispatch`, schedule phút lẻ chỉ dự phòng; vẫn có thể bấm Run workflow tay; chạy lại trong ngày an toàn.
 - Yahoo: ngày phải tính theo múi giờ sàn (mùa hè EDT) — từng lệch 1 ngày, đã sửa.
 - Sheet xuất số dạng `"10,5"`; ngày VN `dd/mm/yyyy` được hiểu; giá ngoài 0,5–2000 (nghìn đ) và ngày tương lai bị bỏ qua.
 
