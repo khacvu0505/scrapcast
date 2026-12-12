@@ -818,6 +818,7 @@ CNYVND_VCB_SELL,2026-12-08,3966.01,VND/CNY,vietcombank,https://www.vietcombank.c
 CNYVND_VCB_SELL,2026-12-09,3949.53,VND/CNY,vietcombank,https://www.vietcombank.com.vn/api/exchangerates?date=2026-12-09,,,2026-12-10T16:05:24+00:00
 CNYVND_VCB_SELL,2026-12-10,3957.15,VND/CNY,vietcombank,https://www.vietcombank.com.vn/api/exchangerates?date=2026-12-10,,,2026-12-11T02:22:25+00:00
 CNYVND_VCB_SELL,2026-12-11,3964.95,VND/CNY,vietcombank,https://www.vietcombank.com.vn/api/exchangerates?date=2026-12-11,,,2026-12-12T08:17:44+00:00
+CNYVND_VCB_SELL,2026-12-12,3964.95,VND/CNY,vietcombank,https://www.vietcombank.com.vn/api/exchangerates?date=2026-12-12,,,2026-12-12T23:30:39+00:00
 COMEX_ALI,2026-06-10,3779.75,USD/t,yahoo,https://query1.finance.yahoo.com/v8/finance/chart/ALI=F?range=6mo&interval=1d,,,2026-12-10T09:11:23+00:00
 COMEX_ALI,2026-06-11,3794.5,USD/t,yahoo,https://query1.finance.yahoo.com/v8/finance/chart/ALI=F?range=6mo&interval=1d,,,2026-12-10T09:11:23+00:00
 COMEX_ALI,2026-06-12,3858.75,USD/t,yahoo,https://query1.finance.yahoo.com/v8/finance/chart/ALI=F?range=6mo&interval=1d,,,2026-12-10T09:11:23+00:00
@@ -4499,3 +4500,4 @@ USDVND_VCB_SELL,2026-12-08,26230.0,VND/USD,vietcombank,https://www.vietcombank.c
 USDVND_VCB_SELL,2026-12-09,26140.0,VND/USD,vietcombank,https://www.vietcombank.com.vn/api/exchangerates?date=2026-12-09,,,2026-12-10T16:05:24+00:00
 USDVND_VCB_SELL,2026-12-10,26180.0,VND/USD,vietcombank,https://www.vietcombank.com.vn/api/exchangerates?date=2026-12-10,,,2026-12-11T02:22:25+00:00
 USDVND_VCB_SELL,2026-12-11,26250.0,VND/USD,vietcombank,https://www.vietcombank.com.vn/api/exchangerates?date=2026-12-11,,,2026-12-12T08:17:44+00:00
+USDVND_VCB_SELL,2026-12-12,26250.0,VND/USD,vietcombank,https://www.vietcombank.com.vn/api/exchangerates?date=2026-12-12,,,2026-12-12T23:30:39+00:00
