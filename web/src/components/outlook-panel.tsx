@@ -32,8 +32,12 @@ export function OutlookPanel({ groups, horizons, horizon, today, generatedAt, se
         <div>
           <h2 id="outlook-title" className="scroll-mt-16 text-xs font-semibold tracking-wide text-fg2">DỰ KIẾN GIÁ VỰA CÁC NGÀY TỚI</h2>
           <p className="mt-0.5 text-xs text-fg2">
-            Lập <strong className="text-fg">{dm(today)}{madeAt && ` lúc ${madeAt}`}</strong> theo giá thế giới mới nhất, <strong className="text-fg">tính lại
-            mỗi sáng 06:30</strong>. Có thể đổi khi thế giới đổi thêm hoặc vựa báo giá mới, nên không phải lời hứa cho cả {h} ngày.
+            Lập <strong className="text-fg">{dm(today)}{madeAt && ` lúc ${madeAt}`}</strong> theo giá thế giới mới nhất.{" "}
+            {look ? (
+              <>Dự kiến này dùng được <strong className="text-fg">tới {look.when}</strong> — tới ngày đó hãy vào xem lại (hoặc sớm hơn nếu vựa báo giá mới).</>
+            ) : (
+              <>Có thể đổi khi thế giới đổi thêm hoặc vựa báo giá mới.</>
+            )}
           </p>
         </div>
       </div>
@@ -57,8 +61,8 @@ export function OutlookPanel({ groups, horizons, horizon, today, generatedAt, se
         <p className="mt-2 rounded-lg border border-accent px-3 py-2 text-sm">
           <strong>Nên xem lại sớm nhất: {look.when}</strong> ({look.names.join(", ")}) — hoặc ngay khi vựa báo giá mới.
           <span className="mt-0.5 block text-xs text-fg2">
-            Tính lại mỗi sáng theo giá thế giới mới nhất và tốc độ giá thế giới từng nhóm trong dữ liệu đã lưu (chưa tính ngày lễ):
-            thế giới nhích gần ngưỡng thì ngày này sớm lên, thế giới vẫn đứng yên thì ngày này lùi dần.
+            Cách tính: mỗi sáng 06:30 máy tự chạy lại với giá thế giới mới nhất và tốc độ giá thế giới từng nhóm trong dữ liệu đã lưu
+            (chưa tính ngày lễ) để chỉnh ngày này — thế giới nhích gần ngưỡng thì ngày sớm lên, thế giới vẫn đứng yên thì ngày lùi dần.
           </span>
         </p>
       )}

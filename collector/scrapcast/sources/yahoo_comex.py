@@ -5,6 +5,7 @@ FRED/EIA spot, so only % moves may ever be compared."""
 from __future__ import annotations
 
 import json
+import time
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 
@@ -21,21 +22,25 @@ def _local_date(ts: int, tz: ZoneInfo) -> str:
     return datetime.fromtimestamp(ts, timezone.utc).astimezone(tz).date().isoformat()
 
 
-def _unfinished_day(meta: dict, tz: ZoneInfo) -> str | None:
-    """Exchange date whose session is still open (its bar is intraday, not a close)."""
+def _unfinished_day(meta: dict, tz: ZoneInfo, now: float) -> str | None:
+    """Exchange date whose session is still open (its bar is intraday, not a close).
+    Yahoo keeps the last period in `currentTradingPeriod` after it ends (all weekend long),
+    so a period whose end has already passed at `now` is finished, whatever the last trade time."""
     regular = (meta.get("currentTradingPeriod") or {}).get("regular") or {}
     last_trade = meta.get("regularMarketTime")
-    if regular.get("end") and last_trade and last_trade < regular["end"]:
-        return _local_date(regular["end"], tz)
+    end = regular.get("end")
+    if end and last_trade and last_trade < end and now < end:
+        return _local_date(end, tz)
     return None
 
 
-def parse(raw: str, symbol: str, url: str = "") -> list[Observation]:
+def parse(raw: str, symbol: str, url: str = "", now: float | None = None) -> list[Observation]:
+    """`now` (Unix seconds, default: the real clock) is when the reply was fetched."""
     series_key, unit = SYMBOLS[symbol]
     result = json.loads(raw)["chart"]["result"][0]
     meta = result["meta"]
     tz = ZoneInfo(meta.get("exchangeTimezoneName") or "America/New_York")
-    skip_day = _unfinished_day(meta, tz)
+    skip_day = _unfinished_day(meta, tz, time.time() if now is None else now)
     closes = result["indicators"]["quote"][0]["close"]
     out: list[Observation] = []
     for ts, close in zip(result.get("timestamp", []), closes):

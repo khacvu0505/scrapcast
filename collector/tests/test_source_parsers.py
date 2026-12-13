@@ -81,8 +81,12 @@ def test_fred_ignores_dot_and_empty_values():
     assert [(r.as_of_date, r.value) for r in rows] == [("2026-12-03", 90.5)]
 
 
+HG_SAVED_AT = 1796891700   # 2026-12-10 03:35 New York (just after the fixture's last trade)
+BZ_SAVED_AT = 1796955600   # 2026-12-11 02:20 UTC (~09:20 VN)
+
+
 def test_yahoo_copper_in_usd_per_pound_with_exchange_dates():
-    rows = yahoo_comex.parse(read("yahoo_hg.json"), "HG=F")
+    rows = yahoo_comex.parse(read("yahoo_hg.json"), "HG=F", now=HG_SAVED_AT)
     assert rows and all(r.series_key == "COMEX_HG" and r.unit == "USD/lb" for r in rows)
     assert all(3 < r.value < 10 for r in rows)          # USD/lb range, not USD/t
     assert len({r.as_of_date for r in rows}) == len(rows)
@@ -90,7 +94,7 @@ def test_yahoo_copper_in_usd_per_pound_with_exchange_dates():
 
 def test_yahoo_brent_in_usd_per_barrel_drops_open_session():
     # fixture saved 2026-12-11 ~09:25 VN (12-10 session still open in New York)
-    rows = yahoo_comex.parse(read("yahoo_bz.json"), "BZ=F")
+    rows = yahoo_comex.parse(read("yahoo_bz.json"), "BZ=F", now=BZ_SAVED_AT)
     assert all(r.series_key == "BRENT_YAHOO" and r.unit == "USD/bbl" and r.source == "yahoo" for r in rows)
     assert [(r.as_of_date, r.value) for r in rows][-3:] == [("2026-12-07", 89.89), ("2026-12-08", 90.75), ("2026-12-09", 89.7)]
 
@@ -109,5 +113,23 @@ def test_yahoo_summer_bars_keep_their_own_date():
 
 def test_yahoo_drops_bar_of_session_still_open():
     # fixture saved 2026-12-10 03:33 New York time: the 12-10 session was still trading
-    rows = yahoo_comex.parse(read("yahoo_hg.json"), "HG=F")
+    rows = yahoo_comex.parse(read("yahoo_hg.json"), "HG=F", now=HG_SAVED_AT)
     assert [r.as_of_date for r in rows] == ["2026-12-07", "2026-12-08", "2026-12-09"]
+
+
+def test_yahoo_keeps_friday_bar_on_the_weekend():
+    # real reply from Sun 2026-12-13 VN: Yahoo still lists Friday 12-11 as the current period
+    # (ends Sat 04:59 UTC) and the last trade (Fri 21:59 UTC) is before that end. The period
+    # is over at fetch time, so Friday's close is final and must be kept.
+    from datetime import datetime, timezone
+    run_at = datetime(2026, 12, 12, 23, 30, tzinfo=timezone.utc).timestamp()   # 06:30 VN on 13/12
+    rows = yahoo_comex.parse(read("yahoo_hg_weekend.json"), "HG=F", now=run_at)
+    assert [(r.as_of_date, r.value) for r in rows][-1] == ("2026-12-11", 5.389)
+
+
+def test_yahoo_weekend_reply_still_drops_friday_while_friday_is_open():
+    # same reply, read during Friday's period (before its end): Friday's bar is not final yet
+    from datetime import datetime, timezone
+    friday_noon_ny = datetime(2026, 12, 11, 17, 0, tzinfo=timezone.utc).timestamp()
+    rows = yahoo_comex.parse(read("yahoo_hg_weekend.json"), "HG=F", now=friday_noon_ny)
+    assert rows[-1].as_of_date == "2026-12-10"

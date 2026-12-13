@@ -41,6 +41,14 @@ Repo trên máy nằm ở `~/Documents/scrapcast` (không phải `~/Documents/Mi
 
 ---
 
+## Trạng thái (2026-12-13)
+
+**Tự động 13/12:** cron ngoài chạy 06:30 VN (run `49040488866`, data/build/deploy ✓, bot `bfb59d5`), 2 trang web hiện "2026-12-13 06:30".
+`schedule` của GitHub (06:17/07:43) vẫn không chạy. **Sửa Yahoo trễ 1 ngày (CHƯA push):** cuối tuần Yahoo vẫn để kỳ thứ Sáu trong
+`currentTradingPeriod` (hết 04:59 UTC thứ Bảy) nên bar thứ Sáu bị coi là "đang mở" và bị bỏ. `yahoo_comex.parse` giờ nhận `now`
+(mặc định đồng hồ thật): chỉ bỏ bar khi kỳ chưa hết tại lúc lấy. Test mới + fixture `yahoo_hg_weekend.json`; 162 test ✓.
+COMEX_HG/ALI là nguồn đối chiếu cho Đồng/Nhôm (`config.py`); BZ=F chỉ lưu dữ liệu.
+
 ## Trạng thái (2026-12-12)
 
 **Lịch chạy (12-12):** GitHub `schedule` gần như không chạy: cả repo chỉ có **1** lượt schedule (`48780764179`, 11/12 lúc 19:16 VN, trễ ~13 giờ);
