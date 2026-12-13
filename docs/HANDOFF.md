@@ -57,9 +57,10 @@ Máy Mac đã `npm ci` lại (thiếu `chartjs-plugin-zoom`).
 **Phase 18 (13/12, code xong, CHƯA push) — đo % thế giới từ lần vựa ĐỔI giá, tối đa 14 ngày** (user chọn B; "đợi thêm data thì chỉnh sau"):
 lần báo giá lặp lại cùng giá không còn đặt lại mốc. Nhôm 13/12: ▼ −3,1% từ 05/12 (trước: 0% "Đứng yên"), "vựa có thể đổi khoảng 21/12–24/12".
 Backtest: trang đúng 27/89 → 36/89 (lợi chủ yếu ở Nhớt). `signals.csv` thêm cột `base_day`. Chi tiết: `phase-18-lag-aware-base.md`.
-**Phase 17 Telegram (13/12, code xong, CHƯA push):** nhắn riêng user, chỉ khi nhóm đổi trạng thái (tăng/giảm ±2% ↔ đứng yên, "?" bỏ qua)
+**Phase 17 Telegram (13/12, ĐÃ CHẠY — push `9f86add`; run `49063789042` 10:53 gửi tin "✅ ScrapCast đã bật", user nhận được;
+`data/alerts.csv` có 5 dòng `first`; bot riêng "ScrapCast", secrets đã cài, chat riêng user):** nhắn riêng user, chỉ khi nhóm đổi trạng thái (tăng/giảm ±2% ↔ đứng yên, "?" bỏ qua)
 + tóm tắt sáng thứ Hai; tin ngắn (user 13/12). `cli.py alert [--dry-run]`, bước mới trong `daily.yml`, log `data/alerts.csv`.
-Chờ user: tạo bot @BotFather + secrets `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` → Run workflow → tin "✅ ScrapCast đã bật".
+Tin tiếp theo: khi một nhóm đổi trạng thái, và sáng thứ Hai (tóm tắt). Token bot chỉ nằm ở GitHub Secrets; lộ thì BotFather `/revoke`.
 Chi tiết: `phase-17-telegram-outlook-change.md` (thay phase 03).
 
 ## Trạng thái (2026-12-12)
@@ -219,7 +220,9 @@ Vercel **đã tự deploy theo commit bot** (lượt tay 11/12 → trang có sch
   (cron ngoài) và/hoặc `schedule` ~06:17 / 07:43; trang web "Cập nhật" = 13/12. cron-job.org có nhật ký từng lần gọi: mã 204 = OK,
   401/403 = token sai/hết hạn/thiếu quyền Actions, 404 = sai đường dẫn hoặc token không thấy repo. Ghi lịch gia hạn token trước ngày hết hạn.
 - Vercel deploy theo commit bot: **đã chạy 11/12 và 12/12** — chỉ cần liếc ngày "Cập nhật".
-- **13/12 (user hẹn) — Telegram báo khi dự kiến đổi (làm lại phase 03 theo nhóm, ~1,5–2 giờ cả lượt):**
+- **14/12 sáng (thứ Hai):** phải nhận tin "📋 ScrapCast tuần này"; nếu Nhôm vẫn "giảm" thì không có tin "đổi". Không nhận → xem bước
+  "Telegram message…" trong log run 06:30 (in lý do, không in token).
+- ~~13/12 — Telegram báo khi dự kiến đổi~~ **XONG 13/12 (phase 17)**. Ghi chú gốc:
   1. Viết plan `phase-17-telegram-outlook-change.md` → user duyệt. Hai câu cần user chốt: (a) nhắn khi nào — đề xuất **chỉ khi một nhóm
      đổi trạng thái** (đứng yên ↔ tăng ↔ giảm; "?" không tính là đổi, giữ trạng thái biết gần nhất); (b) nhắn cho riêng user hay **nhóm gia đình**.
   2. User (~15 phút): @BotFather `/newbot` → token; nhắn bot 1 tin (hoặc thêm bot vào nhóm) → lấy chat id qua
