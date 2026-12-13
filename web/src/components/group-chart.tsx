@@ -73,7 +73,7 @@ export function GroupChart({ group, world, yards, period, horizon }: {
     const y = yRange(line.map((p) => p.y));
     const ahead = aheadDays(start, end, group.recheck?.day, horizon);
     const xMin = ts(start), xMax = ts(addDays(end, ahead)) + HALF_DAY;
-    const lastQ = main.yard[main.yard.length - 1];
+    const baseDay = group.since.day;   // phase 18: where the outlook's world move is measured from
     const firstWorld = world.points.find(([d]) => d >= start);
     const boxColor = { up: colors.up, down: colors.down, wait: colors.lean, quiet: colors.lean }[column(o.bucket)];
 
@@ -110,8 +110,8 @@ export function GroupChart({ group, world, yards, period, horizon }: {
           ctx.beginPath(); ctx.moveTo(p, a.top); ctx.lineTo(p, a.bottom); ctx.stroke();
         }
         ctx.globalAlpha = 1;
-        if (lastQ && lastQ[0] >= start && lastQ[0] < end) {   // the stretch the outlook is based on
-          const p0 = px(lastQ[0]), p1 = px(end);
+        if (baseDay && baseDay < end) {                // the stretch the outlook is based on
+          const p0 = px(baseDay < start ? start : baseDay), p1 = px(end);
           ctx.strokeStyle = boxColor; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]);
           ctx.strokeRect(p0, a.top + 2, Math.max(p1 - p0, 4), a.bottom - a.top - 4);
           ctx.lineWidth = 1;
@@ -229,7 +229,7 @@ export function GroupChart({ group, world, yards, period, horizon }: {
     };
 
     return { data, options, plugins: [background, labels], fitY };
-  }, [colors, main, world, start, end, horizon, group.recheck?.day, bands, o.bucket, yards, lineKey]);
+  }, [colors, main, world, start, end, horizon, group.recheck?.day, group.since.day, bands, o.bucket, yards, lineKey]);
 
   const yardTxt = c.yard_first === null ? `vựa chưa báo giá ${group.main}`
     : c.quotes === 0 ? `vựa chưa báo giá ${group.main} trong kỳ (giá gần nhất ${numQ(c.yard_last)} ${group.unit})`
@@ -247,7 +247,7 @@ export function GroupChart({ group, world, yards, period, horizon }: {
       </p>
       <p className="mt-1 text-sm">
         <span className="rounded border-[1.5px] border-dashed border-flat-fg px-1.5">
-          Từ lần báo giá cuối ({dm(group.since.day)}) đến nay
+          Từ {group.since.text ?? `lần báo giá cuối (${dm(group.since.day)})`} đến nay
         </span>{" "}
         {group.since.pct === null ? o.quiet
           : <>{world.label} <strong className={toneOf(group.since.pct)}>{signed(group.since.pct)}</strong>

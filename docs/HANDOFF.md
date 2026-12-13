@@ -48,11 +48,15 @@ Repo trên máy nằm ở `~/Documents/scrapcast` (không phải `~/Documents/Mi
 `currentTradingPeriod` (hết 04:59 UTC thứ Bảy) nên bar thứ Sáu bị coi là "đang mở" và bị bỏ. `yahoo_comex.parse` giờ nhận `now`
 (mặc định đồng hồ thật): chỉ bỏ bar khi kỳ chưa hết tại lúc lấy. Test mới + fixture `yahoo_hg_weekend.json`; 162 test ✓.
 COMEX_HG/ALI là nguồn đối chiếu cho Đồng/Nhôm (`config.py`); BZ=F chỉ lưu dữ liệu.
-**Web 13/12 (CHƯA push):** (1) đầu ô DỰ KIẾN nói "dùng được tới <ngày Nên xem lại>"; 06:30 chỉ còn ở dòng "Cách tính".
+**Web 13/12 (CHƯA push):** (1) đầu ô DỰ KIẾN: "Mỗi nhóm có dự kiến và ngày nên xem lại riêng"; ô xanh liệt kê MỌI mốc "Nên xem lại" theo nhóm
+(`group-view.lookList`, thay `nextLook` chỉ lấy ngày sớm nhất — user 13/12: dự kiến không chung cho mọi loại); 06:30 chỉ còn ở dòng "Cách tính".
 (2) Chart nhóm: đường thế giới dừng ở phiên cuối (cuối tuần không có giá) → thêm nét gạch mờ cùng giá tới hôm nay, tooltip
 "chưa có phiên mới … vẫn là giá phiên dd/mm" (`group-view.staleTail`); vùng "các ngày tới" kéo tới ngày Nên xem lại của nhóm +1,
-không có thì bằng độ dài khung, tối đa 10 (`group-view.aheadDays`). Test web 20/20, lint, tsc, build ✓; đã chụp kiểm tra khung 3/7 ngày.
+không có thì bằng độ dài khung, tối đa 10 (`group-view.aheadDays`). Test web 20/20, lint, tsc, build ✓; đã chụp kiểm tra khung 3/7 ngày và ô Nên xem lại.
 Máy Mac đã `npm ci` lại (thiếu `chartjs-plugin-zoom`).
+**Phase 18 (13/12, code xong, CHƯA push) — đo % thế giới từ lần vựa ĐỔI giá, tối đa 14 ngày** (user chọn B; "đợi thêm data thì chỉnh sau"):
+lần báo giá lặp lại cùng giá không còn đặt lại mốc. Nhôm 13/12: ▼ −3,1% từ 05/12 (trước: 0% "Đứng yên"), "vựa có thể đổi khoảng 21/12–24/12".
+Backtest: trang đúng 27/89 → 36/89 (lợi chủ yếu ở Nhớt). `signals.csv` thêm cột `base_day`. Chi tiết: `phase-18-lag-aware-base.md`.
 
 ## Trạng thái (2026-12-12)
 

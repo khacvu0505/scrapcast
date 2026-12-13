@@ -20,7 +20,7 @@ export function GroupDetail({ g, H, h, horizons, today }: { g: Group; H: GroupHi
       {mainPrice !== undefined && <> (lần vựa báo giá {g.main}: {num(mainPrice)})</>}.</>,
     ...(o.level_note ? [<><strong>Mức đổi:</strong> {o.level_note}</>] : []),
   ];
-  reasons.push(<><strong>Vựa thường chậm:</strong> {lag ? <>vựa thường đổi giá sau <strong>{o.facts.lag}</strong> khi thế giới đổi.</> : "chưa biết vựa thường đổi giá sau bao lâu."}</>);
+  reasons.push(<><strong>Vựa thường chậm:</strong> {lag ? <>vựa thường đổi giá sau <strong>{o.facts.lag}</strong> khi thế giới đổi{o.expect ? <> → <strong>{o.expect}</strong></> : ""}.</> : "chưa biết vựa thường đổi giá sau bao lâu."}</>);
   reasons.push(<><strong>Trước đây:</strong> {o.facts.hist === "chưa có" ? "chưa có lần nào để so." : `vựa đi ${o.facts.hist} lần với thế giới.`}</>);
   reasons.push(<><strong>Độ tin:</strong> {g.trust.level} ({g.trust.n}/{g.trust.target} lần loại chính đổi giá đã so được với thế giới).</>);
 

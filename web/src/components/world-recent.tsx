@@ -37,7 +37,7 @@ export function WorldRecent({ recent, label, unit }: { recent: GroupHistory["rec
         {pts.map((p) => (
           <li key={p.day} className={`rounded-md border px-1.5 py-px whitespace-nowrap ${p.base ? "border-accent" : "border-line"}`}>
             {dm(p.day)} <strong>{num(p.value, 2)}</strong>{" "}
-            {p.base ? <span className="text-fg2">← mốc (vựa báo {dm(recent.quote_day)})</span>
+            {p.base ? <span className="text-fg2">← mốc ({recent.base_text ?? `vựa báo ${dm(recent.quote_day)}`})</span>
               : p.pct !== null && (
                 <span className={Math.abs(p.pct) < 1 ? "text-fg2" : p.pct > 0 ? "font-semibold text-up-fg" : "font-semibold text-down-fg"}>
                   {signed(p.pct)}
@@ -47,7 +47,7 @@ export function WorldRecent({ recent, label, unit }: { recent: GroupHistory["rec
         ))}
       </ul>
       <p className="mt-1 text-xs text-fg2">
-        Đường đứt nét = mốc: phiên cuối đã có trước lúc vựa báo giá {dm(recent.quote_day)}. % = so với mốc, theo {ccy}; tổng theo VND ở
+        Đường đứt nét = mốc: phiên cuối đã có trước {recent.base_text ?? `lúc vựa báo giá ${dm(recent.quote_day)}`}. % = so với mốc, theo {ccy}; tổng theo VND ở
         dòng &quot;Giá thế giới&quot; bên dưới. Phiên mới nhất có thể chậm 1 ngày (sàn đóng cửa sau giờ VN).
       </p>
     </div>

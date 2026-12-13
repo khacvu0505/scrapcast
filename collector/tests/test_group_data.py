@@ -51,7 +51,7 @@ def test_outlook_buckets(pct, lag, h, bucket):
 def test_outlook_texts_say_why():
     lag = {"min": 10, "max": 13, "median": 11.5}
     o = gd.outlook(card("Nhôm", [("2026-12-05", 53)], pct=-2.4, lag=lag, win=(2, 3)), "Nhôm LME", 3, TODAY)
-    assert o["why"] == ("Nhôm LME giảm 2,4% từ lần vựa báo giá Nhôm 05/12. Vựa thường đổi sau 10–13 ngày. "
+    assert o["why"] == ("Nhôm LME giảm 2,4% từ lúc vựa báo giá Nhôm 05/12. Vựa thường đổi sau 10–13 ngày. "
                         "Trước đây đi cùng chiều thế giới 2/3 lần. 3 ngày có thể chưa đủ.")
     assert o["facts"] == {"world": "Nhôm LME ↓ 2,4% từ 05/12", "fx": "", "lag": "10–13 ngày", "hist": "cùng chiều 2/3"}
     # with the USD / FX split: the why sentence says what part is the exchange rate
@@ -59,13 +59,13 @@ def test_outlook_texts_say_why():
     c["since_last"].update(pct_src=-1.6, fx_pct=0.2)
     o = gd.outlook(c, "Nhôm LME", 3, TODAY, "USD")
     assert o["facts"]["fx"] == "USD −1,6% · tỷ giá +0,2%"
-    assert o["why"].startswith("Nhôm LME giảm 1,4% theo VND (USD −1,6% · tỷ giá +0,2%) từ lần vựa báo giá Nhôm 05/12.")
+    assert o["why"].startswith("Nhôm LME giảm 1,4% theo VND (USD −1,6% · tỷ giá +0,2%) từ lúc vựa báo giá Nhôm 05/12.")
     fresh = gd.outlook(card("Sắt", [(TODAY, 8.1)], pct=0.0, reason="không có phiên giao dịch nào ở giữa"),
                        "Thép SHFE", 3, TODAY)
     assert fresh["quiet"] == "vựa vừa báo giá hôm nay (11/12)"
     oil = gd.outlook(card("Nhớt", [("2026-12-09", 12)], pct=None, driver="BRENT_FRED",
                           reason="không có dữ liệu thế giới mới trong ngày thường (collector gap?)"), "Dầu Brent", 3, TODAY)
-    assert oil["quiet"] == "chưa đo được: chưa có phiên Dầu Brent nào sau lần vựa báo giá 09/12 (EIA ra số theo tuần)"
+    assert oil["quiet"] == "chưa đo được: chưa có phiên Dầu Brent nào sau lúc vựa báo giá 09/12 (EIA ra số theo tuần)"
 
 
 def test_yard_index_uses_median_of_items_requoted_that_day():
@@ -188,3 +188,45 @@ def test_flat_world_move_has_a_flat_arrow():
     assert o["facts"]["world"] == "Nhôm LME → 0% từ 11/12" and o["label"] == "→ Đứng yên"
     up = gd.outlook(card("Nhôm", [("2026-12-05", 53)], pct=0.3), "Nhôm LME", 1, TODAY)
     assert up["facts"]["world"] == "Nhôm LME ↑ 0,3% từ 05/12"
+
+
+# ---- phase 18: measured from the last price CHANGE (max 14 days back), lag range ----
+def _c18(pct, kind, base, cross=None, lag=None, yard=(("2026-11-30", 51), ("2026-12-05", 53), ("2026-12-12", 53))):
+    c = card("Nhôm", list(yard), pct=pct, lag=lag)
+    c["since_last"].update(base_day=base, base_kind=kind, cross_day=cross)
+    return c
+
+
+def test_outlook_says_it_is_measured_from_the_last_change():
+    lag = {"min": 10, "max": 13, "median": 11.5, "n": 2}
+    o = gd.outlook(_c18(-3.1, "change", "2026-12-05", "2026-12-12", lag), "Nhôm LME", 10, "2026-12-13")
+    assert o["bucket"] == "down"
+    assert o["facts"]["world"] == "Nhôm LME ↓ 3,1% từ 05/12"
+    assert o["expect"] == "vựa có thể đổi khoảng 22/12–25/12 (độ trễ đo từ 2 lần)"
+    assert o["why"].startswith("Nhôm LME giảm 3,1% từ lúc vựa đổi giá Nhôm 05/12. Vựa thường đổi sau 10–13 ngày → "
+                               "vựa có thể đổi khoảng 22/12–25/12 (độ trễ đo từ 2 lần).")
+
+
+@pytest.mark.parametrize("kind,base,text", [
+    ("change", "2026-12-05", "còn 0,3% nữa là ↓ giảm (so với lúc vựa đổi giá 05/12)"),
+    ("first", "2026-12-05", "còn 0,3% nữa là ↓ giảm (so với lần vựa báo giá đầu tiên 05/12)"),
+    ("cap", "2026-11-29", "còn 0,3% nữa là ↓ giảm (so với 29/11, 14 ngày trước)")])
+def test_gap_and_quiet_say_the_base(kind, base, text):
+    o = gd.outlook(_c18(-1.7, kind, base), "Nhôm LME", 10, "2026-12-13")
+    assert o["gap"] == text and o["expect"] == ""
+    q = gd.outlook(_c18(0.4, kind, base), "Nhôm LME", 10, "2026-12-13")
+    assert q["quiet"] == "thế giới đổi dưới 1% từ " + gd.base_phrase({"base_day": base, "base_kind": kind}, "2026-12-12")
+
+
+def test_quiet_today_says_changed_or_quoted():
+    c = _c18(0.0, "change", "2026-12-13", yard=(("2026-12-05", 53), ("2026-12-13", 52)))
+    c["since_last"]["reason"] = "không có phiên giao dịch nào ở giữa"
+    assert gd.outlook(c, "Nhôm LME", 10, "2026-12-13")["quiet"] == "vựa vừa đổi giá hôm nay (13/12)"
+
+
+def test_expect_range_needs_a_cross_day_and_a_measured_lag():
+    lag = {"min": 1, "max": 2, "median": 1.5, "n": 3}
+    assert gd.expect_range({"cross_day": "2026-12-10"}, lag) == "vựa có thể đổi khoảng 11/12–12/12 (độ trễ đo từ 3 lần)"
+    assert gd.expect_range({"cross_day": "2026-12-10"}, {"min": 10, "max": 10, "median": 10}) == "vựa có thể đổi khoảng 20/12"
+    assert gd.expect_range({"cross_day": None}, lag) == ""
+    assert gd.expect_range({"cross_day": "2026-12-10"}, None) == ""

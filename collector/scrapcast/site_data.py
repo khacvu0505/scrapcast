@@ -61,9 +61,32 @@ def _chart(ev: evidence_report.ItemEvidence, rows: dict) -> dict:
     return {"yard": _indexed(ev.prices, first), "world": world}
 
 
+def base_day(yard: list, day: str) -> tuple[str, str]:
+    """Where the world move shown on morning `day` is measured from (phase 18), given the yard quotes known then
+    (oldest first, at least one): the day the yard moved to its current price — repeat quotes within
+    NOISE_FLOOR_PCT do not count as a change — but never more than BASE_MAX_DAYS before `day`.
+    Returns (base day, kind): "change" (last real change), "first" (never changed since the first quote), "cap"."""
+    last = yard[-1][1]
+    j = len(yard) - 1
+    while j > 0 and abs(yard[j - 1][1] / last - 1) * 100 < config.NOISE_FLOOR_PCT:
+        j -= 1
+    since, kind = yard[j][0], ("change" if j > 0 else "first")
+    cap = (date.fromisoformat(day) - timedelta(days=config.BASE_MAX_DAYS)).isoformat()
+    return (cap, "cap") if since < cap else (since, kind)
+
+
+def _cross_day(m: wm.Move, pct: float | None) -> str | None:
+    """First session on which the cumulative world move since the base reached ±ALERT_THRESHOLD_PCT the same way
+    as now (start of the yard's lag clock); None when there is no ↑/↓ call."""
+    if pct is None or abs(pct) < config.ALERT_THRESHOLD_PCT:
+        return None
+    sign = 1 if pct > 0 else -1
+    return next((d for d, cum in m.path if cum * sign >= config.ALERT_THRESHOLD_PCT), None)
+
+
 def _since_last_price(ev: evidence_report.ItemEvidence, rows: dict, today: date) -> dict:
-    """World move from the item's last yard price to now (what the deferred alert would use)."""
-    last_day = ev.prices[-1][0]
+    """World move from the yard's last price change (max BASE_MAX_DAYS back, phase 18) to now."""
+    last_day, kind = base_day(ev.prices, today.isoformat())
     pts = wm.load_points(rows, ev.driver)
     cross = [wm.load_points(rows, c) for c in config.ITEM_DRIVERS[ev.item][1]]
     # Up to what was known before today: today's session has not closed yet, so a price
@@ -74,6 +97,7 @@ def _since_last_price(ev: evidence_report.ItemEvidence, rows: dict, today: date)
     signal = 0 if pct is None or abs(pct) < config.ALERT_THRESHOLD_PCT else (1 if pct > 0 else -1)
     src, fx = split_fx(m, wm.move(pts, last_day, today.isoformat(), **args))
     return {"pct": pct, "fx_included": m.fx_included, "reason": m.reason, "signal": signal,
+            "base_day": last_day, "base_kind": kind, "cross_day": _cross_day(m, pct),
             "pct_src": src, "fx_pct": fx, "latest": _latest(pts[-1], rows) if pts else None}
 
 
@@ -98,7 +122,7 @@ def _evidence(ev: evidence_report.ItemEvidence) -> dict:
     lags = [i.lag_days for i in ev.events if i.lag_days is not None]
     return {"changes": len(ev.events), "targets": list(config.EVIDENCE_TARGETS),
             "match": list(ev.score("match")), "window_match": list(ev.score("window_match")),
-            "lag": None if not lags else {"median": median(lags), "min": min(lags), "max": max(lags)},
+            "lag": None if not lags else {"median": median(lags), "min": min(lags), "max": max(lags), "n": len(lags)},
             "by_source": {k: list(v) for k, v in ev.match_by_source().items()}}
 
 

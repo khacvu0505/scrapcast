@@ -75,6 +75,9 @@ NOISE_FLOOR_PCT = 0.5        # yard change smaller than this = "no change" (mixe
 MATCH_MIN_WORLD_PCT = 1.0    # world must move at least this much to count as a direction match
 EVIDENCE_TARGETS = (15, 25)  # price changes per item: first look / trustworthy
 EVIDENCE_WINDOW_DAYS = 14    # fixed look-back before each yard change (yards lag the world)
+BASE_MAX_DAYS = 14           # phase 18: the world move is measured from the yard's last price CHANGE, at most this many
+                             # days back (a repeat quote at the same price no longer resets it; yards lag 10–13 days).
+                             # User 13/12: tune later with more data (e.g. per group from its own lag).
 
 # Yards kept APART from our main yard series (phase 15, user 12-11): their quotes never mix with ours, because a steady
 # level gap (Hoàng Huân ≈ 1 below on every item) would look like a price move. label -> "Nguồn" values (lower case).

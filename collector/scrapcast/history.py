@@ -18,8 +18,8 @@ from datetime import date, timedelta
 
 from scrapcast import config, signal_log
 from scrapcast import world_moves as wm
-from scrapcast.group_data import LEVEL_DIR, LEVEL_LABELS, dm, level, signed
-from scrapcast.site_data import split_fx
+from scrapcast.group_data import LEVEL_DIR, LEVEL_LABELS, base_phrase, dm, level, signed
+from scrapcast.site_data import base_day, split_fx
 
 RECENT_SESSIONS = 10
 HINT_FLAT_PCT = config.LEAN_PCT        # world after the call under this = "gần như đi ngang"
@@ -45,7 +45,8 @@ def _series(main: dict, rows: dict) -> tuple[list[wm.Point], dict]:
 
 
 def mornings(main: dict, rows: dict, today: str, logged: list[dict], strong: dict | None) -> dict[str, dict]:
-    """day -> the call shown that morning (main item). Base = the last quote before that day."""
+    """day -> the call shown that morning (main item). World measured from base_day() of the quotes before that day
+    (phase 18: the last price change, max BASE_MAX_DAYS back); base_price = the price in force that morning."""
     item = main["item"]
     pts, args = _series(main, rows)
     bot = {r["date"]: r for r in logged if r["item"] == item}
@@ -55,17 +56,20 @@ def mornings(main: dict, rows: dict, today: str, logged: list[dict], strong: dic
         last = yard[k + 1][0] if k + 1 < len(yard) else today   # the next quote's own morning still counts
         d = _add(bday, 1)
         while d <= last:
-            m = wm.move(pts, bday, d, fx_rows=rows, **args)
-            src, fx = split_fx(m, wm.move(pts, bday, d, **args))
+            wday, kind = base_day(yard[:k + 1], d)
+            m = wm.move(pts, wday, d, fx_rows=rows, **args)
+            src, fx = split_fx(m, wm.move(pts, wday, d, **args))
             pct, was_logged = _r1(m.pct), False
             r = bot.get(d)
-            if r and r["last_yard_day"] == bday:                  # what the page really showed that morning
+            # what the page really showed that morning — only if it was measured from the same base (rows logged
+            # before phase 18 have no base_day: they were measured from the last quote)
+            if r and r["last_yard_day"] == bday and (r.get("base_day") or r["last_yard_day"]) == wday:
                 was_logged = True
                 logged_pct = None if r["world_pct"] == "" else round(float(r["world_pct"]), 1)
                 if logged_pct != pct:                             # data changed since: keep the logged %, drop the split
                     pct, src, fx = logged_pct, None, None
             lv = level(pct, strong)
-            out[d] = {"day": d, "base_day": bday, "base_price": bprice, "pct": pct, "src": _r1(src),
+            out[d] = {"day": d, "base_day": wday, "base_kind": kind, "base_price": bprice, "pct": pct, "src": _r1(src),
                       "fx": _r1(fx), "level": lv, "label": LEVEL_LABELS[lv], "logged": was_logged}
             d = _add(d, 1)
     return out
@@ -142,8 +146,9 @@ def waiting(main: dict, rows: dict, calls: dict[str, dict], today: str, h: int) 
             "call": call, "hint": hint, "today_call": today_call, "scored_if": _add(today, h)}
 
 
-def recent_world(points: list[list], last_quote_day: str) -> dict:
-    """Last RECENT_SESSIONS sessions (+ the mốc session) with % vs the mốc = the last session before the quote.
+def recent_world(points: list[list], last_quote_day: str, base_text: str = "") -> dict:
+    """Last RECENT_SESSIONS sessions (+ the mốc session) with % vs the mốc = the last session before the base day
+    (`last_quote_day`; phase 18: the base day, described by `base_text`).
     Series' own unit (SHFE chained), as on the chart."""
     bi = next((i for i in range(len(points) - 1, -1, -1) if points[i][0] < last_quote_day), None)
     start = max(0, min((bi if bi is not None else len(points)) - 1, len(points) - RECENT_SESSIONS))
@@ -154,7 +159,7 @@ def recent_world(points: list[list], last_quote_day: str) -> dict:
         pct = round((v / base[1] - 1) * 100, 2) if base and i > bi else None
         out.append({"day": day, "value": v, "pct": pct, "base": i == bi})
     return {"base": None if base is None else {"day": base[0], "value": base[1]}, "quote_day": last_quote_day,
-            "points": out}
+            "base_text": base_text, "points": out}
 
 
 def build(main: dict, world: dict, rows: dict, today: str, logged: list[dict], strong: dict | None) -> dict:
@@ -166,6 +171,7 @@ def build(main: dict, world: dict, rows: dict, today: str, logged: list[dict], s
         "rows": {str(h): list(reversed(r)) for h, r in per_h.items()},           # newest first
         "summary": {str(h): summary(r) for h, r in per_h.items()},
         "waiting": {str(h): waiting(main, rows, calls, today, h) for h in signal_log.HORIZONS},
-        "recent": recent_world(world["points"], yard[-1][0]),
+        "recent": recent_world(world["points"], main["since_last"].get("base_day") or yard[-1][0],
+                               base_phrase(main["since_last"], yard[-1][0])),
         "logged_from": min((r["date"] for r in logged if r["item"] == main["item"]), default=None),
     }

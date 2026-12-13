@@ -120,3 +120,27 @@ def test_strong_line_and_levels():
     assert gd.level(2.0, s) == "up" and gd.level(-10.5, s) == "very_down" and gd.level(25, None) == "up"
     assert gd.level_note(-1.4, s, "Nhôm LME").startswith("−1,4% → nhẹ. Nhẹ 1–2%, mạnh từ 2%, rất mạnh từ 10,5%")
     assert "chưa đủ dữ liệu" in gd.level_note(3.0, None, "Nhôm LME")
+
+
+# ---- phase 18: base = last price change (max 14 days back) ----
+def test_repeat_quote_keeps_measuring_from_the_last_change():
+    # 12-02: 50 -> 12-04: 52 (change) -> 12-07: 52 again (repeat): mornings after 12-07 still measure from 12-04
+    yard = [("2026-12-02", 50), ("2026-12-04", 52), ("2026-12-07", 52)]
+    calls = history.mornings(main(yard), ROWS, "2026-12-12", [], None)
+    c = calls["2026-12-11"]
+    assert c["base_day"] == "2026-12-04" and c["base_kind"] == "change" and c["base_price"] == 52
+    # world from the session before 12-04 (12-03 = 101) to 12-10 (100): −1% — not from 12-06 (104): −3,8%
+    assert c["pct"] == pytest.approx(-1.0)
+    assert calls["2026-12-03"]["base_kind"] == "first"
+
+
+def test_logged_row_counts_only_with_the_same_base():
+    yard = [("2026-12-02", 50), ("2026-12-04", 52), ("2026-12-07", 52)]
+    old = log("2026-12-11", "2026-12-07", 9.0)                               # logged before phase 18 (no base_day)
+    assert not history.mornings(main(yard), ROWS, "2026-12-12", [old], None)["2026-12-11"]["logged"]
+    new = {**log("2026-12-11", "2026-12-07", -1.0), "base_day": "2026-12-04"}
+    c = history.mornings(main(yard), ROWS, "2026-12-12", [new], None)["2026-12-11"]
+    assert c["logged"] and c["pct"] == -1.0
+    # before phase 18 and the base was the last quote anyway (it was the change): still "bot đã ghi"
+    same = log("2026-12-06", "2026-12-04", 2.0)
+    assert history.mornings(main(yard), ROWS, "2026-12-12", [same], None)["2026-12-06"]["logged"]

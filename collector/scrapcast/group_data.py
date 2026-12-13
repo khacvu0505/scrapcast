@@ -90,15 +90,43 @@ def level_note(pct: float | None, strong: dict | None, label: str) -> str:
             f"mạnh từ {num(config.ALERT_THRESHOLD_PCT)}%, {line}.")
 
 
-def threshold_gap(pct: float | None, last_day: str) -> str:
+def base_phrase(since: dict, last_day: str, item: str = "") -> str:
+    """What the world move is measured from (phase 18), to follow "từ" / "so với" / "sau":
+    change -> 'lúc vựa đổi giá Nhôm 05/12' · first -> 'lần vựa báo giá Nhôm đầu tiên 05/12' ·
+    cap -> "29/11, 14 ngày trước" · older data without base_kind -> 'lúc vựa báo giá Nhôm 05/12'."""
+    it = f" {item}" if item else ""
+    day, kind = since.get("base_day") or last_day, since.get("base_kind")
+    if kind == "cap":
+        return f"{dm(day)}, {config.BASE_MAX_DAYS} ngày trước"
+    if kind == "change":
+        return f"lúc vựa đổi giá{it} {dm(day)}"
+    if kind == "first":
+        return f"lần vựa báo giá{it} đầu tiên {dm(day)}"
+    return f"lúc vựa báo giá{it} {dm(day)}"
+
+
+def expect_range(since: dict, lag: dict | None) -> str:
+    """'vựa có thể đổi khoảng 15/12–18/12 (độ trễ đo từ 2 lần)' = the day the world first passed ±2% since the base
+    + the shortest / longest measured lag. Empty without a cross day or a measured lag (never invented)."""
+    cross = since.get("cross_day")
+    if not cross or not lag:
+        return ""
+    d0 = (date.fromisoformat(cross) + timedelta(days=lag["min"])).isoformat()
+    d1 = (date.fromisoformat(cross) + timedelta(days=lag["max"])).isoformat()
+    n = f" (độ trễ đo từ {lag['n']} lần)" if lag.get("n") else ""
+    span = dm(d0) if d0 == d1 else f"{dm(d0)}–{dm(d1)}"
+    return f"vựa có thể đổi khoảng {span}{n}"
+
+
+def threshold_gap(pct: float | None, last_day: str, since: dict | None = None) -> str:
     """How far the world move still is from a ↑/↓ call (phase 16), so the user knows whether to look again soon:
-    'còn 0,3% nữa là ↓ giảm (so với lúc vựa báo giá 05/12)'. Empty when unknown or already at/over the threshold."""
+    'còn 0,3% nữa là ↓ giảm (so với lúc vựa đổi giá 05/12)'. Empty when unknown or already at/over the threshold."""
     if pct is None:
         return ""
     t, a = config.ALERT_THRESHOLD_PCT, abs(pct)
     if a >= t:
         return ""
-    base = f"so với lúc vựa báo giá {dm(last_day)}"
+    base = f"so với {base_phrase(since or {}, last_day)}"
     if num(a) == "0":
         return f"giá thế giới cần đổi {num(t)}% (tăng hoặc giảm) {base} mới có dự kiến tăng/giảm"
     side = "↑ tăng" if pct > 0 else "↓ giảm"
@@ -193,43 +221,50 @@ def main_item(cards: list[dict]) -> dict:
 
 
 def _quiet_reason(since: dict, last_day: str, today: str, label: str, driver: str) -> str:
+    base = since.get("base_day") or last_day
+    phrase = base_phrase(since, last_day)
     if since["pct"] is None:
         if since["reason"].startswith("không có dữ liệu thế giới mới"):
             if driver == "BRENT_FRED":                   # normal: EIA publishes weekly
-                return f"chưa đo được: chưa có phiên {label} nào sau lần vựa báo giá {dm(last_day)}{BRENT_NOTE}"
+                return f"chưa đo được: chưa có phiên {label} nào sau {phrase}{BRENT_NOTE}"
             return f"chưa đo được: thiếu giá {label} ngày thường gần đây (có thể lỗi thu thập)"
         return f"chưa đo được: {since['reason']}"
     if since["reason"] == "không có phiên giao dịch nào ở giữa":
-        return (f"vựa vừa báo giá hôm nay ({dm(last_day)})" if last_day == today
-                else f"chưa có phiên {label} mới từ lần báo giá {dm(last_day)}")
-    return f"thế giới đổi dưới {num(config.LEAN_PCT)}% từ lần báo giá cuối ({dm(last_day)})"
+        if base == today:
+            return f"vựa vừa {'đổi' if since.get('base_kind') == 'change' else 'báo'} giá hôm nay ({dm(base)})"
+        return f"chưa có phiên {label} mới từ {phrase}"
+    return f"thế giới đổi dưới {num(config.LEAN_PCT)}% từ {phrase}"
 
 
 def outlook(main: dict, label: str, h: int, today: str, ccy: str = "USD", strong: dict | None = None) -> dict:
     """Direction for the next h days from the main item's world move since its last quote.
     level / level_note: how strong the world move is (strong = this series' "rất mạnh" line)."""
     since, ev, last = main["since_last"], main["evidence"], main["last_day"]
+    base = since.get("base_day") or last
     lag, (hits, n_win) = ev["lag"], ev["window_match"]
     p = since["pct"]
     note = fx_note(since.get("pct_src"), since.get("fx_pct"), ccy)
-    facts = {"world": "?" if p is None else f"{label} {'→' if num(abs(p)) == '0' else '↑' if p > 0 else '↓'} {num(abs(p))}% từ {dm(last)}",
+    facts = {"world": "?" if p is None else f"{label} {'→' if num(abs(p)) == '0' else '↑' if p > 0 else '↓'} {num(abs(p))}% từ {dm(base)}",
              "fx": note,
              "lag": f"{lag['min']}–{lag['max']} ngày" if lag else "chưa biết",
              "hist": f"cùng chiều {hits}/{n_win}" if n_win else "chưa có"}
     lv = level(p, strong)
     out = {"dir": 0, "facts": facts, "note": "", "short": "", "quiet": "", "level": lv, "level_label": LEVEL_LABELS[lv],
-           "level_note": level_note(p, strong, label), "gap": threshold_gap(p, last)}
+           "level_note": level_note(p, strong, label), "gap": threshold_gap(p, last, since), "expect": ""}
     if p is None or abs(p) < config.LEAN_PCT:
         reason = _quiet_reason(since, last, today, label, main["driver"])
-        why = (f"Vựa vừa báo giá {main['item']} hôm nay ({dm(last)}), chưa có gì để so."
+        why = (f"Vựa vừa {'đổi' if since.get('base_kind') == 'change' else 'báo'} giá {main['item']} hôm nay ({dm(base)}), chưa có gì để so."
                if reason.startswith("vựa vừa") else reason[0].upper() + reason[1:] + ".")
         return {**out, "bucket": "unknown" if p is None else "quiet",
                 "label": LEVEL_LABELS[lv], "quiet": reason, "why": why}
     d = 1 if p > 0 else -1
     word = "tăng" if d > 0 else "giảm"
     vnd_txt = f" theo VND ({note})" if note else ""
-    base = f"{label} {word} {num(abs(p))}%{vnd_txt} từ lần vựa báo giá {main['item']} {dm(last)}."
-    lag_txt = f" Vựa thường đổi sau {lag['min']}–{lag['max']} ngày." if lag else " Chưa biết vựa thường chậm bao lâu."
+    expect = expect_range(since, lag) if abs(p) >= config.ALERT_THRESHOLD_PCT else ""
+    out["expect"] = expect
+    base = f"{label} {word} {num(abs(p))}%{vnd_txt} từ {base_phrase(since, last, main['item'])}."
+    lag_txt = (f" Vựa thường đổi sau {lag['min']}–{lag['max']} ngày" + (f" → {expect}." if expect else ".")) if lag \
+        else " Chưa biết vựa thường chậm bao lâu."
     hist_txt = f" Trước đây đi cùng chiều thế giới {hits}/{n_win} lần." if n_win else ""
     if abs(p) < config.ALERT_THRESHOLD_PCT:
         note = f"Chưa tới {num(config.ALERT_THRESHOLD_PCT)}%: chỉ đáng để ý nếu thế giới đi tiếp."
@@ -369,7 +404,9 @@ def build_group(key: str, name: str, cards: list[dict], world: dict, rows: dict,
     return {"key": key, "name": name, "driver": driver, "world_label": label, "world_unit": world["unit"],
             "main": main["item"], "main_slug": main["slug"], "unit": main["unit"],
             "since": {**{k: main["since_last"].get(k) for k in ("pct", "fx_included", "reason", "pct_src", "fx_pct")},
-                      "day": main["last_day"], "fx_note": fx_note(main["since_last"].get("pct_src"),
+                      "day": main["since_last"].get("base_day") or main["last_day"],
+                      "kind": main["since_last"].get("base_kind"), "last_quote": main["last_day"],
+                      "text": base_phrase(main["since_last"], main["last_day"]), "fx_note": fx_note(main["since_last"].get("pct_src"),
                                                                   main["since_last"].get("fx_pct"), ccy)},
             "outlook": {str(h): outlook(main, label, h, today, ccy, strong) for h in signal_log.HORIZONS},
             "recheck": recheck(main["since_last"]["pct"], driver, world["points"], today),

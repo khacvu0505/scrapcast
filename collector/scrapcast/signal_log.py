@@ -17,7 +17,7 @@ from pathlib import Path
 from scrapcast import config
 
 SIGNALS_FILE = config.DATA_DIR / "signals.csv"
-FIELDS = ["date", "item", "driver", "world_pct", "signal", "yard_price", "last_yard_day"]
+FIELDS = ["date", "item", "driver", "world_pct", "signal", "yard_price", "last_yard_day", "base_day"]   # base_day: phase 18
 HORIZONS = (1, 3, 5, 7, 10)   # user 2026-12-10: max 10 days; 1 day ("ngày mai") added 12-11 — 3/5/7/10 unchanged
 
 
@@ -41,7 +41,7 @@ def record(items: list[dict], today: str, path: Path = SIGNALS_FILE) -> int:
             continue
         new.append({"date": today, "item": it["item"], "driver": it["driver"],
                     "world_pct": "" if s["pct"] is None else s["pct"], "signal": s["signal"],
-                    "yard_price": it["last_price"], "last_yard_day": it["last_day"]})
+                    "yard_price": it["last_price"], "last_yard_day": it["last_day"], "base_day": s.get("base_day", "")})
     rows += new
     rows.sort(key=lambda r: (r["date"], r["item"]))
     path.parent.mkdir(parents=True, exist_ok=True)
