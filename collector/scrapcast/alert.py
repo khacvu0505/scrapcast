@@ -60,13 +60,20 @@ def changes(groups: list[dict], h: str, last: dict[str, str]) -> list[tuple[dict
     return out
 
 
-# ---- text ----
+# ---- text (user 13/12: one line per group, a direction symbol first, the reason only for ▲/▼) ----
+SYMBOL = {"up": "▲", "down": "▼", "flat": "→", None: "?"}
+
+
 def _dm(day: str) -> str:
     return f"{day[8:10]}/{day[5:7]}"
 
 
 def _num(x: float) -> str:
     return f"{abs(x):.1f}".rstrip("0").rstrip(".").replace(".", ",")
+
+
+def _pct(x: float) -> str:
+    return f"{'−' if x < 0 else '+'}{_num(x)}%"
 
 
 def _span(days: list[str]) -> str:
@@ -77,69 +84,92 @@ def _span(days: list[str]) -> str:
     return f"{a[8:10]}–{_dm(b)}" if a[5:7] == b[5:7] else f"{_dm(a)}–{_dm(b)}"
 
 
-def line(g: dict, h: str) -> str:
-    """'có thể GIẢM ▼' / 'giảm nhẹ, chưa rõ' / 'đứng yên' / 'chưa có số' — the call in a few words."""
+def _price(g: dict) -> str:
+    """' (53)' = the main item's last yard price; '' when unknown."""
+    p = next((i.get("last_price") for i in g.get("items", []) if i.get("item") == g.get("main")), None)
+    return "" if p is None else f" ({_num(p)})"
+
+
+def _recheck(g: dict) -> str:
+    day = (g.get("recheck") or {}).get("day")
+    return f" — xem lại {_dm(day)}" if day else ""
+
+
+def _sym(g: dict, h: str) -> str:
     o = g["outlook"][h]
-    state = group_state(g, h)
-    if state == "up":
-        return "có thể TĂNG ▲"
-    if state == "down":
-        return "có thể GIẢM ▼"
     if o["bucket"] == "lean":
-        return f"{'tăng' if o['dir'] > 0 else 'giảm'} nhẹ, chưa rõ"
-    return "đứng yên" if state == "flat" else "chưa có số"
+        return "↗" if o["dir"] > 0 else "↘"
+    return SYMBOL[group_state(g, h)]
 
 
-def why(g: dict, h: str, old: str | None) -> str:
-    """One short reason in brackets: how much the world moved and when the yard may follow / what reset it."""
+def reason(g: dict, h: str) -> str:
+    """Second line of a ▲/▼ group: 'thế giới −3,1% từ 05/12 · vựa thường theo sau 10–13 ngày → khoảng 21–24/12'."""
     o, since = g["outlook"][h], g["since"]
-    pct = since.get("pct")
-    state = group_state(g, h)
-    if state in ("up", "down") and pct is not None:
-        word = "tăng" if pct > 0 else "giảm"
-        txt = f"thế giới đã {word} {_num(pct)}%"
-        if g.get("lag"):
-            txt += f", vựa thường {word} sau {g['lag']['min']}–{g['lag']['max']} ngày"
-            if o.get("expect_days"):
-                txt += f" → khoảng {_span(o['expect_days'])}"
-        return f"({txt})"
-    if state == "flat" and old in ("up", "down"):
+    parts = []
+    if since.get("pct") is not None:
+        parts.append(f"thế giới {_pct(since['pct'])}" + (f" từ {_dm(since['day'])}" if since.get("day") else ""))
+    if g.get("lag"):
+        lag = f"vựa thường theo sau {g['lag']['min']}–{g['lag']['max']} ngày"
+        if o.get("expect_days"):
+            lag += f" → khoảng {_span(o['expect_days'])}"
+        parts.append(lag)
+    return " · ".join(parts)
+
+
+def _unknown(g: dict) -> str:
+    return "chờ giá dầu mới (EIA, giữa tuần)" if g.get("driver") == "BRENT_FRED" else "chưa có giá thế giới mới"
+
+
+def group_lines(g: dict, h: str, old: str | None = None, changed: bool = False) -> list[str]:
+    """One group: '▼ Nhôm các loại (53): có thể GIẢM' + reason line; others one line with their own 'xem lại'."""
+    state, o = group_state(g, h), g["outlook"][h]
+    head = f"{_sym(g, h)} {g['name']}"
+    if state in ("up", "down"):
+        r = reason(g, h)
+        return [f"{head}{_price(g)}: có thể {'TĂNG' if state == 'up' else 'GIẢM'}"] + ([f"   {r}"] if r else [])
+    if changed and state == "flat":                    # was ▲/▼: say what reset it
+        since, pct = g["since"], g["since"].get("pct")
         if since.get("kind") == "change" and since.get("day") == since.get("last_quote"):
-            return f"(vựa đã đổi giá {_dm(since['day'])})"
-        return "(thế giới đã quay lại)" if pct is None else f"(thế giới giờ chỉ còn đổi {_num(pct)}%)"
-    return ""
+            why = f"vựa đã đổi giá {_dm(since['day'])}"
+        else:
+            why = "thế giới đã quay lại" if pct is None else f"thế giới giờ chỉ còn {_pct(pct)}"
+        return [f"{head}{_price(g)}: về ĐỨNG YÊN{_recheck(g)}", f"   {why}"]
+    if o["bucket"] == "lean":
+        return [f"{head}: {'tăng' if o['dir'] > 0 else 'giảm'} nhẹ, chưa rõ{_recheck(g)}"]
+    return [f"{head}: {'đứng yên' if state == 'flat' else _unknown(g)}{_recheck(g)}"]
 
 
-def _recheck(groups: list[dict]) -> str:
-    days = sorted(g["recheck"]["day"] for g in groups if (g.get("recheck") or {}).get("day"))
-    return f"Xem lại: {_dm(days[0])}" if days else ""
+def _others(groups: list[dict], h: str) -> list[str]:
+    """Groups that are not ▲/▼, same words + same day merged: '→ Bình ắc quy, Sắt: đứng yên — xem lại 19/12'."""
+    merged: dict[str, list[str]] = {}
+    for g in groups:
+        text = group_lines(g, h)[0]
+        key = text[text.index(":"):]
+        merged.setdefault(f"{_sym(g, h)}|{key}", []).append(g["name"])
+    return [f"{k.split('|', 1)[0]} {', '.join(n)}{k.split('|', 1)[1]}" for k, n in merged.items()]
 
 
 def change_message(site: dict, h: str, changed: list[tuple[dict, str | None, str]]) -> str:
     names = {g["name"] for g, _, _ in changed}
-    out = [f"📢 ScrapCast {_dm(site['today'])}"]
-    for g, old, new in changed:
-        verb = "về ĐỨNG YÊN" if new == "flat" else line(g, h)
-        out.append(f"{g['name']}: {verb}")
-        w = why(g, h, old)
-        if w:
-            out.append(w)
-    out.append("")
+    out = [f"📢 ScrapCast {_dm(site['today'])} — có thay đổi", ""]
+    for g, old, _ in changed:
+        out += group_lines(g, h, old, changed=True)
     if any(g["name"] not in names for g in site["groups"]):
         out.append("Các loại khác: chưa đổi")
-    out += [x for x in (_recheck(site["groups"]), SITE_URL) if x]
-    return "\n".join(out)
+    return "\n".join(out + ["", SITE_URL])
 
 
 def summary_message(site: dict, h: str, first: bool = False) -> str:
-    """Every group's call; groups with the same words share one line ('Bình ắc quy, Sắt: đứng yên')."""
-    head = (f"✅ ScrapCast đã bật — dự kiến hiện tại ({_dm(site['today'])})" if first
-            else f"📋 ScrapCast tuần này ({_dm(site['today'])})")
-    by_line: dict[str, list[str]] = {}
-    for g in site["groups"]:
-        by_line.setdefault(line(g, h), []).append(g["name"])
-    out = [head] + [f"{', '.join(n)}: {t}" for t, n in by_line.items()]
-    return "\n".join(out + [x for x in (_recheck(site["groups"]), SITE_URL) if x])
+    """Every group: ▲/▼ groups first with their reason, then the rest merged by the same words."""
+    head = (f"✅ ScrapCast đã bật — {_dm(site['today'])}, các ngày tới" if first
+            else f"📋 ScrapCast {_dm(site['today'])} — các ngày tới")
+    moving = [g for g in site["groups"] if group_state(g, h) in ("up", "down")]
+    rest = [g for g in site["groups"] if g not in moving]
+    out = [head, ""]
+    for g in moving:
+        out += group_lines(g, h)
+    out += _others(rest, h)
+    return "\n".join(out + ["", SITE_URL])
 
 
 # ---- decide, send, log ----

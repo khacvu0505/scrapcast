@@ -78,3 +78,9 @@ Chỉ là gợi ý theo giá thế giới, không phải lời khuyên mua bán.
   alerts.csv: date, time, kind (first | change | weekly), group, state — every group's state after each accepted message.
 - Tests: 192 Python (+16 alert). Dry-run on real data 13/12: first = summary; with a fake "yesterday flat" log:
   "📢 ScrapCast 13/12 / Nhôm các loại: có thể GIẢM ▼ / (thế giới đã giảm 3,1%, vựa thường giảm sau 10–13 ngày → khoảng 21–24/12)".
+
+## Update 13/12 afternoon — clearer message (user: "tin nhắn report chưa ok lắm")
+Each group starts with a symbol (▲ ▼ ↗ ↘ → ?); a ▲/▼ group shows the yard price and a second line "thế giới −3,1% từ 05/12 ·
+vựa thường theo sau 10–13 ngày → khoảng 21–24/12"; the other groups keep one line with their OWN "— xem lại dd/mm" (merged when
+same words + same day); Nhớt "? chờ giá dầu mới (EIA, giữa tuần)". Headers: "📋 ScrapCast dd/mm — các ngày tới" (Monday),
+"📢 ScrapCast dd/mm — có thay đổi" (change), "✅ ScrapCast đã bật — dd/mm, các ngày tới" (first). Tests 192.

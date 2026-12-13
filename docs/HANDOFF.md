@@ -56,7 +56,9 @@ tính toán thì bấm Run workflow.
    (chat riêng user). Run `49063789042` 10:53 gửi "✅ ScrapCast đã bật" — user nhận được; `data/alerts.csv` 5 dòng `first`
    (Nhôm down, Đồng/Bình/Sắt flat, Nhớt trống). Nhắn khi nhóm đổi trạng thái (tăng/giảm ±2% ↔ đứng yên, "?" bỏ qua) + tóm tắt
    **sáng thứ Hai**; tin ngắn (1 dòng/nhóm, chiều viết hoa, 1 lý do). Lỗi/thiếu secrets → không ghi log, lượt chạy vẫn xanh, không in token.
-   `cli.py alert [--dry-run]`. Token lộ → BotFather `/revoke` + cập nhật secret. Chi tiết `phase-17-telegram-outlook-change.md` (thay phase 03).
+   `cli.py alert [--dry-run]`. Token lộ → BotFather `/revoke` + cập nhật secret.
+   Chiều 13/12 (CHƯA push lúc viết): tin rõ hơn theo bản user duyệt — ký hiệu đầu dòng, nhóm ▲/▼ có giá vựa + dòng lý do
+   ("thế giới −3,1% từ 05/12 · vựa thường theo sau 10–13 ngày → khoảng 21–24/12"), nhóm khác có "— xem lại dd/mm" riêng. Chi tiết `phase-17-telegram-outlook-change.md` (thay phase 03).
 
 **Ghi chú để xem lại khi có thêm dữ liệu:** hàng Nhôm hiện cả "vựa có thể đổi khoảng 21–24/12" (độ trễ tính từ ngày thế giới vượt 2%)
 lẫn "1, 3, 5, 7 ngày tới có thể chưa kịp" (tính từ hôm nay) — hơi lặp. Giới hạn 14 ngày có thể chỉnh theo độ trễ từng nhóm (Bình 1–2 ngày).

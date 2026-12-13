@@ -10,8 +10,9 @@ TOKEN = "123456:SECRET-token"
 
 
 def grp(name, bucket, dir_=0, pct=0.0, lag=None, expect=None, recheck=None, kind="change", day="2026-12-05",
-        last_quote="2026-12-12"):
+        last_quote="2026-12-12", price=None, driver="LME_AL_3M"):
     return {"name": name, "lag": lag, "recheck": {"day": recheck, "when": "", "text": ""} if recheck else None,
+            "main": name, "driver": driver, "items": [{"item": name, "last_price": price}] if price else [],
             "since": {"pct": pct, "kind": kind, "day": day, "last_quote": last_quote},
             "outlook": {"10": {"bucket": bucket, "dir": dir_, "expect_days": expect}}}
 
@@ -20,9 +21,10 @@ def site(groups, today="2026-12-14"):
     return {"today": today, "horizons": [1, 3, 5, 7, 10], "groups": groups}
 
 
-NHOM_DOWN = grp("Nhôm các loại", "down", -1, -3.1, {"min": 10, "max": 13}, ["2026-12-21", "2026-12-24"], "2026-12-15")
+NHOM_DOWN = grp("Nhôm các loại", "down", -1, -3.1, {"min": 10, "max": 13}, ["2026-12-21", "2026-12-24"], "2026-12-15",
+                price=53)
 QUIET = [grp("Đồng", "lean", -1, -1.3, recheck="2026-12-15"), grp("Bình ắc quy", "quiet", recheck="2026-12-19"),
-         grp("Sắt", "quiet", recheck="2026-12-19"), grp("Nhớt", "unknown", pct=None)]
+         grp("Sắt", "quiet", recheck="2026-12-19"), grp("Nhớt", "unknown", pct=None, driver="BRENT_FRED")]
 
 
 @pytest.mark.parametrize("bucket,dir_,state", [("up", 1, "up"), ("down", -1, "down"), ("watch", -1, "down"),
@@ -35,9 +37,12 @@ def test_state_follows_the_panel_call(bucket, dir_, state):
 def test_first_run_sends_a_summary_with_one_line_per_call():
     msgs = alert.plan(site([NHOM_DOWN] + QUIET), [], weekday=0)
     assert [k for k, _ in msgs] == ["first"]
-    assert msgs[0][1] == ("✅ ScrapCast đã bật — dự kiến hiện tại (14/12)\n"
-                          "Nhôm các loại: có thể GIẢM ▼\nĐồng: giảm nhẹ, chưa rõ\nBình ắc quy, Sắt: đứng yên\n"
-                          "Nhớt: chưa có số\nXem lại: 15/12\nscrapcastcheck.vercel.app")
+    assert msgs[0][1] == ("✅ ScrapCast đã bật — 14/12, các ngày tới\n\n"
+                          "▼ Nhôm các loại (53): có thể GIẢM\n"
+                          "   thế giới −3,1% từ 05/12 · vựa thường theo sau 10–13 ngày → khoảng 21–24/12\n"
+                          "↘ Đồng: giảm nhẹ, chưa rõ — xem lại 15/12\n"
+                          "→ Bình ắc quy, Sắt: đứng yên — xem lại 19/12\n"
+                          "? Nhớt: chờ giá dầu mới (EIA, giữa tuần)\n\nscrapcastcheck.vercel.app")
 
 
 def rows(states, day="2026-12-13", kind="change"):
@@ -49,9 +54,9 @@ SAME = {"Nhôm các loại": "flat", "Đồng": "flat", "Bình ắc quy": "flat"
 
 def test_change_message_is_short_and_says_why_and_when():
     msgs = alert.plan(site([NHOM_DOWN] + QUIET), rows(SAME), weekday=1)
-    assert msgs == [("change", "📢 ScrapCast 14/12\nNhôm các loại: có thể GIẢM ▼\n"
-                               "(thế giới đã giảm 3,1%, vựa thường giảm sau 10–13 ngày → khoảng 21–24/12)\n\n"
-                               "Các loại khác: chưa đổi\nXem lại: 15/12\nscrapcastcheck.vercel.app")]
+    assert msgs == [("change", "📢 ScrapCast 14/12 — có thay đổi\n\n▼ Nhôm các loại (53): có thể GIẢM\n"
+                               "   thế giới −3,1% từ 05/12 · vựa thường theo sau 10–13 ngày → khoảng 21–24/12\n"
+                               "Các loại khác: chưa đổi\n\nscrapcastcheck.vercel.app")]
 
 
 def test_nothing_changed_no_message_and_unknown_is_never_a_change():
@@ -63,17 +68,17 @@ def test_nothing_changed_no_message_and_unknown_is_never_a_change():
 
 def test_back_to_flat_says_the_yard_changed_or_the_world_turned():
     last = rows({**SAME, "Nhôm các loại": "down"})
-    yard = grp("Nhôm các loại", "quiet", pct=0.0, day="2026-12-17", last_quote="2026-12-17")
+    yard = grp("Nhôm các loại", "quiet", pct=0.0, day="2026-12-17", last_quote="2026-12-17", price=52, recheck="2026-12-22")
     text = alert.plan(site([yard] + QUIET, "2026-12-18"), last, weekday=4)[0][1]
-    assert "Nhôm các loại: về ĐỨNG YÊN\n(vựa đã đổi giá 17/12)" in text
+    assert "→ Nhôm các loại (52): về ĐỨNG YÊN — xem lại 22/12\n   vựa đã đổi giá 17/12\n" in text
     world = grp("Nhôm các loại", "lean", -1, -0.8)
-    assert "(thế giới giờ chỉ còn đổi 0,8%)" in alert.plan(site([world] + QUIET), last, weekday=4)[0][1]
+    assert "   thế giới giờ chỉ còn −0,8%\n" in alert.plan(site([world] + QUIET), last, weekday=4)[0][1]
 
 
 def test_monday_summary_once_a_day_even_without_change():
     flat = [grp("Nhôm các loại", "quiet")] + QUIET
     msgs = alert.plan(site(flat), rows(SAME), weekday=0)
-    assert [k for k, _ in msgs] == ["weekly"] and msgs[0][1].startswith("📋 ScrapCast tuần này (14/12)\n")
+    assert [k for k, _ in msgs] == ["weekly"] and msgs[0][1].startswith("📋 ScrapCast 14/12 — các ngày tới\n\n→ ")
     assert alert.plan(site(flat), rows(SAME) + rows(SAME, "2026-12-14", "weekly"), weekday=0) == []
 
 
