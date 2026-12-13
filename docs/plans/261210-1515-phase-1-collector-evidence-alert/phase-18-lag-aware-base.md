@@ -1,6 +1,6 @@
 # Phase 18 — Measure the world move from the yard's last price CHANGE (max 14 days back), not from the last quote
 
-**Priority:** high (the outlook can say "Đứng yên" while the world already moved ≥ 2%) · **Status:** **code done 13/12, not pushed**
+**Priority:** high (the outlook can say "Đứng yên" while the world already moved ≥ 2%) · **Status:** **done, pushed `c54d9cc` 13/12, live after Run workflow `49061808440`**
 (user approved the plan + proposed answers: 14 days; per-group cap later; show the date range with "độ trễ đo từ n lần")
 · **Effort:** ~2–3h · **Depends on:** 13, 16 · User 13/12: "làm theo đề xuất (B), đợi có thêm nhiều data thì có thể fix lại sau".
 

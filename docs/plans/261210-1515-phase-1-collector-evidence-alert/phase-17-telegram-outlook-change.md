@@ -1,6 +1,6 @@
 # Phase 17 — Telegram message when a group's outlook changes
 
-**Priority:** medium · **Status:** **code done 13/12, not pushed; waiting for the user's bot + 2 secrets** · **Effort:** ~1,5–2h (+ ~15 min user: bot + secrets)
+**Priority:** medium · **Status:** **done, pushed `9f86add` 13/12; live (bot + secrets set, first message received 10:53)** · **Effort:** ~1,5–2h (+ ~15 min user: bot + secrets)
 · **Depends on:** 16 (one outlook per group), 18 (base = last price change) · Replaces `phase-03-telegram-seller-alert.md`
 (per item, deferred 12-10). User 12-12: "muốn, nhưng để sau"; 13/12: "làm telegram luôn".
 

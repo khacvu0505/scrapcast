@@ -3,65 +3,63 @@
 ## ▶ Prompt để bắt đầu session mới (copy dán nguyên khối)
 
 ```
-Đây là dự án ScrapCast ở D:\scrapcast (Windows, từ 12-12; trước đó ~/Documents/scrapcast trên Mac) — mở Claude Code trong đúng thư mục này.
-Việc đã hẹn: Telegram báo khi dự kiến đổi (xem "Việc tiếp theo", mục 13/12). Kiểm phase 16 đã push chưa.
+Đây là dự án ScrapCast (Mac: ~/Documents/Mine/scrapcast; Windows: D:\scrapcast) — mở Claude Code trong đúng thư mục này.
 Đọc TOÀN BỘ docs/HANDOFF.md trước (nhất là "Trạng thái", "Việc tiếp theo", "Lộ trình tăng độ chính xác",
 "Quyết định đã chốt", "Bẫy đã biết"), rồi docs/plans/261210-1515-phase-1-collector-evidence-alert/plan.md.
 
 Bước 1 — Kiểm tra máy (chỉ đọc):
-- (cd collector && ../.venv/bin/python -m pytest -q)  → kỳ vọng 127 test xanh
-- (cd web && npm test)  → kỳ vọng 15 test xanh; `npm run lint` chạy được (12-11 đã có gói npm trên máy)
+- (cd collector && ../.venv/bin/python -m pytest -q)  → kỳ vọng 192 test xanh (Windows: ../.venv/Scripts/python)
+- (cd web && npm test && npm run lint)  → kỳ vọng 20 test xanh; thiếu gói thì `npm ci` trước
 - git status + git log --oneline -8, so với mục "Trạng thái" trong HANDOFF.
 
-Bước 2 — Kiểm tra phase 8 đã lên chưa (tối 10/12 tôi chạy backfill trên máy rồi định commit + push):
-- git log có commit "feat(collector): backfill SHFE 2026 + Vietcombank final-rate history..." không? Working tree còn file chưa commit không?
-- Nếu CHƯA push: kiểm tra data/world_prices.csv (SHFE_* từ 2026-01-05, USDVND/CNYVND_VCB_SELL từ 2026-01-02 tới hôm qua),
-  rồi chuẩn bị lệnh git cho tôi (gồm .github/, collector/, docs/, data/...). Không tự commit/push.
+Bước 2 — Kiểm tra tự động (chỉ đọc; dùng curl API công khai):
+- https://api.github.com/repos/khacvu0505/scrapcast/actions/runs?per_page=5 → lượt workflow_dispatch ~06:30 VN mỗi sáng xanh?
+- Web https://scrapcastcheck.vercel.app/ "Cập nhật" = hôm nay?
+- data/alerts.csv: có dòng mới khi có tin Telegram (thứ Hai: kind "weekly"); tôi có nhận tin không?
 
-Bước 3 — Kiểm tra GitHub (chỉ đọc; máy không có gh, dùng curl API công khai):
-- Các lượt chạy: https://api.github.com/repos/khacvu0505/scrapcast/actions/runs?per_page=5 (xanh chưa?)
-- Lượt chạy push gần nhất: job `deploy` phải CHẠY (không còn "skipped") — đó là bản sửa `if:` trong .github/workflows/daily.yml.
-- Lượt `daily` 06:30 ngày 11/12: có data/signals.csv chưa? chip SHFE + tỷ giá VCB xanh không? fetch_log có dòng "vietcombank:<ngày>" không?
-- https://khacvu0505.github.io/scrapcast/ đã là bản Next.js chưa (không còn trang HTML Python cũ)?
-- Web còn dòng "(chưa tính tỷ giá)" không? (sau backfill tỷ giá thì phải hết, trừ chỗ thiếu dữ liệu thật)
-
-Bước 4 — Tóm tắt cho tôi: đang ở đâu, cái gì OK / chưa OK (kèm bằng chứng), việc tiếp theo, hạn chót sắp tới.
+Bước 3 — Tóm tắt cho tôi: đang ở đâu, cái gì OK / chưa OK (kèm bằng chứng), việc tiếp theo, hạn chót sắp tới.
 
 Quy tắc: không bao giờ git commit/push (chuẩn bị lệnh cho tôi tự chạy); Google Sheet giá vựa: được THÊM dòng khi tôi nhờ (đưa dòng cho tôi xem, tôi ok mới ghi; không sửa/xoá dòng cũ);
 làm theo Research → Plan → tôi duyệt → mới code; không bịa số liệu ("?" / "chưa đủ dữ liệu");
-lệnh đưa tôi chạy trong zsh KHÔNG được có chú thích "#" (zsh hiểu nhầm chữ "if" trong chú thích).
-Phase 9 (trang báo cáo theo nhóm) code xong 12-11 — xem "Trạng thái" + phase-09-group-report-ui.md (Progress).
+lệnh đưa tôi chạy trong zsh KHÔNG được có chú thích "#"; lệnh git chia nhiều dòng ngắn; không bao giờ xin/đọc token (Telegram, GitHub).
 
-Việc tôi muốn làm hôm nay: <ghi vào đây — gợi ý: (a) xác nhận phase 8 + deploy OK; (b) cập nhật mockup phase 9 bằng dữ liệu
-mới (ĐÃ làm 12-10 23:1x, mockup đã dùng dữ liệu sau backfill); (b2) kiểm tra Brent FRED 08/12 vs Yahoo (O8, xem "Việc tiếp theo"); (c) bắt đầu phase 9 sau khi trả lời 3 câu hỏi mở cuối phase-09-group-report-ui.md>
+Việc tôi muốn làm hôm nay: <ghi vào đây — gợi ý xem "Việc tiếp theo">
 ```
 
-Cập nhật lần cuối: **2026-12-12 chiều (giờ VN)**. Khi kết thúc session, cập nhật mục "Trạng thái" và "Việc tiếp theo".
-Repo trên máy nằm ở `~/Documents/scrapcast` (không phải `~/Documents/Mine/...`; `.venv` đã tạo lại 12-10, Python 3.13; web chưa `npm ci` nên `npm run lint` chưa chạy được).
+Cập nhật lần cuối: **2026-12-13 trưa (giờ VN)**, máy Mac `~/Documents/Mine/scrapcast` (`.venv` Python 3.13, web đã `npm ci` 13/12).
+Khi kết thúc session, cập nhật mục "Trạng thái" và "Việc tiếp theo".
 
 ---
 
-## Trạng thái (2026-12-13)
+## Trạng thái (2026-12-13 — hết session, MỌI THỨ ĐÃ PUSH)
 
-**Tự động 13/12:** cron ngoài chạy 06:30 VN (run `49040488866`, data/build/deploy ✓, bot `bfb59d5`), 2 trang web hiện "2026-12-13 06:30".
-`schedule` của GitHub (06:17/07:43) vẫn không chạy. **Sửa Yahoo trễ 1 ngày (CHƯA push):** cuối tuần Yahoo vẫn để kỳ thứ Sáu trong
-`currentTradingPeriod` (hết 04:59 UTC thứ Bảy) nên bar thứ Sáu bị coi là "đang mở" và bị bỏ. `yahoo_comex.parse` giờ nhận `now`
-(mặc định đồng hồ thật): chỉ bỏ bar khi kỳ chưa hết tại lúc lấy. Test mới + fixture `yahoo_hg_weekend.json`; 162 test ✓.
-COMEX_HG/ALI là nguồn đối chiếu cho Đồng/Nhôm (`config.py`); BZ=F chỉ lưu dữ liệu.
-**Web 13/12 (CHƯA push):** (1) đầu ô DỰ KIẾN: "Mỗi nhóm có dự kiến và ngày nên xem lại riêng"; ô xanh liệt kê MỌI mốc "Nên xem lại" theo nhóm
-(`group-view.lookList`, thay `nextLook` chỉ lấy ngày sớm nhất — user 13/12: dự kiến không chung cho mọi loại); 06:30 chỉ còn ở dòng "Cách tính".
-(2) Chart nhóm: đường thế giới dừng ở phiên cuối (cuối tuần không có giá) → thêm nét gạch mờ cùng giá tới hôm nay, tooltip
-"chưa có phiên mới … vẫn là giá phiên dd/mm" (`group-view.staleTail`); vùng "các ngày tới" kéo tới ngày Nên xem lại của nhóm +1,
-không có thì bằng độ dài khung, tối đa 10 (`group-view.aheadDays`). Test web 20/20, lint, tsc, build ✓; đã chụp kiểm tra khung 3/7 ngày và ô Nên xem lại.
-Máy Mac đã `npm ci` lại (thiếu `chartjs-plugin-zoom`).
-**Phase 18 (13/12, code xong, CHƯA push) — đo % thế giới từ lần vựa ĐỔI giá, tối đa 14 ngày** (user chọn B; "đợi thêm data thì chỉnh sau"):
-lần báo giá lặp lại cùng giá không còn đặt lại mốc. Nhôm 13/12: ▼ −3,1% từ 05/12 (trước: 0% "Đứng yên"), "vựa có thể đổi khoảng 21/12–24/12".
-Backtest: trang đúng 27/89 → 36/89 (lợi chủ yếu ở Nhớt). `signals.csv` thêm cột `base_day`. Chi tiết: `phase-18-lag-aware-base.md`.
-**Phase 17 Telegram (13/12, ĐÃ CHẠY — push `9f86add`; run `49063789042` 10:53 gửi tin "✅ ScrapCast đã bật", user nhận được;
-`data/alerts.csv` có 5 dòng `first`; bot riêng "ScrapCast", secrets đã cài, chat riêng user):** nhắn riêng user, chỉ khi nhóm đổi trạng thái (tăng/giảm ±2% ↔ đứng yên, "?" bỏ qua)
-+ tóm tắt sáng thứ Hai; tin ngắn (user 13/12). `cli.py alert [--dry-run]`, bước mới trong `daily.yml`, log `data/alerts.csv`.
-Tin tiếp theo: khi một nhóm đổi trạng thái, và sáng thứ Hai (tóm tắt). Token bot chỉ nằm ở GitHub Secrets; lộ thì BotFather `/revoke`.
-Chi tiết: `phase-17-telegram-outlook-change.md` (thay phase 03).
+Code cuối: `9f86add` (phase 17) + docs `a92ff15`; bot dữ liệu `cc6829f`. Working tree sạch. Test: Python **192**, web **20**; lint, tsc, build ✓.
+
+**Tự động:** cron ngoài (cron-job.org) gọi Run workflow 06:30 VN — chạy đúng 13/12 (run `49040488866`). `schedule` của GitHub (06:17/07:43)
+vẫn KHÔNG chạy lượt nào → mọi thứ dựa vào cron ngoài. Lượt push chỉ build web (job `data` skipped) — muốn số mới ngay sau khi push code
+tính toán thì bấm Run workflow.
+
+**Đã làm 13/12 (theo thứ tự push):**
+1. `a51c3b1` + `23a3466` — **Yahoo trễ 1 ngày**: cuối tuần Yahoo vẫn để kỳ thứ Sáu trong `currentTradingPeriod` (hết 04:59 UTC thứ Bảy)
+   → bar thứ Sáu bị bỏ. `yahoo_comex.parse(now=…)`: chỉ bỏ bar khi kỳ chưa hết lúc lấy (fixture `yahoo_hg_weekend.json`).
+   COMEX_HG/ALI là nguồn đối chiếu Đồng/Nhôm; BZ=F chỉ lưu (BZ=F 11/12 = 84,77 vs 90,18 hôm trước, −6% — chưa kiểm vì sao, web không dùng).
+   **Chart nhóm**: nét gạch mờ cùng giá từ phiên cuối tới hôm nay (ngày sàn nghỉ, tooltip "chưa có phiên mới … vẫn là giá phiên dd/mm",
+   `group-view.staleTail`); vùng "các ngày tới" tới ngày Nên xem lại của nhóm +1, không có thì = độ dài khung, tối đa 10 (`aheadDays`).
+2. `ac6894b` — **ô DỰ KIẾN**: "Mỗi nhóm có dự kiến và ngày nên xem lại riêng"; ô xanh liệt kê MỌI mốc Nên xem lại theo nhóm
+   (`group-view.lookList`, thay `nextLook`); 06:30 chỉ còn ở dòng "Cách tính" (user: 06:30 là cách chạy, không phải điều cần xem).
+3. `c54d9cc` — **Phase 18: đo % thế giới từ lần vựa ĐỔI giá, tối đa 14 ngày** (`config.BASE_MAX_DAYS`, `site_data.base_day`; user chọn,
+   "đợi thêm data thì chỉnh sau"). Báo giá lặp cùng giá không còn đặt lại mốc. Kèm "vựa có thể đổi khoảng dd–dd/mm (độ trễ đo từ n lần)"
+   = ngày thế giới vượt 2% + độ trễ min–max. `signals.csv` thêm cột `base_day`. Backtest (cũ → mới): trang đúng 27/89 → 36/89 (lợi ở Nhớt;
+   Nhôm, Bình như cũ; mẫu nhỏ, chồng lặp). Đã lên web sau Run workflow `49061808440`: **Nhôm ▼ −3,1% từ 05/12, vựa có thể đổi khoảng
+   21/12–24/12**; Đồng ↘ −1,3% (từ lần báo giá đầu 10/12); Bình/Sắt/Nhớt vựa đổi giá 12/12 → đứng yên / "?".
+4. `9f86add` — **Phase 17 Telegram ĐÃ CHẠY**: bot riêng "ScrapCast" (user tạo), secrets `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` đã cài
+   (chat riêng user). Run `49063789042` 10:53 gửi "✅ ScrapCast đã bật" — user nhận được; `data/alerts.csv` 5 dòng `first`
+   (Nhôm down, Đồng/Bình/Sắt flat, Nhớt trống). Nhắn khi nhóm đổi trạng thái (tăng/giảm ±2% ↔ đứng yên, "?" bỏ qua) + tóm tắt
+   **sáng thứ Hai**; tin ngắn (1 dòng/nhóm, chiều viết hoa, 1 lý do). Lỗi/thiếu secrets → không ghi log, lượt chạy vẫn xanh, không in token.
+   `cli.py alert [--dry-run]`. Token lộ → BotFather `/revoke` + cập nhật secret. Chi tiết `phase-17-telegram-outlook-change.md` (thay phase 03).
+
+**Ghi chú để xem lại khi có thêm dữ liệu:** hàng Nhôm hiện cả "vựa có thể đổi khoảng 21–24/12" (độ trễ tính từ ngày thế giới vượt 2%)
+lẫn "1, 3, 5, 7 ngày tới có thể chưa kịp" (tính từ hôm nay) — hơi lặp. Giới hạn 14 ngày có thể chỉnh theo độ trễ từng nhóm (Bình 1–2 ngày).
 
 ## Trạng thái (2026-12-12)
 
@@ -211,6 +209,17 @@ Không tính vào chấm 3/5/7/10 ngày (nhật ký tín hiệu bắt đầu 11/
 
 ## Việc tiếp theo & hạn chót
 
+**Mới nhất (13/12 hết session):**
+- **14/12 sáng (thứ Hai):** phải nhận tin Telegram "📋 ScrapCast tuần này" (+ tin "📢" nếu có nhóm đổi). Không nhận → xem bước
+  "Telegram message…" trong log run 06:30 (in lý do, không in token) và `data/alerts.csv`.
+- **Hằng ngày (user):** nhập Sheet mọi lần nghe giá vựa (kể cả không đổi) — giờ còn quyết định cả mốc đo (phase 18) và tin Telegram.
+- **~16–17/12:** EIA ra số Brent → Nhớt hết "?"; giá nhôm vựa mới → kiểm dự kiến "Nhôm có thể giảm, khoảng 21–24/12".
+- **~21–24/12:** xem vựa nhôm có giảm trong khoảng dự kiến không (lần đầu kiểm được "vựa có thể đổi khoảng").
+- **28–31/12 (bắt buộc):** ít nhất 1 lần `collect` trong năm (Westmetall chỉ hiện năm hiện tại) — bot hằng ngày lo nếu còn chạy.
+- **~02–03/2027:** đủ dữ liệu → chỉnh `BASE_MAX_DAYS` / độ trễ theo từng nhóm, xem lại backtest phase 18, lộ trình độ chính xác.
+
+**Lịch sử (trước 13/12):**
+
 Trạng thái 12-11 tối: hết session, mọi thứ đã push (code `726b21e`, bot `fbc92b8`). Web: https://scrapcastcheck.vercel.app/ · https://khacvu0505.github.io/scrapcast/
 Bài học 12-11: lệnh `git add` dài bị cắt khi dán → commit thiếu file, CI fail ở test (deploy bị bỏ, web không hỏng). Đưa lệnh git thành nhiều dòng ngắn.
 Vercel **đã tự deploy theo commit bot** (lượt tay 11/12 → trang có schema 4) → việc (2) ngày 12/12 coi như đã kiểm.
@@ -306,6 +315,10 @@ trên cùng các lần; ghi lại mọi thay đổi (ngày, lý do, số liệu 
 - Cấu trúc thư mục (12-10): `collector/` (Python) · `data/` (dữ liệu chung) · `web/` (Next.js) · `docs/` (handoff + plans). Đã bỏ trang HTML Python cũ và `run-daily.sh`.
 - Biểu đồ: Chart.js; mọi đường = 100 tại **cùng một ngày**; giá thế giới lấy phiên **trước** ngày vựa báo giá. (Mockup phase 9, 12-10: user muốn bỏ kiểu "= 100", dùng **giá thật** — đường thế giới + chấm giá vựa nằm trên đường, xem `phase-09-group-report-ui.md`.)
 - Mặt hàng: nhôm (+ Xingfa, đà xô, đà trắng 6063, máy xô, máy lốc dầu, bố thắng xe máy), đồng mô tơ, đồng phế, sắt, bình Honda (= "bình nhỏ"), bình tải (xe tải), nhớt (đơn vị **lít**).
+
+- (13/12) **Mốc đo % thế giới = lần vựa ĐỔI giá gần nhất, tối đa 14 ngày** (phase 18) — không phải lần báo giá cuối. Chỉnh lại khi có thêm dữ liệu.
+- (13/12) **Telegram**: nhắn riêng user; chỉ khi nhóm đổi trạng thái (±2%) + tóm tắt sáng thứ Hai; tin ngắn; không nhắc vào ngày "Nên xem lại".
+- (13/12) Ô DỰ KIẾN: mỗi nhóm có dự kiến + ngày Nên xem lại riêng (không có "một dự kiến chung"); 06:30 chỉ là cách máy tính lại.
 
 ## Kiến trúc
 
