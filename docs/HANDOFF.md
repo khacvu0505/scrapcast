@@ -26,14 +26,14 @@ lệnh đưa tôi chạy trong zsh KHÔNG được có chú thích "#"; lệnh g
 Việc tôi muốn làm hôm nay: <ghi vào đây — gợi ý xem "Việc tiếp theo">
 ```
 
-Cập nhật lần cuối: **2026-12-13 trưa (giờ VN)**, máy Mac `~/Documents/Mine/scrapcast` (`.venv` Python 3.13, web đã `npm ci` 13/12).
+Cập nhật lần cuối: **2026-12-13 chiều (giờ VN)**, máy Mac `~/Documents/Mine/scrapcast` (`.venv` Python 3.13, web đã `npm ci` 13/12).
 Khi kết thúc session, cập nhật mục "Trạng thái" và "Việc tiếp theo".
 
 ---
 
 ## Trạng thái (2026-12-13 — hết session, MỌI THỨ ĐÃ PUSH)
 
-Code cuối: `9f86add` (phase 17) + docs `a92ff15`; bot dữ liệu `cc6829f`. Working tree sạch. Test: Python **192**, web **20**; lint, tsc, build ✓.
+Code cuối: `160cfc6` (tin Telegram rõ hơn, push run `49065205312` ✓); bot dữ liệu `cc6829f`. Working tree sạch. Test: Python **192**, web **20**; lint, tsc, build ✓.
 
 **Tự động:** cron ngoài (cron-job.org) gọi Run workflow 06:30 VN — chạy đúng 13/12 (run `49040488866`). `schedule` của GitHub (06:17/07:43)
 vẫn KHÔNG chạy lượt nào → mọi thứ dựa vào cron ngoài. Lượt push chỉ build web (job `data` skipped) — muốn số mới ngay sau khi push code
@@ -57,7 +57,7 @@ tính toán thì bấm Run workflow.
    (Nhôm down, Đồng/Bình/Sắt flat, Nhớt trống). Nhắn khi nhóm đổi trạng thái (tăng/giảm ±2% ↔ đứng yên, "?" bỏ qua) + tóm tắt
    **sáng thứ Hai**; tin ngắn (1 dòng/nhóm, chiều viết hoa, 1 lý do). Lỗi/thiếu secrets → không ghi log, lượt chạy vẫn xanh, không in token.
    `cli.py alert [--dry-run]`. Token lộ → BotFather `/revoke` + cập nhật secret.
-   Chiều 13/12 (CHƯA push lúc viết): tin rõ hơn theo bản user duyệt — ký hiệu đầu dòng, nhóm ▲/▼ có giá vựa + dòng lý do
+   Chiều 13/12 (push `160cfc6`): tin rõ hơn theo bản user duyệt — ký hiệu đầu dòng, nhóm ▲/▼ có giá vựa + dòng lý do
    ("thế giới −3,1% từ 05/12 · vựa thường theo sau 10–13 ngày → khoảng 21–24/12"), nhóm khác có "— xem lại dd/mm" riêng. Chi tiết `phase-17-telegram-outlook-change.md` (thay phase 03).
 
 **Ghi chú để xem lại khi có thêm dữ liệu:** hàng Nhôm hiện cả "vựa có thể đổi khoảng 21–24/12" (độ trễ tính từ ngày thế giới vượt 2%)
@@ -212,7 +212,7 @@ Không tính vào chấm 3/5/7/10 ngày (nhật ký tín hiệu bắt đầu 11/
 ## Việc tiếp theo & hạn chót
 
 **Mới nhất (13/12 hết session):**
-- **14/12 sáng (thứ Hai):** phải nhận tin Telegram "📋 ScrapCast tuần này" (+ tin "📢" nếu có nhóm đổi). Không nhận → xem bước
+- **14/12 sáng (thứ Hai):** phải nhận tin Telegram đầu tiên theo mẫu mới "📋 ScrapCast 14/12 — các ngày tới" (+ "📢 … có thay đổi" nếu có nhóm đổi). Không nhận → xem bước
   "Telegram message…" trong log run 06:30 (in lý do, không in token) và `data/alerts.csv`.
 - **Hằng ngày (user):** nhập Sheet mọi lần nghe giá vựa (kể cả không đổi) — giờ còn quyết định cả mốc đo (phase 18) và tin Telegram.
 - **~16–17/12:** EIA ra số Brent → Nhớt hết "?"; giá nhôm vựa mới → kiểm dự kiến "Nhôm có thể giảm, khoảng 21–24/12".
