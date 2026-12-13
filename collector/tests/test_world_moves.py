@@ -119,3 +119,12 @@ def test_fx_is_included_when_both_rates_exist():
     assert m.fx_included and m.pct == pytest.approx(1.0)
     m2 = wm.move(pts, "2026-12-02", "2026-12-03", fx_rows={})
     assert not m2.fx_included and m2.pct == pytest.approx(0.0)
+
+
+def test_no_session_in_between_counts_as_fx_included_when_a_rate_exists():
+    pts = plain([100])                                       # only 12-01; yard quoted 12-02, checked 12-02
+    fx_rows = {("USDVND_VCB_SELL", "2026-12-01"): {"value": "26000"}}
+    m = wm.move(pts, "2026-12-02", "2026-12-02", fx_rows=fx_rows)
+    assert m.pct == 0.0 and m.fx_included and m.reason == "không có phiên giao dịch nào ở giữa"
+    assert not wm.move(pts, "2026-12-02", "2026-12-02", fx_rows={}).fx_included     # no rate → still flagged
+    assert not wm.move(pts, "2026-12-02", "2026-12-02").fx_included                  # no FX data passed

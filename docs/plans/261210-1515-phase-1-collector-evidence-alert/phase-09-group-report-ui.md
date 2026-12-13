@@ -1,6 +1,6 @@
 # Phase 09 — Group report page (outlook 3/5/7/10 days, by group)
 
-**Priority:** high (user finds the current home page hard to read) · **Status:** NOT STARTED — 2026-12-10 the user asked for the mockup only; build later after the open questions are answered · **Effort:** ~5–6h · **Depends on:** phases 06, 07 (phase 08 not required, but makes the numbers VND-correct)
+**Priority:** high (user finds the current home page hard to read) · **Status:** code done 2026-12-11 (steps 1–6, review fixed) — waiting for user click-test + push · **Effort:** ~5–6h · **Depends on:** phases 06, 07 (phase 08 not required, but makes the numbers VND-correct)
 
 Mockup approved in direction by the user: [`phase-09-mockup.html`](phase-09-mockup.html) (open in a browser; real data up to 10/12).
 
@@ -70,6 +70,22 @@ New key `groups` in `data/site-data.json`, `schema_version` 2 → **3** (additiv
 - Reasons are built as text in Python so the web never re-derives numbers.
 - "?" stays `null`; `yard_from` = first quote inside the period when there is none before it.
 
+## Progress
+- 2026-12-11: steps 1–3 done (125 tests). `config.ITEM_GROUPS` + `LEAN_PCT`; `group_data.py`; `web_data` adds `groups` + `lean_pct`, `schema_version` 3.
+  Notes: table "Thế giới" % is in **VND** (same as signals); the chart sentence uses the series' own unit (what the line shows) —
+  e.g. Nhôm 30 days: LME −8,2% USD, −7,0% VND (USD/VND +1,3%). Table "Vựa" = group index (median of re-quoted items);
+  chart sentence = main item only.
+- 2026-12-11: steps 4–6 done. Web: `lib/group-view.ts` (+ tests), components `group-report`, `outlook-panel`, `period-picker`,
+  `group-chart`, `group-table`, `outlook-badge`; new home `/`; "Thị trường hôm nay" moved to `/sources/`; `item-card.tsx` removed (unused).
+  Checks: pytest 126, web test 14, tsc + lint clean, `PAGES_BASE_PATH=/scrapcast next build` OK; headless Chrome screenshots
+  (desktop dark + light, 500 px wide). NOT tested by clicking (headless): tab / period / horizon switches.
+- Code review (subagent) → fixed: (1) chart plugins were captured once by react-chartjs-2 → stale bands/labels and a possible crash
+  after switching group/period → `<Line key=…>`; (2) bands cut at the period start kept full-interval numbers under a shorter date →
+  text keeps the real `from`, only the shading is cut (`drawFrom`); (3) flat yard + world move was "ngược chiều" → new kind
+  `yard_flat` ("vựa chưa đổi giá"); (4) world "?" was "đứng yên" → kind `unknown`; (5) SHFE chained line printed made-up prices →
+  `_chained_levels` back-adjusted (last point = real latest settlement); (6) null shown as 0 → "?"; (7) collector gap reworded as
+  normal for metals → only Brent gets the "EIA weekly" wording; (8) table "(theo VND)" when FX missing → `world_fx` + note.
+
 ## Steps (one at a time; tests after each; user can review between steps)
 1. `config.py`: `ITEM_GROUPS` (table above) + `LEAN_PCT = 1.0`. Test: every item in `ITEM_DRIVERS` is in exactly one group with the same driver.
 2. `collector/scrapcast/group_data.py`: main item, outlook per horizon, group index, period stats (+ previous period). Unit tests with small hand-made series (incl. rule B, "cần để ý", `null` cases, median step).
@@ -89,7 +105,7 @@ New key `groups` in `data/site-data.json`, `schema_version` 2 → **3** (additiv
 - Group yard index uses the median of re-quoted items; with 1–2 items per day it is just that item's change.
 - `schema_version` 3: the web refuses old JSON → Python and web must ship in the same push (the push workflow regenerates the JSON, so this holds).
 
-## Open questions for the user
-1. World price table ("Thị trường hôm nay"): move it to the `/sources/` page (recommended), or keep it folded at the bottom of the home page?
-2. Detail pages: keep the per-item pages `/item/[slug]/` as they are (recommended, least work), or replace them with per-group pages?
-3. Build order: do phase 09 now, or first run the phase 08 backfill + push (so the page shows VND-correct numbers from day one)?
+## Answered (user 2026-12-11: "như đề xuất")
+1. World price table ("Thị trường hôm nay") → **moves to `/sources/`**.
+2. Detail pages → **keep `/item/[slug]/` as they are**.
+3. Build order → moot: phase 08 backfill was pushed 2026-12-10, numbers are already in VND.

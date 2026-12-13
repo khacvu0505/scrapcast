@@ -6,13 +6,15 @@ def item(name, pct, signal, price=50.0, last_day="2026-12-01", driver="LME_AL_3M
             "since_last": {"pct": pct, "signal": signal}}
 
 
-def test_record_is_idempotent_per_day_and_skips_items_without_driver(tmp_path):
+def test_record_first_run_of_the_day_wins_and_skips_items_without_driver(tmp_path):
     path = tmp_path / "signals.csv"
     assert sl.record([item("Nhôm", -2.5, -1), item("Inox", 1.0, 0, driver=None)], "2026-12-10", path) == 1
-    sl.record([item("Nhôm", -3.0, -1)], "2026-12-10", path)            # re-run same day replaces
+    # afternoon re-run (yard already quoted): the morning row stays, only a new item is added
+    assert sl.record([item("Nhôm", 0.0, 0), item("Sắt", 0.4, 0)], "2026-12-10", path) == 1
     sl.record([item("Nhôm", -1.0, 0)], "2026-12-11", path)
     rows = sl.load(path)
-    assert [(r["date"], r["world_pct"]) for r in rows] == [("2026-12-10", "-3.0"), ("2026-12-11", "-1.0")]
+    assert [(r["date"], r["item"], r["world_pct"]) for r in rows] == [
+        ("2026-12-10", "Nhôm", "-2.5"), ("2026-12-10", "Sắt", "0.4"), ("2026-12-11", "Nhôm", "-1.0")]
 
 
 def test_unknown_world_move_is_logged_empty_not_zero(tmp_path):

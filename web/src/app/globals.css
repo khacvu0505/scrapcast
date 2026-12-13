@@ -18,6 +18,10 @@
   --line1: #2563eb;
   --line2: #9333ea;
   --line3: #c2410c;
+  --yard: #5b5bd6;
+  --world: #c2410c;
+  --vup: #166534; /* "rất mạnh" badges: solid, white text (≥ 4.5:1) */
+  --vdown: #9f1239;
 }
 
 :root.dark {
@@ -36,6 +40,10 @@
   --line1: #60a5fa;
   --line2: #c084fc;
   --line3: #fb923c;
+  --yard: #8b8cf6;
+  --world: #fb923c;
+  --vup: #15803d;
+  --vdown: #be123c;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -55,6 +63,10 @@
     --line1: #60a5fa;
     --line2: #c084fc;
     --line3: #fb923c;
+    --yard: #8b8cf6;
+    --world: #fb923c;
+    --vup: #15803d;
+    --vdown: #be123c;
   }
 }
 
@@ -71,6 +83,10 @@
   --color-down-bg: var(--down-bg);
   --color-flat-fg: var(--flat-fg);
   --color-flat-bg: var(--flat-bg);
+  --color-yard: var(--yard);
+  --color-world: var(--world);
+  --color-vup: var(--vup);
+  --color-vdown: var(--vdown);
   --font-sans: var(--font-be-vietnam), system-ui, sans-serif;
 }
 

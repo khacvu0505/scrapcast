@@ -1,4 +1,4 @@
-"""Daily signal log (data/signals.csv) and scoring at short horizons (3 / 5 / 7 / 10 days).
+"""Daily signal log (data/signals.csv) and scoring at short horizons (1 / 3 / 5 / 7 / 10 days).
 
 Every day we record what the page shows per item ("world moved X% since the last yard price",
 signal -1/0/+1). After h days we check what the yard actually did:
@@ -18,7 +18,7 @@ from scrapcast import config
 
 SIGNALS_FILE = config.DATA_DIR / "signals.csv"
 FIELDS = ["date", "item", "driver", "world_pct", "signal", "yard_price", "last_yard_day"]
-HORIZONS = (3, 5, 7, 10)   # user 2026-12-10: only feasible horizons, max 10 days
+HORIZONS = (1, 3, 5, 7, 10)   # user 2026-12-10: max 10 days; 1 day ("ngày mai") added 12-11 — 3/5/7/10 unchanged
 
 
 def load(path: Path = SIGNALS_FILE) -> list[dict]:
@@ -29,12 +29,15 @@ def load(path: Path = SIGNALS_FILE) -> list[dict]:
 
 
 def record(items: list[dict], today: str, path: Path = SIGNALS_FILE) -> int:
-    """Write today's row per item (replacing today's rows if re-run). Returns rows written."""
-    rows = [r for r in load(path) if r["date"] != today]
+    """Write today's row per item. The FIRST run of the day wins (12-11): a later run the same day (e.g. Run workflow
+    in the afternoon, after the yard quoted) only adds items not logged yet — it never overwrites what the page showed
+    in the morning. Returns rows written."""
+    rows = load(path)
+    done = {r["item"] for r in rows if r["date"] == today}
     new = []
     for it in items:
         s = it.get("since_last")
-        if not s or it.get("driver") is None:
+        if not s or it.get("driver") is None or it["item"] in done:
             continue
         new.append({"date": today, "item": it["item"], "driver": it["driver"],
                     "world_pct": "" if s["pct"] is None else s["pct"], "signal": s["signal"],

@@ -22,11 +22,23 @@ ITEM_DRIVERS: dict[str, tuple[str, tuple[str, ...]]] = {
     "Nhớt": ("BRENT_FRED", ()),
 }
 
+# Groups on the home page (phase 09): one world driver each; the group follows its MAIN item =
+# the item quoted most often (ties: first in this list). Order = display order.
+ITEM_GROUPS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
+    ("al", "Nhôm các loại", ("Nhôm", "Xingfa + sàn cont", "Đà xô", "Đà trắng (6063)", "Máy xô", "Máy lốc dầu",
+                             "Bố thắng xe máy")),
+    ("cu", "Đồng", ("Đồng mô tơ", "Đồng phế")),
+    ("pb", "Bình ắc quy", ("Bình Honda", "Bình tải")),
+    ("fe", "Sắt", ("Sắt",)),
+    ("oil", "Nhớt", ("Nhớt",)),
+)
+
 # Display names of world series (used by the web app)
 SERIES_LABELS: dict[str, str] = {
     "LME_AL_3M": "Nhôm LME", "COMEX_ALI": "Nhôm COMEX", "SHFE_AL": "Nhôm SHFE",
     "LME_CU_3M": "Đồng LME", "COMEX_HG": "Đồng COMEX", "SHFE_CU": "Đồng SHFE",
     "SHFE_RB": "Thép thanh SHFE", "SHFE_HC": "Thép cuộn SHFE", "LME_PB_3M": "Chì LME", "BRENT_FRED": "Dầu Brent",
+    "BRENT_YAHOO": "Dầu Brent (Yahoo)",   # stored only (phase 10); not in ITEM_DRIVERS, so not shown yet
 }
 
 # Other spellings seen in Zalo messages -> name used above (matched case-insensitively)
@@ -36,6 +48,7 @@ ITEM_ALIASES: dict[str, str] = {
     "bố": "Bố thắng xe máy", "bố thắng": "Bố thắng xe máy",
     "xingfa": "Xingfa + sàn cont", "nhôm xingfa": "Xingfa + sàn cont",
     "sắt vụn": "Sắt", "sắt đặc": "Sắt",
+    "nhôm máy": "Nhôm", "nhôm xe máy": "Nhôm", "nhôm lốc máy": "Nhôm",   # user 12-11: nhôm máy = nhôm xe máy = Nhôm
 }
 
 # Yard price Google Sheet (public by link, read-only CSV export)
@@ -44,12 +57,30 @@ SHEET_CSV_URL = ("https://docs.google.com/spreadsheets/d/"
 
 # World move (in VND terms) since the item's last yard price that triggers an alert.
 ALERT_THRESHOLD_PCT = 2.0
+LEAN_PCT = 1.0               # 1–2% world move = "tăng/giảm nhẹ" on the group page (not a signal)
+# "Nên xem lại" (phase 16): mornings with possibly new world data = Tue–Sat (the bot reads the previous weekday's session).
+# Far from the line: the first morning by which >= RECHECK_CHANCE of past n-session windows moved at least the remaining
+# gap, never more than RECHECK_MAX_SESSIONS mornings away. Close to the line (>= LEAN_PCT) or a signal: next morning.
+CHECK_WEEKDAYS = (1, 2, 3, 4, 5)   # date.weekday(): Tue..Sat
+RECHECK_CHANCE = 0.25
+RECHECK_MAX_SESSIONS = 5
+# "Rất mạnh" (phase 13, user 12-11): a move bigger than this share of the world series' own |10-session| moves
+# in the stored history. Per series, because Brent's usual move (~9%) is far above lead's (~1.4%).
+STRONG_QUANTILE = 0.9
+STRONG_WINDOW = 10           # sessions (~2 weeks, close to the yards' usual lag)
+STRONG_MIN_WINDOWS = 60      # less history than this -> no "rất mạnh" level for that series
 
 # Evidence report
 NOISE_FLOOR_PCT = 0.5        # yard change smaller than this = "no change" (mixed sources)
 MATCH_MIN_WORLD_PCT = 1.0    # world must move at least this much to count as a direction match
 EVIDENCE_TARGETS = (15, 25)  # price changes per item: first look / trustworthy
 EVIDENCE_WINDOW_DAYS = 14    # fixed look-back before each yard change (yards lag the world)
+
+# Yards kept APART from our main yard series (phase 15, user 12-11): their quotes never mix with ours, because a steady
+# level gap (Hoàng Huân ≈ 1 below on every item) would look like a price move. label -> "Nguồn" values (lower case).
+SEPARATE_SOURCES: dict[str, tuple[str, ...]] = {
+    "Hoàng Huân": ("phế liệu hoàng huân", "hoàng huân"),
+}
 
 # Sanity bounds for a yard price in thousand VND per kg/litre (copper ~320, iron ~8)
 YARD_PRICE_MIN, YARD_PRICE_MAX = 0.5, 2000.0

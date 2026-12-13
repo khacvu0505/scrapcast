@@ -26,6 +26,8 @@ FX_PAUSE_SECONDS = 5.0          # Vietcombank API limit unknown: stay slow
 FX_SERIES = set(vietcombank_history.CURRENCIES.values())
 FX_FINAL_URL = vietcombank_history.URL.split("?")[0]   # rows from this API hold the day's final rate
 PROTECT_DAYS = 7                # rows older than this must not be mass-rewritten
+BRENT_YAHOO_SYMBOL = "BZ=F"     # data only (phase 10, O8): not a driver or cross-check yet
+BRENT_YAHOO_HISTORY = "1y"      # backfill range; Yahoo serves about a year of daily bars
 
 
 def shanghai_today(now: datetime | None = None) -> date:
@@ -159,8 +161,8 @@ def collect(today: date | None = None, prices: Path = store.PRICES_FILE,
 def backfill(first: date, prices: Path = store.PRICES_FILE, log: Path = store.FETCH_LOG_FILE,
              now: datetime | None = None,
              on_result: Callable[[FetchLogEntry], None] | None = None) -> list[FetchLogEntry]:
-    """One-off: fill SHFE (weekdays) and final VCB rates (every day) from `first` up to the
-    last closed day. Already-stored days are skipped, so it can be stopped and run again.
+    """One-off: fill SHFE (weekdays), final VCB rates (every day) and Yahoo Brent BZ=F (one request)
+    from `first` up to the last closed day. Already-stored days are skipped, so it can be stopped and run again.
     Only ADDS rows; changing more than a few old rows still aborts (store protection)."""
     now = now or datetime.now(timezone.utc)
     shfe_end, fx_end = shanghai_today(now), vietnam_today(now)
@@ -174,6 +176,11 @@ def backfill(first: date, prices: Path = store.PRICES_FILE, log: Path = store.FE
     try:
         fetch_shfe_days(shfe_days_to_fetch(first, shfe_end, prices), prices, protect, keep)
         fetch_fx_days(fx_days_to_fetch(first, fx_end, prices), prices, protect, keep)
+        # Yahoo Brent (data only, phase 10): one request for ~1 year; days already stored are unchanged
+        keep(_run(f"yahoo:{BRENT_YAHOO_SYMBOL}",
+                  lambda: [o for o in yahoo_comex.fetch(BRENT_YAHOO_SYMBOL, BRENT_YAHOO_HISTORY)
+                           if o.as_of_date >= first.isoformat()],
+                  prices, protect_before=protect))
     except Exception as exc:  # noqa: BLE001 — still leave a trace in the log
         results.append(FetchLogEntry("backfill", "FAILED", detail=f"{type(exc).__name__}: {exc}"[:300]))
     finally:

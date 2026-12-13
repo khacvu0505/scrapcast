@@ -96,7 +96,8 @@ def test_shfe_chart_line_ignores_contract_roll():
     from scrapcast.world_moves import Point
     pts = [Point("2026-12-01", 3000, 3000, "2705"), Point("2026-12-02", 3000, 3000, "2705"),
            Point("2026-12-03", 3090, 3090, "2710")]                               # roll +3%, no real move
-    assert [v for _, v in site_data._chained_levels(pts)] == [3000, 3000, 3000]
+    # flat across the roll, and back-adjusted: the latest point is the real latest settlement
+    assert [v for _, v in site_data._chained_levels(pts)] == [3090, 3090, 3090]
 
 
 def test_latest_value_in_vnd_when_fx_exists_and_skipped_rows_only_counted(tmp_path):

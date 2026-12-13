@@ -33,7 +33,8 @@ def cmd_site(args: argparse.Namespace) -> int:
         # same data as the page, so the signal log always matches what the page showed
         n = signal_log.record(data["items"], data["today"])
         print(f"signals: {n} items recorded for {data['today']} -> {signal_log.SIGNALS_FILE}")
-    web_path = web_data.write(web_data.build(series, problems, rows, store.FETCH_LOG_FILE))  # Next.js data
+    others = yard_sheet_reader.other_series(prices)                    # other yards: comparison only (phase 15)
+    web_path = web_data.write(web_data.build(series, problems, rows, store.FETCH_LOG_FILE, others=others))
     flagged = [i["item"] for i in data["items"] if i.get("since_last", {}).get("signal")]
     print(f"web data: {web_path} ({len(data['items'])} items, signal on: {', '.join(flagged) or 'none'})")
     return 0
@@ -92,7 +93,7 @@ def main(argv: list[str] | None = None) -> int:
     p_site.add_argument("--record-signals", action="store_true",
                         help="also log today's signals in data/signals.csv (daily data job only)")
     p_site.set_defaults(func=cmd_site)
-    p_back = sub.add_parser("backfill", help="one-off: fill past SHFE days and final Vietcombank rates")
+    p_back = sub.add_parser("backfill", help="one-off: fill past SHFE days, final Vietcombank rates and Yahoo Brent (BZ=F)")
     p_back.add_argument("--from", dest="from_date", required=True, help="first day, YYYY-MM-DD")
     p_back.set_defaults(func=cmd_backfill)
     args = parser.parse_args(argv)

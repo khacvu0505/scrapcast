@@ -32,7 +32,9 @@ def _indexed(points: list[tuple[str, float]], start_day: str) -> list[tuple[str,
 
 def _chained_levels(points: list[wm.Point]) -> list[tuple[str, float]]:
     """SHFE: a continuous level built from same-contract daily returns (value / prev), so a
-    contract roll is not drawn as a jump. Chart only — card numbers use the strict world_moves."""
+    contract roll is not drawn as a jump. Back-adjusted: the LAST point equals the real latest
+    settlement (older points are scaled), so the price shown "now" is real. Chart only — card
+    numbers use the strict world_moves."""
     if not points:
         return []
     level, out = points[0].value, [(points[0].day, points[0].value)]
@@ -40,7 +42,8 @@ def _chained_levels(points: list[wm.Point]) -> list[tuple[str, float]]:
         if p.prev:
             level *= p.value / p.prev
         out.append((p.day, level))
-    return out
+    k = points[-1].value / out[-1][1] if out[-1][1] else 1.0
+    return [(d, v * k) for d, v in out]
 
 
 def _chart(ev: evidence_report.ItemEvidence, rows: dict) -> dict:
@@ -65,12 +68,23 @@ def _since_last_price(ev: evidence_report.ItemEvidence, rows: dict, today: date)
     cross = [wm.load_points(rows, c) for c in config.ITEM_DRIVERS[ev.item][1]]
     # Up to what was known before today: today's session has not closed yet, so a price
     # posted today has simply had no new world data — not a collector gap.
-    m = wm.move(pts, last_day, today.isoformat(),
-                chained=ev.driver.startswith("SHFE_"), suspect=wm.suspect_days(pts, cross), fx_rows=rows)
+    args = dict(chained=ev.driver.startswith("SHFE_"), suspect=wm.suspect_days(pts, cross))
+    m = wm.move(pts, last_day, today.isoformat(), fx_rows=rows, **args)
     pct = None if m.pct is None else round(m.pct, 1)      # the page shows 1 decimal: decide on that
     signal = 0 if pct is None or abs(pct) < config.ALERT_THRESHOLD_PCT else (1 if pct > 0 else -1)
+    src, fx = split_fx(m, wm.move(pts, last_day, today.isoformat(), **args))
     return {"pct": pct, "fx_included": m.fx_included, "reason": m.reason, "signal": signal,
-            "latest": _latest(pts[-1], rows) if pts else None}
+            "pct_src": src, "fx_pct": fx, "latest": _latest(pts[-1], rows) if pts else None}
+
+
+def split_fx(vnd: wm.Move, src: wm.Move) -> tuple[float | None, float | None]:
+    """The same world move in the series' own currency (USD/CNY) and the exchange-rate part, so the page
+    can show "USD −8,2% · tỷ giá +1,3% → −7,0% theo VND". Exact: (1 + vnd) = (1 + src) * (1 + fx).
+    (None, None) when the move is not in VND or unknown."""
+    if not vnd.fx_included or vnd.pct is None or src.pct is None:
+        return None, None
+    fx = ((1 + vnd.pct / 100) / (1 + src.pct / 100) - 1) * 100
+    return round(src.pct, 2), round(fx, 2)
 
 
 def _latest(p: wm.Point, rows: dict) -> dict:

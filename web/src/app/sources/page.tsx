@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { MarketToday } from "@/components/market-today";
 import { dm, SOURCE_NAMES } from "@/lib/format";
 import { getSiteData } from "@/lib/site-data";
 
@@ -17,6 +18,8 @@ export default function SourcesPage() {
   return (
     <div className="space-y-6">
       <h1 className="text-xl font-bold">Nguồn dữ liệu</h1>
+
+      <MarketToday rows={data.market} horizons={data.horizons} />
 
       <section className="space-y-2">
         <h2 className="font-semibold">Lần lấy gần nhất</h2>
