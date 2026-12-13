@@ -474,7 +474,7 @@ BRENT_YAHOO,2026-12-07,89.89,USD/bbl,yahoo,https://query1.finance.yahoo.com/v8/f
 BRENT_YAHOO,2026-12-08,90.75,USD/bbl,yahoo,https://query1.finance.yahoo.com/v8/finance/chart/BZ=F?range=1y&interval=1d,,,2026-12-11T02:44:56+00:00
 BRENT_YAHOO,2026-12-09,89.7,USD/bbl,yahoo,https://query1.finance.yahoo.com/v8/finance/chart/BZ=F?range=1y&interval=1d,,,2026-12-11T02:44:56+00:00
 BRENT_YAHOO,2026-12-10,90.18,USD/bbl,yahoo,https://query1.finance.yahoo.com/v8/finance/chart/BZ=F?range=5d&interval=1d,,,2026-12-11T06:49:19+00:00
-BRENT_YAHOO,2026-12-11,83.04,USD/bbl,yahoo,https://query1.finance.yahoo.com/v8/finance/chart/BZ=F?range=5d&interval=1d,,,2026-12-13T10:04:18+00:00
+BRENT_YAHOO,2026-12-11,84.77,USD/bbl,yahoo,https://query1.finance.yahoo.com/v8/finance/chart/BZ=F?range=5d&interval=1d,,,2026-12-13T23:30:38+00:00
 CNYVND_VCB_SELL,2026-01-02,3821.52,VND/CNY,vietcombank,https://www.vietcombank.com.vn/api/exchangerates?date=2026-01-02,,,2026-12-10T15:33:52+00:00
 CNYVND_VCB_SELL,2026-01-03,3821.52,VND/CNY,vietcombank,https://www.vietcombank.com.vn/api/exchangerates?date=2026-01-03,,,2026-12-10T15:33:57+00:00
 CNYVND_VCB_SELL,2026-01-04,3821.52,VND/CNY,vietcombank,https://www.vietcombank.com.vn/api/exchangerates?date=2026-01-04,,,2026-12-10T15:34:02+00:00
@@ -820,6 +820,7 @@ CNYVND_VCB_SELL,2026-12-09,3949.53,VND/CNY,vietcombank,https://www.vietcombank.c
 CNYVND_VCB_SELL,2026-12-10,3957.15,VND/CNY,vietcombank,https://www.vietcombank.com.vn/api/exchangerates?date=2026-12-10,,,2026-12-11T02:22:25+00:00
 CNYVND_VCB_SELL,2026-12-11,3964.95,VND/CNY,vietcombank,https://www.vietcombank.com.vn/api/exchangerates?date=2026-12-11,,,2026-12-12T08:17:44+00:00
 CNYVND_VCB_SELL,2026-12-12,3964.95,VND/CNY,vietcombank,https://www.vietcombank.com.vn/api/exchangerates?date=2026-12-12,,,2026-12-12T23:30:39+00:00
+CNYVND_VCB_SELL,2026-12-13,3964.95,VND/CNY,vietcombank,https://www.vietcombank.com.vn/api/exchangerates?date=2026-12-13,,,2026-12-13T23:30:38+00:00
 COMEX_ALI,2026-06-10,3779.75,USD/t,yahoo,https://query1.finance.yahoo.com/v8/finance/chart/ALI=F?range=6mo&interval=1d,,,2026-12-10T09:11:23+00:00
 COMEX_ALI,2026-06-11,3794.5,USD/t,yahoo,https://query1.finance.yahoo.com/v8/finance/chart/ALI=F?range=6mo&interval=1d,,,2026-12-10T09:11:23+00:00
 COMEX_ALI,2026-06-12,3858.75,USD/t,yahoo,https://query1.finance.yahoo.com/v8/finance/chart/ALI=F?range=6mo&interval=1d,,,2026-12-10T09:11:23+00:00
@@ -1077,7 +1078,7 @@ COMEX_HG,2026-12-07,5.469,USD/lb,yahoo,https://query1.finance.yahoo.com/v8/finan
 COMEX_HG,2026-12-08,5.5025,USD/lb,yahoo,https://query1.finance.yahoo.com/v8/finance/chart/HG=F?range=6mo&interval=1d,,,2026-12-10T09:11:23+00:00
 COMEX_HG,2026-12-09,5.5785,USD/lb,yahoo,https://query1.finance.yahoo.com/v8/finance/chart/HG=F?range=6mo&interval=1d,,,2026-12-10T09:11:23+00:00
 COMEX_HG,2026-12-10,5.475,USD/lb,yahoo,https://query1.finance.yahoo.com/v8/finance/chart/HG=F?range=5d&interval=1d,,,2026-12-11T06:49:19+00:00
-COMEX_HG,2026-12-11,5.464,USD/lb,yahoo,https://query1.finance.yahoo.com/v8/finance/chart/HG=F?range=5d&interval=1d,,,2026-12-13T10:04:18+00:00
+COMEX_HG,2026-12-11,5.389,USD/lb,yahoo,https://query1.finance.yahoo.com/v8/finance/chart/HG=F?range=5d&interval=1d,,,2026-12-13T23:30:38+00:00
 LME_AL_3M,2026-01-02,3010.5,USD/t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Al_cash,,,2026-12-10T08:46:11+00:00
 LME_AL_3M,2026-01-05,3051.0,USD/t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Al_cash,,,2026-12-10T08:46:11+00:00
 LME_AL_3M,2026-01-06,3112.0,USD/t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Al_cash,,,2026-12-10T08:46:11+00:00
@@ -4504,3 +4505,4 @@ USDVND_VCB_SELL,2026-12-09,26140.0,VND/USD,vietcombank,https://www.vietcombank.c
 USDVND_VCB_SELL,2026-12-10,26180.0,VND/USD,vietcombank,https://www.vietcombank.com.vn/api/exchangerates?date=2026-12-10,,,2026-12-11T02:22:25+00:00
 USDVND_VCB_SELL,2026-12-11,26250.0,VND/USD,vietcombank,https://www.vietcombank.com.vn/api/exchangerates?date=2026-12-11,,,2026-12-12T08:17:44+00:00
 USDVND_VCB_SELL,2026-12-12,26250.0,VND/USD,vietcombank,https://www.vietcombank.com.vn/api/exchangerates?date=2026-12-12,,,2026-12-12T23:30:39+00:00
+USDVND_VCB_SELL,2026-12-13,26250.0,VND/USD,vietcombank,https://www.vietcombank.com.vn/api/exchangerates?date=2026-12-13,,,2026-12-13T23:30:38+00:00

@@ -1,6 +1,6 @@
 # Bằng chứng: giá vựa có đi theo giá thế giới không?
 
-Cập nhật: 2026-12-13 20:50 (giờ VN). Chỉ dùng giá thế giới có TRƯỚC ngày vựa báo giá.
+Cập nhật: 2026-12-14 06:30 (giờ VN). Chỉ dùng giá thế giới có TRƯỚC ngày vựa báo giá.
 Vựa đổi < 0.5% coi như không đổi; thế giới phải đổi ≥ 1% mới tính là cùng chiều.
 `?` = chưa có dữ liệu thế giới cho khoảng này (không đoán). "Trễ" = số ngày từ lúc thế giới đổi ≥ ngưỡng đến lúc vựa đổi giá, chỉ tính khi khớp chiều.
 Lưu ý: hai lần đổi giá sát nhau có thể dùng chung cửa sổ 14 ngày (một biến động thế giới bị đếm nhiều lần), nên tỉ lệ "14 ngày" dễ trông tốt hơn thực tế.
@@ -79,7 +79,7 @@ Lưu ý: hai lần đổi giá sát nhau có thể dùng chung cửa sổ 14 ng�
 | Từ | Đến | Giá vựa | Đổi | Thế giới | Đối chiếu | Khớp | TG 14 ngày | Khớp 14n | Trễ |
 |---|---|---|---|---|---|---|---|---|---|
 | 2026-12-10 | 2026-12-11 | 318 → 317 | → -0.3% | +0.4% | SHFE_CU:+0.1% COMEX_HG:-1.7% | - | - | - | - |
-| 2026-12-11 | 2026-12-12 | 317 → 317 | → +0.0% | -1.7% | SHFE_CU:-0.7% COMEX_HG:+0.1% | - | - | - | - |
+| 2026-12-11 | 2026-12-12 | 317 → 317 | → +0.0% | -1.7% | SHFE_CU:-0.7% COMEX_HG:-1.3% | - | - | - | - |
 
 ## Đồng phế
 
@@ -93,7 +93,7 @@ Lưu ý: hai lần đổi giá sát nhau có thể dùng chung cửa sổ 14 ng�
 
 | Từ | Đến | Giá vựa | Đổi | Thế giới | Đối chiếu | Khớp | TG 14 ngày | Khớp 14n | Trễ |
 |---|---|---|---|---|---|---|---|---|---|
-| 2026-12-10 | 2026-12-12 | 293 → 290 | ↓ -1.0% | -1.3% | SHFE_CU:-0.6% COMEX_HG:-1.6% | ✔ | -1.4% | ✔ | - |
+| 2026-12-10 | 2026-12-12 | 293 → 290 | ↓ -1.0% | -1.3% | SHFE_CU:-0.6% COMEX_HG:-3.0% | ✔ | -1.4% | ✔ | - |
 
 ## Sắt
 
