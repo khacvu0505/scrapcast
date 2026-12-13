@@ -1,5 +1,5 @@
 import { dm } from "@/lib/format";
-import { byOutlook, column, headline, lateHorizons, nextLook, sharedReason, type Column } from "@/lib/group-view";
+import { byOutlook, column, headline, lateHorizons, lookList, sharedReason, type Column } from "@/lib/group-view";
 import type { Group } from "@/lib/site-data";
 import { GroupDetail } from "./group-detail";
 import { OutlookBadge } from "./outlook-badge";
@@ -22,7 +22,7 @@ export function OutlookPanel({ groups, horizons, horizon, today, generatedAt, se
   const h = horizon;
   const madeAt = generatedAt.match(/\d{1,2}:\d{2}/)?.[0] ?? "";
   const head = headline(groups, h);
-  const look = nextLook(groups);
+  const looks = lookList(groups);
   const sorted = byOutlook(groups, h);
   const current = groups.find((g) => g.key === selected) ?? sorted[0];
 
@@ -33,8 +33,9 @@ export function OutlookPanel({ groups, horizons, horizon, today, generatedAt, se
           <h2 id="outlook-title" className="scroll-mt-16 text-xs font-semibold tracking-wide text-fg2">DỰ KIẾN GIÁ VỰA CÁC NGÀY TỚI</h2>
           <p className="mt-0.5 text-xs text-fg2">
             Lập <strong className="text-fg">{dm(today)}{madeAt && ` lúc ${madeAt}`}</strong> theo giá thế giới mới nhất.{" "}
-            {look ? (
-              <>Dự kiến này dùng được <strong className="text-fg">tới {look.when}</strong> — tới ngày đó hãy vào xem lại (hoặc sớm hơn nếu vựa báo giá mới).</>
+            {looks.length ? (
+              <><strong className="text-fg">Mỗi nhóm có dự kiến và ngày nên xem lại riêng</strong> — tới ngày đó hãy vào xem lại
+              (hoặc sớm hơn nếu vựa báo giá mới).</>
             ) : (
               <>Có thể đổi khi thế giới đổi thêm hoặc vựa báo giá mới.</>
             )}
@@ -57,14 +58,19 @@ export function OutlookPanel({ groups, horizons, horizon, today, generatedAt, se
           ))}.</>
         )}
       </p>
-      {look && (
-        <p className="mt-2 rounded-lg border border-accent px-3 py-2 text-sm">
-          <strong>Nên xem lại sớm nhất: {look.when}</strong> ({look.names.join(", ")}) — hoặc ngay khi vựa báo giá mới.
+      {looks.length > 0 && (
+        <div className="mt-2 rounded-lg border border-accent px-3 py-2 text-sm">
+          <strong>Nên xem lại</strong> <span className="text-fg2">(hoặc ngay khi vựa báo giá mới):</span>
+          <ul className="mt-0.5">
+            {looks.map((l) => (
+              <li key={`${l.day}|${l.when}`}>• <strong>{l.when}</strong> — {l.names.join(", ")}</li>
+            ))}
+          </ul>
           <span className="mt-0.5 block text-xs text-fg2">
             Cách tính: mỗi sáng 06:30 máy tự chạy lại với giá thế giới mới nhất và tốc độ giá thế giới từng nhóm trong dữ liệu đã lưu
-            (chưa tính ngày lễ) để chỉnh ngày này — thế giới nhích gần ngưỡng thì ngày sớm lên, thế giới vẫn đứng yên thì ngày lùi dần.
+            (chưa tính ngày lễ) để chỉnh từng ngày — thế giới nhích gần ngưỡng thì ngày sớm lên, thế giới vẫn đứng yên thì ngày lùi dần.
           </span>
-        </p>
+        </div>
       )}
 
       {SECTIONS.map(({ col, title, tone }) => {
@@ -93,6 +99,7 @@ export function OutlookPanel({ groups, horizons, horizon, today, generatedAt, se
                         <>{o.facts.world}{o.facts.fx && <span className="text-xs text-fg2"> · theo VND: {o.facts.fx}</span>}</>
                       )}
                       {o.gap && !saidAbove && <span className="block text-xs text-fg2">{o.gap}</span>}
+                      {o.expect && <span className="block text-xs">⏱ {o.expect}</span>}
                       {g.recheck && <span className="block text-xs">Nên xem lại: <strong>{g.recheck.when || g.recheck.text}</strong></span>}
                       {late.length > 0 && g.lag && (
                         <span className="block text-xs text-flat-fg">

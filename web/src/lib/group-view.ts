@@ -28,13 +28,19 @@ export function sharedReason(rows: { quiet?: string; gap?: string }[]): string {
   return n >= 2 ? best : "";
 }
 
-/** Earliest "Nên xem lại" morning over the groups (phase 16) and which groups it is for; null without dated suggestions. */
-export function nextLook(groups: Group[]): { day: string; when: string; names: string[] } | null {
-  const dated = groups.filter((g) => g.recheck?.day);
-  if (!dated.length) return null;
-  const day = dated.map((g) => g.recheck!.day!).sort()[0];
-  const first = dated.filter((g) => g.recheck!.day === day);
-  return { day, when: first[0].recheck!.when, names: first.map((g) => g.name) };
+/** Every "Nên xem lại" moment and the groups on it (each group has its own, user 13/12): dated mornings first, earliest
+ *  first; an undated one (Nhớt: after the next EIA number) keeps its own text and goes last. Groups without one are left out. */
+export function lookList(groups: Group[]): { day: string | null; when: string; names: string[] }[] {
+  const rows: { day: string | null; when: string; names: string[] }[] = [];
+  for (const g of groups) {
+    const r = g.recheck;
+    if (!r) continue;
+    const when = r.day ? r.when : r.text;
+    const row = rows.find((x) => x.day === r.day && x.when === when);
+    if (row) row.names.push(g.name);
+    else rows.push({ day: r.day, when, names: [g.name] });
+  }
+  return rows.sort((a, b) => (a.day ?? "9999") < (b.day ?? "9999") ? -1 : (a.day ?? "9999") > (b.day ?? "9999") ? 1 : 0);
 }
 
 /** Groups in outlook order for horizon h (stable: same rank keeps the config order). */

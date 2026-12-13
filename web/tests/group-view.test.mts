@@ -1,7 +1,7 @@
 // Run with: npm test
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { addDays, aheadDays, bandsIn, byColumn, clusterByGap, headline, lateHorizons, nextLook, quotesIn, sharedReason, staleTail, valueAt, visibleYRange, yRange } from "../src/lib/group-view.ts";
+import { addDays, aheadDays, bandsIn, byColumn, clusterByGap, headline, lateHorizons, lookList, quotesIn, sharedReason, staleTail, valueAt, visibleYRange, yRange } from "../src/lib/group-view.ts";
 import type { Bucket, Group, GroupOutlook, Point } from "../src/lib/site-data.ts";
 
 const out = (bucket: Bucket, extra: Partial<GroupOutlook> = {}): GroupOutlook => ({
@@ -38,13 +38,16 @@ test("shared reason: said once when ≥ 2 rows have the same reason + gap; rows 
   assert.equal(sharedReason([]), "");
 });
 
-test("next look: earliest dated 'Nên xem lại' morning and every group on it; undated (Nhớt/EIA) ignored", () => {
-  const g = (name: string, day: string | null, when = "") => ({ name, recheck: { day, when, text: when } }) as unknown as Group;
-  assert.deepEqual(nextLook([g("Bình", "2026-12-19", "sáng thứ Bảy 19/12"), g("Nhôm", "2026-12-17", "sáng thứ Năm 17/12"),
-    g("Nhớt", null), g("Đồng", "2026-12-17", "sáng thứ Năm 17/12")]),
-  { day: "2026-12-17", when: "sáng thứ Năm 17/12", names: ["Nhôm", "Đồng"] });
-  assert.equal(nextLook([g("Nhớt", null)]), null);
-  assert.equal(nextLook([{ name: "old" } as unknown as Group]), null);   // older data without recheck
+test("look list: every 'Nên xem lại' moment with its groups, earliest first, undated (Nhớt/EIA) last", () => {
+  const g = (name: string, day: string | null, when = "", text = when) => ({ name, recheck: { day, when, text } }) as unknown as Group;
+  const eia = "sau lần EIA ra số Brent tới";
+  assert.deepEqual(lookList([g("Bình", "2026-12-19", "sáng thứ Bảy 19/12", "sáng thứ Bảy 19/12 — đổi chậm"), g("Nhớt", null, "", eia),
+    g("Nhôm", "2026-12-17", "sáng thứ Năm 17/12"), g("Sắt", "2026-12-19", "sáng thứ Bảy 19/12"), g("Đồng", "2026-12-17", "sáng thứ Năm 17/12")]), [
+    { day: "2026-12-17", when: "sáng thứ Năm 17/12", names: ["Nhôm", "Đồng"] },
+    { day: "2026-12-19", when: "sáng thứ Bảy 19/12", names: ["Bình", "Sắt"] },
+    { day: null, when: eia, names: ["Nhớt"] },
+  ]);
+  assert.deepEqual(lookList([{ name: "old" } as unknown as Group]), []);   // older data without recheck
 });
 
 test("bands inside the period; one that starts earlier is only DRAWN from the start", () => {
