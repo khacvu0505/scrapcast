@@ -1,6 +1,6 @@
 # Phase 19 — "Thị trường hôm nay": 2 numbers + a 10-session mini chart instead of 5 % columns
 
-**Priority:** low–medium (readability) · **Status:** **code done 13/12, not pushed** (user approved; mobile: keep the table scrolling sideways) · **Effort:** ~1–1,5h · **Depends on:** —
+**Priority:** low–medium (readability) · **Status:** **done, pushed `175071f` 13/12** (user approved; mobile: keep the table scrolling sideways) · **Effort:** ~1–1,5h · **Depends on:** —
 User 13/12: the 5 columns "so với 1/3/5/7/10 phiên trước" are confusing ("đỏ nhiều phiên = liên tục giảm?" — not necessarily:
 Nhôm LME is red everywhere but fell on ONE day, 11/12; Nhôm SHFE fell steadily). Approved layout:
 

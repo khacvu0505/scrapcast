@@ -60,7 +60,7 @@ tính toán thì bấm Run workflow.
    Chiều 13/12 (push `160cfc6`): tin rõ hơn theo bản user duyệt — ký hiệu đầu dòng, nhóm ▲/▼ có giá vựa + dòng lý do
    ("thế giới −3,1% từ 05/12 · vựa thường theo sau 10–13 ngày → khoảng 21–24/12"), nhóm khác có "— xem lại dd/mm" riêng. Chi tiết `phase-17-telegram-outlook-change.md` (thay phase 03).
 
-**Trang Nguồn dữ liệu (13/12 chiều, CHƯA push):** bảng "Thị trường hôm nay" giải thích "phiên", cột "Dùng cho" (nguồn chính / đối chiếu),
+**Trang Nguồn dữ liệu (13/12 chiều, push `175071f`):** bảng "Thị trường hôm nay" giải thích "phiên", cột "Dùng cho" (nguồn chính / đối chiếu),
 chỉ còn "Phiên gần nhất" + "2 tuần" + biểu đồ 10 vạch (mỗi vạch 1 phiên; bấm dòng xem % từng ngày) — user thấy 5 cột "N phiên" khó hiểu.
 `phase-19-market-table-sparkline.md`. Cột mới chỉ hiện sau lượt chạy dữ liệu kế tiếp.
 
