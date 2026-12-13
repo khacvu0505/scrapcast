@@ -84,6 +84,7 @@ export interface MarketRow {
   moves: Record<string, number | null>; // % over the last N data points; null = unknown (gap)
   fx_included: boolean;
   used_for?: { main: string[]; check: string[] }; // groups using it as main driver / only to cross-check (absent in older data)
+  daily?: { day: string; pct: number | null }[]; // phase 19: last 10 sessions, oldest first, each vs the one before (VND)
 }
 
 /** Another yard's quotes for the same item (phase 15): comparison only, never mixed into our yard's series. */

@@ -56,6 +56,9 @@ def _intervals(ev: evidence_report.ItemEvidence) -> list[dict]:
             for i in ev.intervals]
 
 
+DAILY_SESSIONS = 10          # phase 19: mini chart on the sources page
+
+
 def used_for(key: str) -> dict[str, list[str]]:
     """Which item groups use this world series: as their main driver, or only to cross-check (config.ITEM_DRIVERS)."""
     main, check = [], []
@@ -87,8 +90,14 @@ def _market(world: dict, rows: dict) -> list[dict]:
                         chained=key.startswith("SHFE_"), fx_rows=rows)
             moves[str(n)] = None if m.pct is None else round(m.pct, 2)
             fx_all = fx_all and (m.pct is None or m.fx_included)
+        # phase 19: each of the last DAILY_SESSIONS sessions vs the one before (same rule as moves; gap -> None)
+        daily = []
+        for i in range(max(1, len(raw) - DAILY_SESSIONS), len(raw)):
+            m = wm.move(raw, after(raw[i - 1].day), after(raw[i].day), chained=key.startswith("SHFE_"), fx_rows=rows)
+            daily.append({"day": raw[i].day, "pct": None if m.pct is None else round(m.pct, 2)})
         out.append({"key": key, "label": s["label"], "unit": raw[-1].unit, "day": raw[-1].day,
-                    "value": raw[-1].value, "moves": moves, "fx_included": fx_all, "used_for": used_for(key)})
+                    "value": raw[-1].value, "moves": moves, "fx_included": fx_all, "used_for": used_for(key),
+                    "daily": daily})
     return out
 
 

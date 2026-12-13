@@ -72,6 +72,9 @@ def test_market_moves_and_logged_signals_with_outcomes(tmp_path):
     m = data["market"][0]
     assert m["key"] == "LME_AL_3M" and m["value"] == 119.0 and m["moves"]["3"] == round((119 / 116 - 1) * 100, 2)
     assert data["horizons"] == [1, 3, 5, 7, 10]
+    # phase 19: the last 10 sessions, oldest first, each vs the session before
+    assert [d["day"] for d in m["daily"]] == [f"2026-12-{d:02d}" for d in range(10, 20)]
+    assert m["daily"][0]["pct"] == round((110 / 109 - 1) * 100, 2) and m["daily"][-1]["pct"] == round((119 / 118 - 1) * 100, 2)
     nhom = data["items"][0]
     assert nhom["signals"][0]["outcomes"]["3"]["correct"] is True
     assert nhom["horizon_scores"]["3"]["signal_hits"] == 1
@@ -86,6 +89,9 @@ def test_market_shfe_gap_is_unknown_not_a_wrong_number(tmp_path):
     data = web_data.build({"Nhôm": [("2026-12-05", 50.0)]}, [], rows, tmp_path / "l.csv", NOW, tmp_path / "s.csv")
     m = next(r for r in data["market"] if r["key"] == "SHFE_AL")
     assert m["moves"]["3"] is None                                           # spans the gap: unknown, not +x%
+    # daily: the session after the gap is unknown; the others are real (SHFE chained within the contract)
+    assert [(d["day"], d["pct"]) for d in m["daily"]] == [("2026-12-02", 1.0), ("2026-12-04", None),
+                                                          ("2026-12-07", round((106 / 105 - 1) * 100, 2))]
 
 
 def test_written_json_round_trips(tmp_path):
