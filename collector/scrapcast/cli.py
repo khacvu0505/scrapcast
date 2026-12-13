@@ -40,6 +40,17 @@ def cmd_site(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_alert(args: argparse.Namespace) -> int:
+    """Telegram message when a group's outlook changed (phase 17). Never fails the run: problems are printed."""
+    import os
+
+    from scrapcast import alert
+    for msg in alert.run(web_data.WEB_DATA_FILE, os.environ.get("TELEGRAM_BOT_TOKEN"),
+                         os.environ.get("TELEGRAM_CHAT_ID"), dry_run=args.dry_run):
+        print(msg)
+    return 0
+
+
 def cmd_report(args: argparse.Namespace) -> int:
     prices, problems = _yard_prices(args)
     evidence = evidence_report.build_all(yard_sheet_reader.daily_series(prices), store.load_rows())
@@ -93,6 +104,9 @@ def main(argv: list[str] | None = None) -> int:
     p_site.add_argument("--record-signals", action="store_true",
                         help="also log today's signals in data/signals.csv (daily data job only)")
     p_site.set_defaults(func=cmd_site)
+    p_alert = sub.add_parser("alert", help="Telegram message when a group's outlook changed (reads data/site-data.json)")
+    p_alert.add_argument("--dry-run", action="store_true", help="print the message, send and log nothing")
+    p_alert.set_defaults(func=cmd_alert)
     p_back = sub.add_parser("backfill", help="one-off: fill past SHFE days, final Vietcombank rates and Yahoo Brent (BZ=F)")
     p_back.add_argument("--from", dest="from_date", required=True, help="first day, YYYY-MM-DD")
     p_back.set_defaults(func=cmd_backfill)

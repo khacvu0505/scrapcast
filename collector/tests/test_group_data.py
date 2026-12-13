@@ -203,6 +203,7 @@ def test_outlook_says_it_is_measured_from_the_last_change():
     assert o["bucket"] == "down"
     assert o["facts"]["world"] == "Nhôm LME ↓ 3,1% từ 05/12"
     assert o["expect"] == "vựa có thể đổi khoảng 22/12–25/12 (độ trễ đo từ 2 lần)"
+    assert o["expect_days"] == ["2026-12-22", "2026-12-25"]
     assert o["why"].startswith("Nhôm LME giảm 3,1% từ lúc vựa đổi giá Nhôm 05/12. Vựa thường đổi sau 10–13 ngày → "
                                "vựa có thể đổi khoảng 22/12–25/12 (độ trễ đo từ 2 lần).")
 

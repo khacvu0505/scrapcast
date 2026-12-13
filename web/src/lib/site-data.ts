@@ -142,6 +142,7 @@ export interface GroupOutlook {
   why: string;
   quiet: string; // reason, only for quiet / unknown
   gap?: string; // phase 16: "còn 0,3% nữa là ↓ giảm" — empty when unknown or already a ↑/↓ call (absent in older data)
+  expect_days?: [string, string] | null; // phase 17: same range as data (Telegram text)
   expect?: string; // phase 18: "vựa có thể đổi khoảng 21/12–24/12 (độ trễ đo từ 2 lần)" — only with a ↑/↓ call and a measured lag
   facts: { world: string; fx: string; lag: string; hist: string }; // fx: "USD −1,6% · tỷ giá +0,2%" or ""
 }

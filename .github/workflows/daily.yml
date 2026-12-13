@@ -57,6 +57,14 @@ jobs:
         working-directory: collector
         run: python -m scrapcast.cli site --record-signals
 
+      - name: Telegram message when a group's outlook changed (phase 17; skipped without the 2 secrets)
+        working-directory: collector
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python -m scrapcast.cli alert
+
       - name: Save data in the repo
         run: |
           git config user.name "github-actions[bot]"

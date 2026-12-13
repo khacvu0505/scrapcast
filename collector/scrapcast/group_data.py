@@ -105,14 +105,21 @@ def base_phrase(since: dict, last_day: str, item: str = "") -> str:
     return f"lúc vựa báo giá{it} {dm(day)}"
 
 
-def expect_range(since: dict, lag: dict | None) -> str:
-    """'vựa có thể đổi khoảng 15/12–18/12 (độ trễ đo từ 2 lần)' = the day the world first passed ±2% since the base
-    + the shortest / longest measured lag. Empty without a cross day or a measured lag (never invented)."""
+def expect_days(since: dict, lag: dict | None) -> list[str] | None:
+    """[first, last] day the yard may follow = the day the world first passed ±2% since the base + the shortest /
+    longest measured lag. None without a cross day or a measured lag (never invented)."""
     cross = since.get("cross_day")
     if not cross or not lag:
+        return None
+    return [(date.fromisoformat(cross) + timedelta(days=lag[k])).isoformat() for k in ("min", "max")]
+
+
+def expect_range(since: dict, lag: dict | None) -> str:
+    """'vựa có thể đổi khoảng 15/12–18/12 (độ trễ đo từ 2 lần)' (see expect_days). Empty when unknown."""
+    days = expect_days(since, lag)
+    if not days:
         return ""
-    d0 = (date.fromisoformat(cross) + timedelta(days=lag["min"])).isoformat()
-    d1 = (date.fromisoformat(cross) + timedelta(days=lag["max"])).isoformat()
+    d0, d1 = days
     n = f" (độ trễ đo từ {lag['n']} lần)" if lag.get("n") else ""
     span = dm(d0) if d0 == d1 else f"{dm(d0)}–{dm(d1)}"
     return f"vựa có thể đổi khoảng {span}{n}"
@@ -250,7 +257,7 @@ def outlook(main: dict, label: str, h: int, today: str, ccy: str = "USD", strong
              "hist": f"cùng chiều {hits}/{n_win}" if n_win else "chưa có"}
     lv = level(p, strong)
     out = {"dir": 0, "facts": facts, "note": "", "short": "", "quiet": "", "level": lv, "level_label": LEVEL_LABELS[lv],
-           "level_note": level_note(p, strong, label), "gap": threshold_gap(p, last, since), "expect": ""}
+           "level_note": level_note(p, strong, label), "gap": threshold_gap(p, last, since), "expect": "", "expect_days": None}
     if p is None or abs(p) < config.LEAN_PCT:
         reason = _quiet_reason(since, last, today, label, main["driver"])
         why = (f"Vựa vừa {'đổi' if since.get('base_kind') == 'change' else 'báo'} giá {main['item']} hôm nay ({dm(base)}), chưa có gì để so."
@@ -262,6 +269,7 @@ def outlook(main: dict, label: str, h: int, today: str, ccy: str = "USD", strong
     vnd_txt = f" theo VND ({note})" if note else ""
     expect = expect_range(since, lag) if abs(p) >= config.ALERT_THRESHOLD_PCT else ""
     out["expect"] = expect
+    out["expect_days"] = expect_days(since, lag) if expect else None
     base = f"{label} {word} {num(abs(p))}%{vnd_txt} từ {base_phrase(since, last, main['item'])}."
     lag_txt = (f" Vựa thường đổi sau {lag['min']}–{lag['max']} ngày" + (f" → {expect}." if expect else ".")) if lag \
         else " Chưa biết vựa thường chậm bao lâu."

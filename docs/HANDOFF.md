@@ -57,6 +57,10 @@ Máy Mac đã `npm ci` lại (thiếu `chartjs-plugin-zoom`).
 **Phase 18 (13/12, code xong, CHƯA push) — đo % thế giới từ lần vựa ĐỔI giá, tối đa 14 ngày** (user chọn B; "đợi thêm data thì chỉnh sau"):
 lần báo giá lặp lại cùng giá không còn đặt lại mốc. Nhôm 13/12: ▼ −3,1% từ 05/12 (trước: 0% "Đứng yên"), "vựa có thể đổi khoảng 21/12–24/12".
 Backtest: trang đúng 27/89 → 36/89 (lợi chủ yếu ở Nhớt). `signals.csv` thêm cột `base_day`. Chi tiết: `phase-18-lag-aware-base.md`.
+**Phase 17 Telegram (13/12, code xong, CHƯA push):** nhắn riêng user, chỉ khi nhóm đổi trạng thái (tăng/giảm ±2% ↔ đứng yên, "?" bỏ qua)
++ tóm tắt sáng thứ Hai; tin ngắn (user 13/12). `cli.py alert [--dry-run]`, bước mới trong `daily.yml`, log `data/alerts.csv`.
+Chờ user: tạo bot @BotFather + secrets `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` → Run workflow → tin "✅ ScrapCast đã bật".
+Chi tiết: `phase-17-telegram-outlook-change.md` (thay phase 03).
 
 ## Trạng thái (2026-12-12)
 
