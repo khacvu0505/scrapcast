@@ -320,6 +320,8 @@ trên cùng các lần; ghi lại mọi thay đổi (ngày, lý do, số liệu 
 
 - (13/12) **Mốc đo % thế giới = lần vựa ĐỔI giá gần nhất, tối đa 14 ngày** (phase 18) — không phải lần báo giá cuối. Chỉnh lại khi có thêm dữ liệu.
 - (13/12) **Telegram**: nhắn riêng user; chỉ khi nhóm đổi trạng thái (±2%) + tóm tắt sáng thứ Hai; tin ngắn; không nhắc vào ngày "Nên xem lại".
+- (13/12) **Giá Hoàng Huân**: chỉ thêm vào Sheet khi CÓ mặt hàng đổi giá so với lần lưu cuối của Hoàng Huân (giá y nguyên thì bỏ qua —
+  chỉ để so sánh, không ảnh hưởng dự kiến). Bảng 13/12 y hệt 10/12 → không thêm. Map như phase 15 (Xingfa giữa khoảng, Bố, Bình tải/Honda).
 - (13/12) Ô DỰ KIẾN: mỗi nhóm có dự kiến + ngày Nên xem lại riêng (không có "một dự kiến chung"); 06:30 chỉ là cách máy tính lại.
 
 ## Kiến trúc

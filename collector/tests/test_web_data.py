@@ -101,3 +101,11 @@ def test_other_yards_are_shown_against_their_own_previous_quote():
     assert web_data._others("Nhôm", others) == [] and web_data._others("Nhôm", None) == []
     one = web_data._others("Bình Honda", {"Hoàng Huân": {"Bình Honda": [("2026-12-10", 21.0)]}})[0]
     assert one["prev_price"] is None and one["change_pct"] is None
+
+
+def test_market_row_says_which_group_uses_the_series():
+    # sources page: "Dùng cho" column (main driver vs cross-check only), from config — nothing hard-coded on the web
+    assert web_data.used_for("LME_AL_3M") == {"main": ["Nhôm các loại"], "check": []}
+    assert web_data.used_for("COMEX_HG") == {"main": [], "check": ["Đồng"]}
+    assert web_data.used_for("SHFE_HC") == {"main": [], "check": ["Sắt"]}
+    assert web_data.used_for("BRENT_YAHOO") == {"main": [], "check": []}
