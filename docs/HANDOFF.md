@@ -48,6 +48,11 @@ Repo trên máy nằm ở `~/Documents/scrapcast` (không phải `~/Documents/Mi
 `currentTradingPeriod` (hết 04:59 UTC thứ Bảy) nên bar thứ Sáu bị coi là "đang mở" và bị bỏ. `yahoo_comex.parse` giờ nhận `now`
 (mặc định đồng hồ thật): chỉ bỏ bar khi kỳ chưa hết tại lúc lấy. Test mới + fixture `yahoo_hg_weekend.json`; 162 test ✓.
 COMEX_HG/ALI là nguồn đối chiếu cho Đồng/Nhôm (`config.py`); BZ=F chỉ lưu dữ liệu.
+**Web 13/12 (CHƯA push):** (1) đầu ô DỰ KIẾN nói "dùng được tới <ngày Nên xem lại>"; 06:30 chỉ còn ở dòng "Cách tính".
+(2) Chart nhóm: đường thế giới dừng ở phiên cuối (cuối tuần không có giá) → thêm nét gạch mờ cùng giá tới hôm nay, tooltip
+"chưa có phiên mới … vẫn là giá phiên dd/mm" (`group-view.staleTail`); vùng "các ngày tới" kéo tới ngày Nên xem lại của nhóm +1,
+không có thì bằng độ dài khung, tối đa 10 (`group-view.aheadDays`). Test web 20/20, lint, tsc, build ✓; đã chụp kiểm tra khung 3/7 ngày.
+Máy Mac đã `npm ci` lại (thiếu `chartjs-plugin-zoom`).
 
 ## Trạng thái (2026-12-12)
 

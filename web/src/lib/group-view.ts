@@ -101,6 +101,27 @@ export function quotesIn(yard: Point[], start: string, end: string): Quote[] {
   ];
 }
 
+const daysBetween = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 86_400_000);
+
+/** How many "coming days" the chart shows after `end`: up to this group's "Nên xem lại" day (+1 so that day is not
+ *  on the edge); without one, as long as the period itself (3-day view → 3); never more than `cap`, at least 1. */
+export function aheadDays(start: string, end: string, recheckDay: string | null | undefined, cap: number): number {
+  const n = recheckDay && recheckDay > end ? daysBetween(end, recheckDay) + 1 : daysBetween(start, end);
+  return Math.max(1, Math.min(n, cap));
+}
+
+/** The world series has no point for `end` (exchange closed, or the number is not out yet): the stretch from its last
+ *  point up to `end`, at that same value — drawn dashed, it adds no new number. Null when the series is up to date. */
+export function staleTail(points: Point[], start: string, end: string): { from: string; to: string; y: number } | null {
+  let last: Point | null = null;
+  for (const p of points) {
+    if (p[0] > end) break;
+    last = p;
+  }
+  if (!last || last[0] >= end) return null;
+  return { from: last[0] < start ? start : last[0], to: end, y: last[1] };
+}
+
 /** Last value on or before `day`. */
 export function valueAt(points: Point[], day: string): number | null {
   let v: number | null = null;

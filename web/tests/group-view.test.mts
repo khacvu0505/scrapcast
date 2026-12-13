@@ -1,7 +1,7 @@
 // Run with: npm test
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { addDays, bandsIn, byColumn, clusterByGap, headline, lateHorizons, nextLook, quotesIn, sharedReason, valueAt, visibleYRange, yRange } from "../src/lib/group-view.ts";
+import { addDays, aheadDays, bandsIn, byColumn, clusterByGap, headline, lateHorizons, nextLook, quotesIn, sharedReason, staleTail, valueAt, visibleYRange, yRange } from "../src/lib/group-view.ts";
 import type { Bucket, Group, GroupOutlook, Point } from "../src/lib/site-data.ts";
 
 const out = (bucket: Bucket, extra: Partial<GroupOutlook> = {}): GroupOutlook => ({
@@ -91,4 +91,21 @@ test("zoomed y range uses only the visible part of the line (+ the point it ente
   const r = visibleYRange(pts, 15, 30)!;                 // sees 2000 (entry), 2010, 2020 — not 3000
   assert.ok(r.max < 3000 && r.min <= 2000 * 0.97);
   assert.equal(visibleYRange([], 0, 1), null);
+});
+
+test("aheadDays: up to the group's recheck day (+1), else the period length, capped", () => {
+  assert.equal(aheadDays("2026-12-06", "2026-12-13", "2026-12-17", 10), 5);      // 14..17 + 1 spare day
+  assert.equal(aheadDays("2026-12-10", "2026-12-13", null, 10), 3);              // 3-day view, no recheck day
+  assert.equal(aheadDays("2026-01-01", "2026-12-13", undefined, 10), 10);        // long view: capped
+  assert.equal(aheadDays("2026-12-06", "2026-12-13", "2027-01-30", 10), 10);     // far recheck day: capped
+  assert.equal(aheadDays("2026-12-06", "2026-12-13", "2026-12-13", 10), 7);      // recheck not after end: period length
+});
+
+test("staleTail: flat stretch from the last world point to the period end (weekend), none when up to date", () => {
+  const pts: Point[] = [["2026-12-10", 2800], ["2026-12-11", 2757]];
+  assert.deepEqual(staleTail(pts, "2026-12-06", "2026-12-13"), { from: "2026-12-11", to: "2026-12-13", y: 2757 });
+  assert.equal(staleTail(pts, "2026-12-06", "2026-12-11"), null);
+  assert.deepEqual(staleTail(pts, "2026-12-12", "2026-12-13"), { from: "2026-12-12", to: "2026-12-13", y: 2757 });   // no point inside the period
+  assert.equal(staleTail([], "2026-12-06", "2026-12-13"), null);
+  assert.equal(staleTail([["2026-12-14", 1]], "2026-12-06", "2026-12-13"), null);   // only later points: nothing to carry
 });
