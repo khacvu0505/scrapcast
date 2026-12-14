@@ -113,3 +113,32 @@ def test_latest_value_in_vnd_when_fx_exists_and_skipped_rows_only_counted(tmp_pa
 def test_unit_for_oil_is_litre(tmp_path):
     card = site_data.build({"Nhớt": [("2026-12-10", 11.7)]}, [], {}, tmp_path / "l.csv", NOW)["items"][0]
     assert card["unit"] == "nghìn đ/lít"
+
+
+# ---- phase 18: base day = last yard price change, max BASE_MAX_DAYS (14) back ----
+def test_base_day_skips_repeat_quotes_back_to_the_last_change():
+    yard = [("2026-11-30", 51.0), ("2026-12-05", 53.0), ("2026-12-11", 53.0), ("2026-12-12", 53.0)]
+    assert site_data.base_day(yard, "2026-12-13") == ("2026-12-05", "change")
+
+
+def test_base_day_noise_under_half_percent_is_not_a_change():
+    yard = [("2026-12-01", 50.0), ("2026-12-05", 53.0), ("2026-12-08", 53.2), ("2026-12-10", 53.0)]
+    assert site_data.base_day(yard, "2026-12-13") == ("2026-12-05", "change")
+
+
+def test_base_day_last_quote_is_the_change():
+    yard = [("2026-12-05", 53.0), ("2026-12-12", 52.0)]
+    assert site_data.base_day(yard, "2026-12-13") == ("2026-12-12", "change")
+    assert site_data.base_day(yard, "2026-12-12") == ("2026-12-12", "change")   # quoted today
+
+
+def test_base_day_never_changed_is_the_first_quote():
+    yard = [("2026-12-05", 21.5), ("2026-12-10", 21.5), ("2026-12-12", 21.5)]
+    assert site_data.base_day(yard, "2026-12-13") == ("2026-12-05", "first")
+    assert site_data.base_day([("2026-12-12", 8.0)], "2026-12-13") == ("2026-12-12", "first")
+
+
+def test_base_day_capped_14_days_back():
+    yard = [("2026-11-01", 50.0), ("2026-11-20", 53.0), ("2026-12-12", 53.0)]
+    assert site_data.base_day(yard, "2026-12-13") == ("2026-11-29", "cap")
+    assert site_data.base_day(yard, "2026-12-04") == ("2026-11-20", "change")   # exactly 14 days back: not capped

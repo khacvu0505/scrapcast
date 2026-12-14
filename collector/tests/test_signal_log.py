@@ -76,3 +76,13 @@ def test_signal_compared_with_baseline_on_the_same_episodes():
     assert (s["signals"], s["signal_hits"], s["signal_baseline"]) == (1, 1, 0)
     assert (s["n"], s["correct"], s["baseline"]) == (1, 1, 0)             # 12-07 has no new quote within 5 days
     assert s["no_quote"] == 1
+
+
+def test_record_writes_the_base_day(tmp_path):
+    # phase 18: the row says what the world move was measured from (old rows: empty)
+    path = tmp_path / "signals.csv"
+    it = item("Nhôm", -3.1, -1, price=53.0, last_day="2026-12-12")
+    it["since_last"]["base_day"] = "2026-12-05"
+    sl.record([it], "2026-12-13", path)
+    r = sl.load(path)[0]
+    assert r["last_yard_day"] == "2026-12-12" and r["base_day"] == "2026-12-05"

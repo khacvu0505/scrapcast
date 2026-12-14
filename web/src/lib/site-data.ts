@@ -83,6 +83,8 @@ export interface MarketRow {
   value: number;
   moves: Record<string, number | null>; // % over the last N data points; null = unknown (gap)
   fx_included: boolean;
+  used_for?: { main: string[]; check: string[] }; // groups using it as main driver / only to cross-check (absent in older data)
+  daily?: { day: string; pct: number | null }[]; // phase 19: last 10 sessions, oldest first, each vs the one before (VND)
 }
 
 /** Another yard's quotes for the same item (phase 15): comparison only, never mixed into our yard's series. */
@@ -141,6 +143,9 @@ export interface GroupOutlook {
   note: string;
   why: string;
   quiet: string; // reason, only for quiet / unknown
+  gap?: string; // phase 16: "còn 0,3% nữa là ↓ giảm" — empty when unknown or already a ↑/↓ call (absent in older data)
+  expect_days?: [string, string] | null; // phase 17: same range as data (Telegram text)
+  expect?: string; // phase 18: "vựa có thể đổi khoảng 21/12–24/12 (độ trễ đo từ 2 lần)" — only with a ↑/↓ call and a measured lag
   facts: { world: string; fx: string; lag: string; hist: string }; // fx: "USD −1,6% · tỷ giá +0,2%" or ""
 }
 
@@ -203,7 +208,8 @@ export interface GroupItemRow {
 /** The call the page showed one morning (main item): world move vs the mốc in force that day. */
 export interface HistoryCall {
   day: string;
-  base_day: string; // mốc = last quote before that morning
+  base_day: string; // mốc = where the world move is measured from (phase 18: last price change, max 14 days back)
+  base_kind?: "change" | "first" | "cap";
   base_price: number;
   pct: number | null; // VND
   src: number | null; // same move in USD / CNY
@@ -246,8 +252,9 @@ export interface GroupHistory {
   summary: Record<string, HistorySummary>;
   waiting: Record<string, HistoryWaiting | null>;
   recent: {
-    base: { day: string; value: number } | null; // mốc session = last session before the last quote
-    quote_day: string;
+    base: { day: string; value: number } | null; // mốc session = last session before the base day
+    quote_day: string; // phase 18: the base day (last price change, max 14 days back); before: the last quote
+    base_text?: string; // phase 18: "lúc vựa đổi giá 05/12" / "29/11, 14 ngày trước"
     points: { day: string; value: number; pct: number | null; base: boolean }[];
   };
   logged_from: string | null;
@@ -263,13 +270,18 @@ export interface Group {
   main_slug: string;
   unit: string;
   since: {
-    pct: number | null; fx_included: boolean; reason: string; day: string;
+    pct: number | null; fx_included: boolean; reason: string; day: string; // day = base day (phase 18)
     pct_src: number | null; fx_pct: number | null; fx_note: string; // fx_note: "USD −1,1% · tỷ giá −0,4%" or ""
+    // phase 18: measured from the last price CHANGE (max 14 days back), not from the last quote
+    kind?: "change" | "first" | "cap" | null; last_quote?: string; text?: string; // text: "lúc vựa đổi giá 05/12"
   };
   outlook: Record<string, GroupOutlook>; // key = horizon in days
   lag: { median: number; min: number; max: number } | null;
   match: [number, number];
   trust: { n: number; target: number; level: string };
+  /** phase 16 "Nên xem lại": day = ISO morning or null (Nhớt: after the next EIA release); when = "sáng thứ Năm 17/12"
+   *  or ""; text = when + why. Absent in older data. */
+  recheck?: { day: string | null; when: string; text: string };
   track: Record<string, HorizonScore>;
   bands: Band[];
   items: GroupItemRow[];

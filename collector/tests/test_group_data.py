@@ -51,7 +51,7 @@ def test_outlook_buckets(pct, lag, h, bucket):
 def test_outlook_texts_say_why():
     lag = {"min": 10, "max": 13, "median": 11.5}
     o = gd.outlook(card("Nhôm", [("2026-12-05", 53)], pct=-2.4, lag=lag, win=(2, 3)), "Nhôm LME", 3, TODAY)
-    assert o["why"] == ("Nhôm LME giảm 2,4% từ lần vựa báo giá Nhôm 05/12. Vựa thường đổi sau 10–13 ngày. "
+    assert o["why"] == ("Nhôm LME giảm 2,4% từ lúc vựa báo giá Nhôm 05/12. Vựa thường đổi sau 10–13 ngày. "
                         "Trước đây đi cùng chiều thế giới 2/3 lần. 3 ngày có thể chưa đủ.")
     assert o["facts"] == {"world": "Nhôm LME ↓ 2,4% từ 05/12", "fx": "", "lag": "10–13 ngày", "hist": "cùng chiều 2/3"}
     # with the USD / FX split: the why sentence says what part is the exchange rate
@@ -59,13 +59,13 @@ def test_outlook_texts_say_why():
     c["since_last"].update(pct_src=-1.6, fx_pct=0.2)
     o = gd.outlook(c, "Nhôm LME", 3, TODAY, "USD")
     assert o["facts"]["fx"] == "USD −1,6% · tỷ giá +0,2%"
-    assert o["why"].startswith("Nhôm LME giảm 1,4% theo VND (USD −1,6% · tỷ giá +0,2%) từ lần vựa báo giá Nhôm 05/12.")
+    assert o["why"].startswith("Nhôm LME giảm 1,4% theo VND (USD −1,6% · tỷ giá +0,2%) từ lúc vựa báo giá Nhôm 05/12.")
     fresh = gd.outlook(card("Sắt", [(TODAY, 8.1)], pct=0.0, reason="không có phiên giao dịch nào ở giữa"),
                        "Thép SHFE", 3, TODAY)
     assert fresh["quiet"] == "vựa vừa báo giá hôm nay (11/12)"
     oil = gd.outlook(card("Nhớt", [("2026-12-09", 12)], pct=None, driver="BRENT_FRED",
                           reason="không có dữ liệu thế giới mới trong ngày thường (collector gap?)"), "Dầu Brent", 3, TODAY)
-    assert oil["quiet"] == "chưa đo được: chưa có phiên Dầu Brent nào sau lần vựa báo giá 09/12 (EIA ra số theo tuần)"
+    assert oil["quiet"] == "chưa đo được: chưa có phiên Dầu Brent nào sau lúc vựa báo giá 09/12 (EIA ra số theo tuần)"
 
 
 def test_yard_index_uses_median_of_items_requoted_that_day():
@@ -125,6 +125,57 @@ def test_bands_classify_each_interval():
         ["same", "opp", "flat", "unknown", "yard_flat"]
 
 
+FLAT_GAP = "giá thế giới cần đổi 2% (tăng hoặc giảm) so với lúc vựa báo giá 05/12 mới có dự kiến tăng/giảm"
+
+
+@pytest.mark.parametrize("pct,text", [
+    (-1.7, "còn 0,3% nữa là ↓ giảm (so với lúc vựa báo giá 05/12)"), (0.4, "còn 1,6% nữa là ↑ tăng (so với lúc vựa báo giá 05/12)"),
+    (0.0, FLAT_GAP), (0.04, FLAT_GAP), (-1.97, "chỉ còn dưới 0,1% nữa là ↓ giảm (so với lúc vựa báo giá 05/12)"),
+    (-2.0, ""), (2.6, ""), (None, "")])
+def test_threshold_gap(pct, text):
+    # phase 16: "how far from a ↑/↓ call" so the user knows whether to look again soon; says what it is measured from
+    assert gd.threshold_gap(pct, "2026-12-05") == text
+    o = gd.outlook(card("Nhôm", [("2026-12-05", 53)], pct=pct, reason="" if pct is not None else "x"), "Nhôm LME", 3, TODAY)
+    assert o["gap"] == text
+
+
+def test_check_morning_skips_sunday_and_monday():
+    # the bot reads the previous weekday's session: new data only on Tue–Sat mornings
+    assert gd.check_morning("2026-12-12") == "2026-12-15"        # Sat -> Tue
+    assert gd.check_morning("2026-12-14") == "2026-12-15"        # Mon -> Tue
+    assert gd.check_morning("2026-12-18") == "2026-12-19"        # Fri -> Sat
+    assert gd.check_morning("2026-12-12", 3) == "2026-12-17"     # Tue, Wed, Thu
+
+
+def _series(step_pct: float, n: int = 100) -> list[list]:
+    pts, v = [], 100.0
+    for i in range(n):
+        pts.append([f"d{i:03d}", v])
+        v *= 1 + step_pct / 100
+    return pts
+
+
+def test_sessions_needed_follows_how_fast_the_series_moves():
+    assert gd.sessions_needed(_series(2.5), 2.0) == (1, True)      # every session moves 2,5%
+    assert gd.sessions_needed(_series(0.7), 2.0) == (3, True)      # 0,7% a session: 3 sessions ≈ 2,1%
+    assert gd.sessions_needed(_series(0.1), 2.0) == (5, False)     # never reaches 2% within a week
+    assert gd.sessions_needed(_series(0.7, 10), 2.0) == (1, True)  # too little history: look soon
+
+
+def test_recheck_texts():
+    slow, mid = _series(0.1), _series(0.7)
+    assert gd.recheck(0.0, "LME_AL_3M", mid, "2026-12-12") == {
+        "day": "2026-12-17", "when": "sáng thứ Năm 17/12", "text": "sáng thứ Năm 17/12 — thường cần khoảng 3 phiên thế giới mới đổi thêm 2%"}
+    assert gd.recheck(0.0, "LME_PB_3M", slow, "2026-12-12") == {
+        "day": "2026-12-19", "when": "sáng thứ Bảy 19/12", "text": "sáng thứ Bảy 19/12 — giá thế giới này đổi chậm, ít khi đủ 2% trong 5 phiên"}
+    assert gd.recheck(-1.7, "LME_AL_3M", slow, "2026-12-12")["text"] == "sáng thứ Ba 15/12 — đã sát ngưỡng 2%"
+    assert gd.recheck(2.4, "LME_AL_3M", slow, "2026-12-15")["text"] == "sáng thứ Tư 16/12 — đang có tín hiệu, nên xem mỗi sáng"
+    assert gd.recheck(None, "LME_AL_3M", mid, "2026-12-12")["text"] == "sáng thứ Ba 15/12 (đang thiếu giá thế giới)"
+    assert gd.recheck(0.5, "BRENT_FRED", mid, "2026-12-12") == {
+        "day": None, "when": "", "text": "sau lần EIA ra số Brent tới (theo tuần, thường giữa tuần)"}
+    assert gd.recheck(1.6, "LME_AL_3M", _series(0.5), "2026-12-12")["day"] == "2026-12-15"   # gap 0,4% but already ≥ 1%
+
+
 def test_collector_gap_is_not_reworded_as_normal_for_metals():
     gap = "không có dữ liệu thế giới mới trong ngày thường (collector gap?)"
     o = gd.outlook(card("Nhôm", [("2026-12-05", 53)], pct=None, reason=gap), "Nhôm LME", 3, TODAY)
@@ -137,3 +188,46 @@ def test_flat_world_move_has_a_flat_arrow():
     assert o["facts"]["world"] == "Nhôm LME → 0% từ 11/12" and o["label"] == "→ Đứng yên"
     up = gd.outlook(card("Nhôm", [("2026-12-05", 53)], pct=0.3), "Nhôm LME", 1, TODAY)
     assert up["facts"]["world"] == "Nhôm LME ↑ 0,3% từ 05/12"
+
+
+# ---- phase 18: measured from the last price CHANGE (max 14 days back), lag range ----
+def _c18(pct, kind, base, cross=None, lag=None, yard=(("2026-11-30", 51), ("2026-12-05", 53), ("2026-12-12", 53))):
+    c = card("Nhôm", list(yard), pct=pct, lag=lag)
+    c["since_last"].update(base_day=base, base_kind=kind, cross_day=cross)
+    return c
+
+
+def test_outlook_says_it_is_measured_from_the_last_change():
+    lag = {"min": 10, "max": 13, "median": 11.5, "n": 2}
+    o = gd.outlook(_c18(-3.1, "change", "2026-12-05", "2026-12-12", lag), "Nhôm LME", 10, "2026-12-13")
+    assert o["bucket"] == "down"
+    assert o["facts"]["world"] == "Nhôm LME ↓ 3,1% từ 05/12"
+    assert o["expect"] == "vựa có thể đổi khoảng 22/12–25/12 (độ trễ đo từ 2 lần)"
+    assert o["expect_days"] == ["2026-12-22", "2026-12-25"]
+    assert o["why"].startswith("Nhôm LME giảm 3,1% từ lúc vựa đổi giá Nhôm 05/12. Vựa thường đổi sau 10–13 ngày → "
+                               "vựa có thể đổi khoảng 22/12–25/12 (độ trễ đo từ 2 lần).")
+
+
+@pytest.mark.parametrize("kind,base,text", [
+    ("change", "2026-12-05", "còn 0,3% nữa là ↓ giảm (so với lúc vựa đổi giá 05/12)"),
+    ("first", "2026-12-05", "còn 0,3% nữa là ↓ giảm (so với lần vựa báo giá đầu tiên 05/12)"),
+    ("cap", "2026-11-29", "còn 0,3% nữa là ↓ giảm (so với 29/11, 14 ngày trước)")])
+def test_gap_and_quiet_say_the_base(kind, base, text):
+    o = gd.outlook(_c18(-1.7, kind, base), "Nhôm LME", 10, "2026-12-13")
+    assert o["gap"] == text and o["expect"] == ""
+    q = gd.outlook(_c18(0.4, kind, base), "Nhôm LME", 10, "2026-12-13")
+    assert q["quiet"] == "thế giới đổi dưới 1% từ " + gd.base_phrase({"base_day": base, "base_kind": kind}, "2026-12-12")
+
+
+def test_quiet_today_says_changed_or_quoted():
+    c = _c18(0.0, "change", "2026-12-13", yard=(("2026-12-05", 53), ("2026-12-13", 52)))
+    c["since_last"]["reason"] = "không có phiên giao dịch nào ở giữa"
+    assert gd.outlook(c, "Nhôm LME", 10, "2026-12-13")["quiet"] == "vựa vừa đổi giá hôm nay (13/12)"
+
+
+def test_expect_range_needs_a_cross_day_and_a_measured_lag():
+    lag = {"min": 1, "max": 2, "median": 1.5, "n": 3}
+    assert gd.expect_range({"cross_day": "2026-12-10"}, lag) == "vựa có thể đổi khoảng 11/12–12/12 (độ trễ đo từ 3 lần)"
+    assert gd.expect_range({"cross_day": "2026-12-10"}, {"min": 10, "max": 10, "median": 10}) == "vựa có thể đổi khoảng 20/12"
+    assert gd.expect_range({"cross_day": None}, lag) == ""
+    assert gd.expect_range({"cross_day": "2026-12-10"}, None) == ""

@@ -6,7 +6,7 @@ import { useMemo, useRef, useState } from "react";
 import { Line } from "react-chartjs-2";
 import { midnightTicks, ts } from "@/lib/chart-index";
 import { dm, dmy, num, signed } from "@/lib/format";
-import { addDays, bandsIn, clusterByGap, column, quotesIn, valueAt, visibleYRange, yRange } from "@/lib/group-view";
+import { addDays, aheadDays, bandsIn, clusterByGap, column, quotesIn, staleTail, valueAt, visibleYRange, yRange } from "@/lib/group-view";
 import type { BandKind, Group, GroupPeriod, Point, WorldSeries } from "@/lib/site-data";
 import { useThemeKey } from "@/lib/use-theme-key";
 import { OutlookBadge } from "./outlook-badge";
@@ -66,9 +66,14 @@ export function GroupChart({ group, world, yards, period, horizon }: {
       const y = valueAt(world.points, q.x);
       return y === null ? [] : [{ x: ts(q.x), y, q }];
     });
+    // no session since the last point (weekend, holiday, number not out yet): same value, dashed, one point per day
+    const tail = staleTail(world.points, start, end);
+    const tailPts = tail ? Array.from({ length: Math.round((ts(tail.to) - ts(tail.from)) / 86_400_000) + 1 },
+      (_, i) => ({ x: ts(addDays(tail.from, i)), y: tail.y })) : [];
     const y = yRange(line.map((p) => p.y));
-    const xMin = ts(start), xMax = ts(addDays(end, horizon)) + HALF_DAY;
-    const lastQ = main.yard[main.yard.length - 1];
+    const ahead = aheadDays(start, end, group.recheck?.day, horizon);
+    const xMin = ts(start), xMax = ts(addDays(end, ahead)) + HALF_DAY;
+    const baseDay = group.since.day;   // phase 18: where the outlook's world move is measured from
     const firstWorld = world.points.find(([d]) => d >= start);
     const boxColor = { up: colors.up, down: colors.down, wait: colors.lean, quiet: colors.lean }[column(o.bucket)];
 
@@ -105,8 +110,8 @@ export function GroupChart({ group, world, yards, period, horizon }: {
           ctx.beginPath(); ctx.moveTo(p, a.top); ctx.lineTo(p, a.bottom); ctx.stroke();
         }
         ctx.globalAlpha = 1;
-        if (lastQ && lastQ[0] >= start && lastQ[0] < end) {   // the stretch the outlook is based on
-          const p0 = px(lastQ[0]), p1 = px(end);
+        if (baseDay && baseDay < end) {                // the stretch the outlook is based on
+          const p0 = px(baseDay < start ? start : baseDay), p1 = px(end);
           ctx.strokeStyle = boxColor; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]);
           ctx.strokeRect(p0, a.top + 2, Math.max(p1 - p0, 4), a.bottom - a.top - 4);
           ctx.lineWidth = 1;
@@ -178,17 +183,24 @@ export function GroupChart({ group, world, yards, period, horizon }: {
       { label: "Giá vựa", data: dots.map(({ x, y: yv }) => ({ x, y: yv })), showLine: false,
         pointRadius: 7, pointHoverRadius: 9, pointBorderWidth: 2.5, pointBorderColor: colors.yard,
         pointBackgroundColor: dots.map((d) => (d.q.carried ? colors.card : colors.yard)) },
+      { label: "Chưa có phiên mới", data: tailPts, borderColor: `${colors.world}99`, borderWidth: 1.5, borderDash: [5, 5],
+        pointRadius: 0, pointHitRadius: 6, tension: 0 },
     ] };
     const options: ChartOptions<"line"> = {
       maintainAspectRatio: false, animation: false, parsing: false,
       interaction: { mode: "nearest", axis: "x", intersect: false },
       plugins: {
         legend: { display: false },
-        tooltip: { callbacks: {
+        tooltip: {
+          filter: (item) => !(item.datasetIndex === 2 && item.dataIndex === 0),   // the tail's first point = the real price
+          callbacks: {
           title: (items) => dmy(new Date(items[0].parsed.x as number).toISOString().slice(0, 10)),
           label: (ctx) => ctx.datasetIndex === 0
             ? `${world.label}: ${num(ctx.parsed.y as number, 2)} ${world.unit}`
-            : tooltipLines(dots[ctx.dataIndex].q),
+            : ctx.datasetIndex === 2 && tail
+              ? [`${world.label}: chưa có phiên mới (sàn nghỉ hoặc chưa ra số)`,
+                `  vẫn là giá phiên ${dm(tail.from)}: ${num(tail.y, 2)} ${world.unit}`]
+              : tooltipLines(dots[ctx.dataIndex].q),
         } },
         // zoom / pan along time only (phase 12). Plain wheel zooms (user 12-11); x-only also lets a vertical
         // finger swipe keep scrolling the page (the plugin sets touch-action: pan-y).
@@ -217,7 +229,7 @@ export function GroupChart({ group, world, yards, period, horizon }: {
     };
 
     return { data, options, plugins: [background, labels], fitY };
-  }, [colors, main, world, start, end, horizon, bands, o.bucket, yards, lineKey]);
+  }, [colors, main, world, start, end, horizon, group.recheck?.day, group.since.day, bands, o.bucket, yards, lineKey]);
 
   const yardTxt = c.yard_first === null ? `vựa chưa báo giá ${group.main}`
     : c.quotes === 0 ? `vựa chưa báo giá ${group.main} trong kỳ (giá gần nhất ${numQ(c.yard_last)} ${group.unit})`
@@ -235,7 +247,7 @@ export function GroupChart({ group, world, yards, period, horizon }: {
       </p>
       <p className="mt-1 text-sm">
         <span className="rounded border-[1.5px] border-dashed border-flat-fg px-1.5">
-          Từ lần báo giá cuối ({dm(group.since.day)}) đến nay
+          Từ {group.since.text ?? `lần báo giá cuối (${dm(group.since.day)})`} đến nay
         </span>{" "}
         {group.since.pct === null ? o.quiet
           : <>{world.label} <strong className={toneOf(group.since.pct)}>{signed(group.since.pct)}</strong>
@@ -243,7 +255,7 @@ export function GroupChart({ group, world, yards, period, horizon }: {
       </p>
       <p className="mt-2.5 text-sm font-semibold">
         {world.label} ({world.unit}) · chấm = vựa báo giá {group.main} ({group.unit})
-        <span className="ml-2 text-xs font-normal text-fg2">{horizon} ngày tới:</span>{" "}
+        <span className="ml-2 text-xs font-normal text-fg2">dự kiến các ngày tới:</span>{" "}
         <OutlookBadge bucket={o.bucket} label={o.label} level={o.level} levelLabel={o.level_label} />
       </p>
       <div className="mt-1 flex flex-wrap items-center justify-between gap-2 text-xs text-fg2">
@@ -279,7 +291,8 @@ export function GroupChart({ group, world, yards, period, horizon }: {
         <Swatch c={BAND_FILL.same} /> cùng chiều · <Swatch c={BAND_FILL.opp} /> ngược chiều ·{" "}
         <Swatch c={BAND_FILL.flat} /> thế giới gần như đứng yên (&lt; 1%) hoặc vựa chưa đổi giá ·{" "}
         <span className="inline-block size-2.5 rounded-full bg-yard align-middle" /> chấm = ngày vựa báo giá, số cạnh chấm ={" "}
-        <strong>giá vựa</strong> (chấm nằm trên đường giá thế giới của ngày đó; chấm rỗng = giá báo trước kỳ) · vùng xám bên phải = các ngày tới.
+        <strong>giá vựa</strong> (chấm nằm trên đường giá thế giới của ngày đó; chấm rỗng = giá báo trước kỳ) · nét gạch mờ = chưa có
+        phiên thế giới mới (sàn nghỉ hoặc chưa ra số), vẫn là giá phiên gần nhất · vùng xám bên phải = các ngày tới (tới ngày nên xem lại).
         Thế giới trong dải màu tính theo VND, phiên trước mỗi ngày báo giá.
         {world.chained && ` ${world.label}: đường nối qua các lần đổi hợp đồng — giá mới nhất là giá thật, giá cũ hơn đã điều chỉnh theo.`}
       </p>

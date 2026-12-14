@@ -15,6 +15,34 @@ const TABLE_ORDER: Record<Column, number> = { up: 0, down: 1, wait: 2, quiet: 3 
 
 export const column = (b: Bucket): Column => COLUMN[b];
 
+/** Horizons for which Python marked the call "⏱ có thể chưa kịp" (signal, but the yard is usually slower than N days). */
+export const lateHorizons = (g: Group, horizons: number[]): number[] => horizons.filter((n) => g.outlook[n]?.bucket === "watch");
+
+/** The "why still quiet" text (reason + distance to the 2% line) shared by at least 2 rows of a section, so the panel
+ *  says it once above the rows instead of repeating it on each (phase 16). "" when every row has its own. */
+export function sharedReason(rows: { quiet?: string; gap?: string }[]): string {
+  const key = (o: { quiet?: string; gap?: string }) => [o.quiet, o.gap].filter(Boolean).join(": ");
+  const count = new Map<string, number>();
+  for (const k of rows.map(key).filter(Boolean)) count.set(k, (count.get(k) ?? 0) + 1);
+  const [best, n] = [...count].sort((a, b) => b[1] - a[1])[0] ?? ["", 0];
+  return n >= 2 ? best : "";
+}
+
+/** Every "Nên xem lại" moment and the groups on it (each group has its own, user 13/12): dated mornings first, earliest
+ *  first; an undated one (Nhớt: after the next EIA number) keeps its own text and goes last. Groups without one are left out. */
+export function lookList(groups: Group[]): { day: string | null; when: string; names: string[] }[] {
+  const rows: { day: string | null; when: string; names: string[] }[] = [];
+  for (const g of groups) {
+    const r = g.recheck;
+    if (!r) continue;
+    const when = r.day ? r.when : r.text;
+    const row = rows.find((x) => x.day === r.day && x.when === when);
+    if (row) row.names.push(g.name);
+    else rows.push({ day: r.day, when, names: [g.name] });
+  }
+  return rows.sort((a, b) => (a.day ?? "9999") < (b.day ?? "9999") ? -1 : (a.day ?? "9999") > (b.day ?? "9999") ? 1 : 0);
+}
+
 /** Groups in outlook order for horizon h (stable: same rank keeps the config order). */
 export function byOutlook(groups: Group[], h: number): Group[] {
   return [...groups].sort((a, b) => RANK[a.outlook[h].bucket] - RANK[b.outlook[h].bucket]);
@@ -77,6 +105,27 @@ export function quotesIn(yard: Point[], start: string, end: string): Quote[] {
     ...(carry ? [{ x: start, day: carry[0], price: carry[1], carried: carry[0] < start }] : []),
     ...inside.map(([d, p]) => ({ x: d, day: d, price: p, carried: false })),
   ];
+}
+
+const daysBetween = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 86_400_000);
+
+/** How many "coming days" the chart shows after `end`: up to this group's "Nên xem lại" day (+1 so that day is not
+ *  on the edge); without one, as long as the period itself (3-day view → 3); never more than `cap`, at least 1. */
+export function aheadDays(start: string, end: string, recheckDay: string | null | undefined, cap: number): number {
+  const n = recheckDay && recheckDay > end ? daysBetween(end, recheckDay) + 1 : daysBetween(start, end);
+  return Math.max(1, Math.min(n, cap));
+}
+
+/** The world series has no point for `end` (exchange closed, or the number is not out yet): the stretch from its last
+ *  point up to `end`, at that same value — drawn dashed, it adds no new number. Null when the series is up to date. */
+export function staleTail(points: Point[], start: string, end: string): { from: string; to: string; y: number } | null {
+  let last: Point | null = null;
+  for (const p of points) {
+    if (p[0] > end) break;
+    last = p;
+  }
+  if (!last || last[0] >= end) return null;
+  return { from: last[0] < start ? start : last[0], to: end, y: last[1] };
 }
 
 /** Last value on or before `day`. */

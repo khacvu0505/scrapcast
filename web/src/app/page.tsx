@@ -24,7 +24,8 @@ export default function OverviewPage() {
       {data.groups.length === 0 ? (
         <p className="text-fg2">Chưa có dữ liệu giá vựa.</p>
       ) : (
-        <GroupReport groups={data.groups} world={world} yards={yards} horizons={data.horizons} today={data.today} />
+        <GroupReport groups={data.groups} world={world} yards={yards} horizons={data.horizons} today={data.today}
+          generatedAt={data.generated_at} />
       )}
 
       <footer className="space-y-1 pt-4 text-xs text-fg2">
