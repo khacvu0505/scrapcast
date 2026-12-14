@@ -2,7 +2,7 @@
 
 Commands: collect (world prices), report (data/evidence.md),
 site [--record-signals] (data/site-data.json for the web app; the daily job also logs signals),
-backfill --from YYYY-MM-DD (one-off: past SHFE days + final Vietcombank rates).
+backfill --from YYYY-MM-DD (one-off: past LME years, FRED Brent, SHFE days + final Vietcombank rates).
 """
 from __future__ import annotations
 
@@ -107,7 +107,7 @@ def main(argv: list[str] | None = None) -> int:
     p_alert = sub.add_parser("alert", help="Telegram message when a group's outlook changed (reads data/site-data.json)")
     p_alert.add_argument("--dry-run", action="store_true", help="print the message, send and log nothing")
     p_alert.set_defaults(func=cmd_alert)
-    p_back = sub.add_parser("backfill", help="one-off: fill past SHFE days, final Vietcombank rates and Yahoo Brent (BZ=F)")
+    p_back = sub.add_parser("backfill", help="one-off: fill past LME years (Westmetall), FRED Brent, SHFE days, final Vietcombank rates and Yahoo Brent (BZ=F)")
     p_back.add_argument("--from", dest="from_date", required=True, help="first day, YYYY-MM-DD")
     p_back.set_defaults(func=cmd_backfill)
     args = parser.parse_args(argv)

@@ -1,6 +1,7 @@
 """LME official prices (cash settlement, 3-month, warehouse stock) via westmetall.com.
 
-The table lists the CURRENT YEAR only, so values must be stored daily to keep history.
+The page lists the current year; older years via `&year=YYYY` (checked 14/12/2026: 2025 has 253 days, same columns).
+The daily run reads the current year and stores it, so history is kept even if old years disappear.
 Signals should use the 3-month price: cash has short squeeze spikes (±8% in a day).
 """
 from __future__ import annotations
@@ -66,6 +67,12 @@ def parse(raw_html: str, metal: str, url: str = "") -> list[Observation]:
     return out
 
 
-def fetch(metal: str) -> list[Observation]:
+def url_for(metal: str, year: int | None = None) -> str:
+    """Current-year table, or a past year's table (backfill)."""
     url = URL.format(field=METALS[metal])
+    return url if year is None else f"{url}&year={year}"
+
+
+def fetch(metal: str, year: int | None = None) -> list[Observation]:
+    url = url_for(metal, year)
     return parse(http_client.get(url).text, metal, url)

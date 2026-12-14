@@ -9,6 +9,9 @@ export const dm = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 /** "2026-12-05" -> "05/12/2026" */
 export const dmy = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
 
+/** dd/mm when `iso` is in the same year as `ref`, else dd/mm/yyyy ("12 tháng" spans two years). */
+export const dmFor = (iso: string, ref: string) => (iso.slice(0, 4) === ref.slice(0, 4) ? dm(iso) : dmy(iso));
+
 export const pct = (x: number | null, digits = 1) =>
   x === null ? "?" : `${x > 0 ? "+" : ""}${num(x, digits)}%`;
 

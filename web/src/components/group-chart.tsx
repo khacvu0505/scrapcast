@@ -5,7 +5,7 @@ import zoomPlugin from "chartjs-plugin-zoom";
 import { useMemo, useRef, useState } from "react";
 import { Line } from "react-chartjs-2";
 import { midnightTicks, ts } from "@/lib/chart-index";
-import { dm, dmy, num, signed } from "@/lib/format";
+import { dm, dmFor, dmy, num, signed } from "@/lib/format";
 import { addDays, aheadDays, bandsIn, clusterByGap, column, quotesIn, staleTail, valueAt, visibleYRange, yRange } from "@/lib/group-view";
 import type { BandKind, Group, GroupPeriod, Point, WorldSeries } from "@/lib/site-data";
 import { useThemeKey } from "@/lib/use-theme-key";
@@ -219,7 +219,7 @@ export function GroupChart({ group, world, yards, period, horizon }: {
       scales: {
         x: { type: "linear", min: xMin, max: xMax,
           afterBuildTicks: (axis) => { axis.ticks = midnightTicks(axis.min, axis.max, 8).map((value) => ({ value })); },
-          ticks: { color: colors.fg2, callback: (v) => dm(new Date(Number(v)).toISOString().slice(0, 10)) },
+          ticks: { color: colors.fg2, callback: (v) => dmFor(new Date(Number(v)).toISOString().slice(0, 10), end) },
           grid: { display: false } },
         // suggested (not hard) bounds: Chart.js keeps round ticks and never squeezes two labels at the top
         y: { suggestedMin: y?.min, suggestedMax: y?.max,

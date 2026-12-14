@@ -231,3 +231,15 @@ def test_expect_range_needs_a_cross_day_and_a_measured_lag():
     assert gd.expect_range({"cross_day": "2026-12-10"}, {"min": 10, "max": 10, "median": 10}) == "vựa có thể đổi khoảng 20/12"
     assert gd.expect_range({"cross_day": None}, lag) == ""
     assert gd.expect_range({"cross_day": "2026-12-10"}, None) == ""
+
+
+def test_rat_manh_and_recheck_ignore_sessions_before_stats_from():
+    # phase 20: 2025 sessions are for the charts only; wild 2025 moves must not change the forecast numbers
+    from datetime import date, timedelta
+    days = [(date(2025, 6, 1) + timedelta(days=i)).isoformat() for i in range(400)]
+    calm = [[d, 100.0 * (1.001 ** i)] for i, d in enumerate(days)]
+    wild = [[d, v * (3.0 if (i % 2 and d < "2026-01-01") else 1.0)] for i, (d, v) in enumerate(calm)]
+    only_2026 = [p for p in calm if p[0] >= "2026-01-01"]
+    assert gd.strong_line(wild) == gd.strong_line(only_2026) == gd.strong_line(calm)
+    assert gd.strong_line(wild)["from"] >= "2026-01-01"
+    assert gd.sessions_needed(wild, 2.0) == gd.sessions_needed(only_2026, 2.0)

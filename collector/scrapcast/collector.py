@@ -161,7 +161,8 @@ def collect(today: date | None = None, prices: Path = store.PRICES_FILE,
 def backfill(first: date, prices: Path = store.PRICES_FILE, log: Path = store.FETCH_LOG_FILE,
              now: datetime | None = None,
              on_result: Callable[[FetchLogEntry], None] | None = None) -> list[FetchLogEntry]:
-    """One-off: fill SHFE (weekdays), final VCB rates (every day) and Yahoo Brent BZ=F (one request)
+    """One-off: fill LME (one Westmetall page per past year), FRED Brent, SHFE (weekdays), final VCB rates (every day)
+    and Yahoo Brent BZ=F (one request)
     from `first` up to the last closed day. Already-stored days are skipped, so it can be stopped and run again.
     Only ADDS rows; changing more than a few old rows still aborts (store protection)."""
     now = now or datetime.now(timezone.utc)
@@ -174,6 +175,15 @@ def backfill(first: date, prices: Path = store.PRICES_FILE, log: Path = store.FE
         if on_result:
             on_result(entry)
     try:
+        # LME (phase 20): one page per PAST year (the current year comes with the daily run); keep days >= first
+        for year in range(first.year, fx_end.year):
+            for metal in westmetall_lme.METALS:
+                keep(_run(f"westmetall:{metal}:{year}",
+                          lambda m=metal, y=year: [o for o in westmetall_lme.fetch(m, y)
+                                                   if o.as_of_date >= first.isoformat()],
+                          prices, protect_before=protect))
+        if first.isoformat() < FRED_SINCE:   # the daily run already covers FRED_SINCE onwards
+            keep(_run("fred:brent", lambda: fred_brent.fetch(since=first.isoformat()), prices, protect_before=protect))
         fetch_shfe_days(shfe_days_to_fetch(first, shfe_end, prices), prices, protect, keep)
         fetch_fx_days(fx_days_to_fetch(first, fx_end, prices), prices, protect, keep)
         # Yahoo Brent (data only, phase 10): one request for ~1 year; days already stored are unchanged

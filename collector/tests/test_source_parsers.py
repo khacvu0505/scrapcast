@@ -31,6 +31,21 @@ def test_westmetall_parses_cash_3m_stock_for_whole_year():
     assert all(r.unit in ("USD/t", "t") for r in rows)
 
 
+def test_westmetall_past_year_page_parses_the_same_way():
+    # &year=2025 page saved 2026-12-14; values read by hand from the raw HTML
+    rows = westmetall_lme.parse(read("westmetall_lme_al_2025.html"), "AL")
+    assert by_key(rows, "LME_AL_3M", "2025-01-02")[0].value == 2561.0
+    assert by_key(rows, "LME_AL_CASH", "2025-12-31")[0].value == 2968.0
+    assert by_key(rows, "LME_AL_STOCK", "2025-12-31")[0].value == 511750.0
+    dates = sorted({r.as_of_date for r in rows})
+    assert dates[0] == "2025-01-02" and dates[-1] == "2025-12-31" and len(dates) == 253
+
+
+def test_westmetall_url_adds_year_only_for_past_years():
+    assert westmetall_lme.url_for("AL").endswith("field=LME_Al_cash")
+    assert westmetall_lme.url_for("AL", 2025).endswith("field=LME_Al_cash&year=2025")
+
+
 def test_shfe_picks_main_contract_and_keeps_prev_settlement():
     rows = shfe_daily.parse(read("shfe_kx20261209.json"), date(2026, 12, 9))
     got = {r.series_key: r for r in rows}

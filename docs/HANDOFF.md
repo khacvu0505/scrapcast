@@ -8,8 +8,8 @@
 "Quyết định đã chốt", "Bẫy đã biết"), rồi docs/plans/261210-1515-phase-1-collector-evidence-alert/plan.md.
 
 Bước 1 — Kiểm tra máy (chỉ đọc):
-- (cd collector && ../.venv/bin/python -m pytest -q)  → kỳ vọng 192 test xanh (Windows: ../.venv/Scripts/python)
-- (cd web && npm test && npm run lint)  → kỳ vọng 20 test xanh; thiếu gói thì `npm ci` trước
+- (cd collector && ../.venv/bin/python -m pytest -q)  → kỳ vọng 198 test xanh (Windows: ../.venv/Scripts/python)
+- (cd web && npm test && npm run lint)  → kỳ vọng 23 test xanh; thiếu gói thì `npm ci` trước
 - git status + git log --oneline -8, so với mục "Trạng thái" trong HANDOFF.
 
 Bước 2 — Kiểm tra tự động (chỉ đọc; dùng curl API công khai):
@@ -30,6 +30,21 @@ Cập nhật lần cuối: **2026-12-13 chiều (giờ VN)**, máy Mac `~/Docume
 Khi kết thúc session, cập nhật mục "Trạng thái" và "Việc tiếp theo".
 
 ---
+
+**Sheet 12-14:** Claude thêm 7 dòng giá 14/12 (dòng 68–74): Xingfa 70 (Nhôm Trường Thành, 11/12 là 71); Phế Liệu Sài Gòn
+"giống hôm qua" = giá lưu gần nhất 12/12: Nhôm 53, Đồng mô tơ 317, Đồng phế 290, Bình Honda 21,5, Bình tải 20,5, Sắt 8 (Sheet không có dòng 13/12).
+Bộ đọc của bot: 72 dòng, 0 lỗi. Chưa bấm Run workflow — lượt 06:30 sáng mai sẽ lấy.
+
+**Phase 20 (14/12, CHƯA PUSH — user tự commit):** giá thế giới 2025 + nút **"12 tháng"** (`phase-20-world-history-2025.md`).
+User: "lấy thêm dữ liệu thế giới 2025 cũng được, giá vựa 2025 không có" → năm trước chỉ có đường thế giới, không chấm vựa.
+- Westmetall có năm cũ (`&year=YYYY`, tới 2008) — comment "chỉ năm hiện tại" cũ đã sửa. `backfill` thêm LME theo năm đã qua + FRED.
+- Đã chạy `backfill --from 2025-01-01` trên Mac: 651 lượt, 614 ngày lưu, 0 lỗi (37 ngày SHFE nghỉ); `world_prices.csv` +4246 dòng, 0 dòng cũ đổi.
+  Mọi chuỗi chính giờ từ 01–02/01/2025 (COMEX bỏ qua: chỉ đối chiếu).
+- `config.STATS_FROM = "2026-01-01"`: "rất mạnh" + "Nên xem lại" chỉ dùng phiên từ 2026 → số dự kiến/Telegram **giống hệt** trước backfill (đã so).
+- Thay đổi thấy được: "Từ đầu năm" giờ đo từ phiên 31/12/2025 (trước: từ 02/01, có chữ "chỉ có từ 02/01") — Nhôm −8,9% → −8,2%; "So với kỳ trước"
+  của Từ đầu năm giờ có số 2025. Ngày khác năm hiện dd/mm/yyyy (`format.dmFor`). site-data ~207 → ~219 KB. `HISTORY_DAYS` giữ 400.
+- Kiểm: Python 198, web 23, lint, build ✓; ảnh chụp desktop + điện thoại (site-data dựng ở scratchpad, không ghi `data/site-data.json`).
+- Mẹo đầu năm 2027: nếu lỡ ngày cuối 2026 của LME (trang Westmetall sang 2027), chạy `backfill --from 2026-12-20` (đọc trang `year=2026`).
 
 ## Trạng thái (2026-12-13 — hết session, MỌI THỨ ĐÃ PUSH)
 
@@ -215,7 +230,11 @@ Không tính vào chấm 3/5/7/10 ngày (nhật ký tín hiệu bắt đầu 11/
 
 ## Việc tiếp theo & hạn chót
 
-**Mới nhất (13/12 hết session):**
+**Mới nhất (14/12):**
+- **User push phase 20** (lệnh trong chat 14/12) rồi **bấm Run workflow** → web có nút "12 tháng"; xem nhóm Nhôm 12 tháng trên Vercel.
+- **02/2027:** xem lại `STATS_FROM` (dùng thêm dữ liệu 2025 cho "rất mạnh" / "Nên xem lại"?) cùng lúc với các ngưỡng khác.
+
+**13/12 hết session:**
 - **14/12 sáng (thứ Hai):** phải nhận tin Telegram đầu tiên theo mẫu mới "📋 ScrapCast 14/12 — các ngày tới" (+ "📢 … có thay đổi" nếu có nhóm đổi). Không nhận → xem bước
   "Telegram message…" trong log run 06:30 (in lý do, không in token) và `data/alerts.csv`.
 - **Hằng ngày (user):** nhập Sheet mọi lần nghe giá vựa (kể cả không đổi) — giờ còn quyết định cả mốc đo (phase 18) và tin Telegram.

@@ -69,6 +69,9 @@ RECHECK_MAX_SESSIONS = 5
 STRONG_QUANTILE = 0.9
 STRONG_WINDOW = 10           # sessions (~2 weeks, close to the yards' usual lag)
 STRONG_MIN_WINDOWS = 60      # less history than this -> no "rất mạnh" level for that series
+# Phase 20 (user 14/12): 2025 world prices are stored for the charts, but "rất mạnh" and "Nên xem lại" keep using
+# sessions from this day only, so forecasts stay measured the same way during Giai đoạn 1. Revisit 02/2027.
+STATS_FROM = "2026-01-01"
 
 # Evidence report
 NOISE_FLOOR_PCT = 0.5        # yard change smaller than this = "no change" (mixed sources)

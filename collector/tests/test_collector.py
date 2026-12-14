@@ -220,3 +220,30 @@ def test_backfill_takes_yahoo_brent_history_from_first_day_only_and_once(paths, 
     assert asked == [("BZ=F", "1y")]                                   # one request, not one per day
     stored = paths[0].read_text()
     assert "BRENT_YAHOO,2026-12-04" in stored and "BRENT_YAHOO,2026-12-02" not in stored   # nothing before --from
+
+
+def test_backfill_reads_lme_per_past_year_and_fred_from_first_day(paths, monkeypatch):
+    patch_sources(monkeypatch)
+    lme_asked, fred_asked = [], []
+
+    def lme(metal, year=None):
+        lme_asked.append((metal, year))
+        return [fake_obs(f"LME_{metal}_3M", d) for d in ("2024-12-31", "2025-01-02")]
+    monkeypatch.setattr(collector.westmetall_lme, "fetch", lme)
+    monkeypatch.setattr(collector.fred_brent, "fetch", lambda since=None: fred_asked.append(since) or [])
+    monkeypatch.setattr(collector, "SHFE_PAUSE_SECONDS", 0)
+    now = datetime(2026, 1, 1, 23, 30, tzinfo=timezone.utc)            # Vietnam 02/01/2026: 2025 is a past year
+    collector.backfill(date(2025, 1, 1), *paths, now=now)
+    assert lme_asked == [(m, 2025) for m in collector.westmetall_lme.METALS]   # past years only, never the current one
+    assert fred_asked == ["2025-01-01"]
+    stored = paths[0].read_text()
+    assert "LME_AL_3M,2025-01-02" in stored and "2024-12-31" not in stored   # nothing before --from
+
+
+def test_backfill_inside_the_current_year_asks_no_old_lme_page_nor_fred(paths, monkeypatch):
+    patch_sources(monkeypatch)
+    asked = []
+    monkeypatch.setattr(collector.westmetall_lme, "fetch", lambda m, year=None: asked.append(year) or [])
+    monkeypatch.setattr(collector.fred_brent, "fetch", lambda since=None: asked.append(since) or [])
+    collector.backfill(date(2026, 12, 3), *paths, now=datetime(2026, 12, 9, 23, 30, tzinfo=timezone.utc))
+    assert asked == []

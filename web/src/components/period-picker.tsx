@@ -1,8 +1,8 @@
-import { dm, dmy } from "@/lib/format";
+import { dmFor, dmy } from "@/lib/format";
 import { PERIOD_KEYS, type PeriodKey } from "@/lib/group-view";
 import type { GroupPeriod } from "@/lib/site-data";
 
-/** Look-back period (7 / 14 / 30 days, 3 months, since 1 Jan) + "compare with the previous period". */
+/** Look-back period (3 / 7 / 14 / 30 days, 3 months, since 1 Jan, 12 months) + "compare with the previous period". */
 export function PeriodPicker({ periods, period, compare, onPeriod, onCompare }: {
   periods: Record<string, GroupPeriod>; period: PeriodKey; compare: boolean;
   onPeriod: (p: PeriodKey) => void; onCompare: (on: boolean) => void;
@@ -21,11 +21,11 @@ export function PeriodPicker({ periods, period, compare, onPeriod, onCompare }: 
             </button>
           ))}
         </div>
-        <p className="mt-1 text-xs text-fg2">{dm(p.start)} → {dmy(p.end)}</p>
+        <p className="mt-1 text-xs text-fg2">{dmFor(p.start, p.end)} → {dmy(p.end)}</p>
       </div>
       <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm">
         <input type="checkbox" checked={compare} onChange={(e) => onCompare(e.target.checked)} className="size-4" />
-        So với kỳ trước <span className="text-xs text-fg2">({dm(p.prev_start)} → {dm(p.start)})</span>
+        So với kỳ trước <span className="text-xs text-fg2">({dmFor(p.prev_start, p.end)} → {dmFor(p.start, p.end)})</span>
       </label>
     </div>
   );

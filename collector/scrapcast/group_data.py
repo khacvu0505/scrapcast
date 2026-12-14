@@ -17,7 +17,7 @@ from scrapcast import world_moves as wm
 from scrapcast.site_data import split_fx
 
 PERIODS = (("3", "3 ngày", 3), ("7", "7 ngày", 7), ("14", "14 ngày", 14), ("30", "30 ngày", 30), ("91", "3 tháng", 91),
-           ("ytd", "Từ đầu năm", None))
+           ("ytd", "Từ đầu năm", None), ("365", "12 tháng", 365))   # 365: phase 20 (2025 world prices backfilled)
 BRENT_NOTE = " (EIA ra số theo tuần)"
 
 
@@ -54,9 +54,15 @@ LEVEL_DIR = {"very_up": 1, "up": 1, "lean_up": 1, "quiet": 0, "lean_down": -1, "
 LEVEL_WORD = {"very": "rất mạnh", "up": "mạnh", "down": "mạnh", "lean": "nhẹ", "quiet": "đứng yên"}
 
 
+def _stats_points(points: list[list]) -> list[list]:
+    """Sessions used for the "rất mạnh" line and "Nên xem lại" (older days are for the charts only, phase 20)."""
+    return [p for p in points if p[0] >= config.STATS_FROM]
+
+
 def strong_line(points: list[list]) -> dict | None:
     """The "rất mạnh" line of one world series: STRONG_QUANTILE of |move over STRONG_WINDOW sessions| in the
-    stored history (series' own unit; SHFE already chained). None with too little history."""
+    stored history from config.STATS_FROM (series' own unit; SHFE already chained). None with too little history."""
+    points = _stats_points(points)
     n = config.STRONG_WINDOW
     moves = sorted(abs(points[i][1] / points[i - n][1] - 1) * 100 for i in range(n, len(points)))
     if len(moves) < config.STRONG_MIN_WINDOWS:
@@ -155,8 +161,9 @@ def check_morning(today: str, n: int = 1) -> str:
 
 def sessions_needed(points: list[list], gap: float) -> tuple[int, bool]:
     """Fewest sessions n (1..RECHECK_MAX_SESSIONS) such that >= RECHECK_CHANCE of the stored n-session windows moved
-    at least `gap` %. (n, False) when even the longest window rarely does; (1, True) with too little history."""
-    vals = [p[1] for p in points]
+    at least `gap` %. (n, False) when even the longest window rarely does; (1, True) with too little history.
+    Only sessions from config.STATS_FROM count."""
+    vals = [p[1] for p in _stats_points(points)]
     if len(vals) < config.STRONG_MIN_WINDOWS:
         return 1, True
     for n in range(1, config.RECHECK_MAX_SESSIONS + 1):
