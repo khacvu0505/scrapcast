@@ -33,9 +33,9 @@ Khi kết thúc session, cập nhật mục "Trạng thái" và "Việc tiếp t
 
 **Sheet 12-14:** Claude thêm 7 dòng giá 14/12 (dòng 68–74): Xingfa 70 (Nhôm Trường Thành, 11/12 là 71); Phế Liệu Sài Gòn
 "giống hôm qua" = giá lưu gần nhất 12/12: Nhôm 53, Đồng mô tơ 317, Đồng phế 290, Bình Honda 21,5, Bình tải 20,5, Sắt 8 (Sheet không có dòng 13/12).
-Bộ đọc của bot: 72 dòng, 0 lỗi. Chưa bấm Run workflow — lượt 06:30 sáng mai sẽ lấy.
+Bộ đọc của bot: 72 dòng, 0 lỗi. Đã lên web qua Run workflow 14/12 16:17.
 
-**Phase 20 (14/12, CHƯA PUSH — user tự commit):** giá thế giới 2025 + nút **"12 tháng"** (`phase-20-world-history-2025.md`).
+**Phase 20 (14/12, ĐÃ PUSH `e4099f6`; Run workflow `49252440196` ✓ data/build/deploy, bot `4976037`; web có "12 tháng" — đã chụp Vercel):** giá thế giới 2025 + nút **"12 tháng"** (`phase-20-world-history-2025.md`).
 User: "lấy thêm dữ liệu thế giới 2025 cũng được, giá vựa 2025 không có" → năm trước chỉ có đường thế giới, không chấm vựa.
 - Westmetall có năm cũ (`&year=YYYY`, tới 2008) — comment "chỉ năm hiện tại" cũ đã sửa. `backfill` thêm LME theo năm đã qua + FRED.
 - Đã chạy `backfill --from 2025-01-01` trên Mac: 651 lượt, 614 ngày lưu, 0 lỗi (37 ngày SHFE nghỉ); `world_prices.csv` +4246 dòng, 0 dòng cũ đổi.
@@ -231,7 +231,6 @@ Không tính vào chấm 3/5/7/10 ngày (nhật ký tín hiệu bắt đầu 11/
 ## Việc tiếp theo & hạn chót
 
 **Mới nhất (14/12):**
-- **User push phase 20** (lệnh trong chat 14/12) rồi **bấm Run workflow** → web có nút "12 tháng"; xem nhóm Nhôm 12 tháng trên Vercel.
 - **02/2027:** xem lại `STATS_FROM` (dùng thêm dữ liệu 2025 cho "rất mạnh" / "Nên xem lại"?) cùng lúc với các ngưỡng khác.
 
 **13/12 hết session:**
