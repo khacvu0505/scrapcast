@@ -1580,7 +1580,7 @@ COMEX_ALI,2026-12-07,2847.0,USD/t,yahoo,https://query1.finance.yahoo.com/v8/fina
 COMEX_ALI,2026-12-08,2857.25,USD/t,yahoo,https://query1.finance.yahoo.com/v8/finance/chart/ALI=F?range=6mo&interval=1d,,,2026-12-10T09:11:23+00:00
 COMEX_ALI,2026-12-09,2887.0,USD/t,yahoo,https://query1.finance.yahoo.com/v8/finance/chart/ALI=F?range=6mo&interval=1d,,,2026-12-10T09:11:23+00:00
 COMEX_ALI,2026-12-10,2875.75,USD/t,yahoo,https://query1.finance.yahoo.com/v8/finance/chart/ALI=F?range=5d&interval=1d,,,2026-12-11T06:49:19+00:00
-COMEX_ALI,2026-12-11,2791.0,USD/t,yahoo,https://query1.finance.yahoo.com/v8/finance/chart/ALI=F?range=5d&interval=1d,,,2026-12-13T10:04:18+00:00
+COMEX_ALI,2026-12-11,2901.0,USD/t,yahoo,https://query1.finance.yahoo.com/v8/finance/chart/ALI=F?range=5d&interval=1d,,,2026-12-14T09:17:00+00:00
 COMEX_HG,2026-06-10,6.249,USD/lb,yahoo,https://query1.finance.yahoo.com/v8/finance/chart/HG=F?range=6mo&interval=1d,,,2026-12-10T09:11:23+00:00
 COMEX_HG,2026-06-11,6.259,USD/lb,yahoo,https://query1.finance.yahoo.com/v8/finance/chart/HG=F?range=6mo&interval=1d,,,2026-12-10T09:11:23+00:00
 COMEX_HG,2026-06-12,6.4305,USD/lb,yahoo,https://query1.finance.yahoo.com/v8/finance/chart/HG=F?range=6mo&interval=1d,,,2026-12-10T09:11:23+00:00
