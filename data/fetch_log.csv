@@ -1456,3 +1456,11 @@ run_at,source,status,rows,detail
 2026-12-14T23:30:44+00:00,yahoo:ALI=F,OK,3,added=0 changed=0
 2026-12-14T23:30:44+00:00,yahoo:BZ=F,OK,3,added=0 changed=0
 2026-12-14T23:30:46+00:00,shfe:2026-12-14,OK,4,added=4 changed=0
+2026-12-15T16:52:29+00:00,westmetall:CU,OK,726,added=3 changed=0
+2026-12-15T16:52:30+00:00,westmetall:AL,OK,726,added=3 changed=0
+2026-12-15T16:52:31+00:00,westmetall:PB,OK,726,added=3 changed=0
+2026-12-15T16:52:31+00:00,fred:brent,OK,238,added=0 changed=0
+2026-12-15T16:52:31+00:00,yahoo:HG=F,OK,3,added=1 changed=0
+2026-12-15T16:52:31+00:00,yahoo:ALI=F,OK,3,added=1 changed=0
+2026-12-15T16:52:32+00:00,yahoo:BZ=F,OK,3,added=1 changed=0
+2026-12-15T16:52:33+00:00,shfe:2026-12-15,OK,4,added=4 changed=0
