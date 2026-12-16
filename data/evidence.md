@@ -1,6 +1,6 @@
 # Bằng chứng: giá vựa có đi theo giá thế giới không?
 
-Cập nhật: 2026-12-16 18:55 (giờ VN). Chỉ dùng giá thế giới có TRƯỚC ngày vựa báo giá.
+Cập nhật: 2026-12-17 06:30 (giờ VN). Chỉ dùng giá thế giới có TRƯỚC ngày vựa báo giá.
 Vựa đổi < 0.5% coi như không đổi; thế giới phải đổi ≥ 1% mới tính là cùng chiều.
 `?` = chưa có dữ liệu thế giới cho khoảng này (không đoán). "Trễ" = số ngày từ lúc thế giới đổi ≥ ngưỡng đến lúc vựa đổi giá, chỉ tính khi khớp chiều.
 Lưu ý: hai lần đổi giá sát nhau có thể dùng chung cửa sổ 14 ngày (một biến động thế giới bị đếm nhiều lần), nên tỉ lệ "14 ngày" dễ trông tốt hơn thực tế.
@@ -160,18 +160,18 @@ Lưu ý: hai lần đổi giá sát nhau có thể dùng chung cửa sổ 14 ng�
 ## Nhớt
 
 - Theo dõi: `BRENT_FRED` · 7 ngày có giá · ▓▓▓▓░░░░░░░░░░░░░░░░░░░░░ 4/25 lần đổi giá (chưa đủ dữ liệu)
-- Cùng chiều thế giới khi vựa đổi giá (từ lần báo giá trước): 1/3 (33%)
-- Cùng chiều trong 14 ngày trước khi vựa đổi giá: 3/4 (75%)
-- Theo từng nguồn: BRENT_FRED 1/3 (33%)
-- Độ trễ (ngày): trung vị 12, từ 4 đến 14
-- Quy tắc ±2% đoán đúng: 1/3 (33%) · mốc "giá không đổi": 2/6 (33%)
-- Giá vựa / giá thế giới (VND): 69% (lệch ±6%, n=7)
+- Cùng chiều thế giới khi vựa đổi giá (từ lần báo giá trước): 2/4 (50%)
+- Cùng chiều trong 14 ngày trước khi vựa đổi giá: 4/4 (100%)
+- Theo từng nguồn: BRENT_FRED 2/4 (50%)
+- Độ trễ (ngày): trung vị 10, từ 4 đến 14
+- Quy tắc ±2% đoán đúng: 2/6 (33%) · mốc "giá không đổi": 2/6 (33%)
+- Giá vựa / giá thế giới (VND): 73% (lệch ±8%, n=7)
 
 | Từ | Đến | Giá vựa | Đổi | Thế giới | Đối chiếu | Khớp | TG 14 ngày | Khớp 14n | Trễ |
 |---|---|---|---|---|---|---|---|---|---|
 | 2026-10-30 | 2026-11-30 | 10.5 → 11.5 | ↑ +9.5% | -13.3% | - | ✘ | +5.5% | ✔ | 4 |
 | 2026-11-30 | 2026-12-01 | 11.5 → 11.7 | ↑ +1.7% | -0.8% | - | ✘ | +7.0% | ✔ | 12 |
 | 2026-12-01 | 2026-12-09 | 11.7 → 12 | ↑ +2.6% | +3.0% | - | ✔ | +11.4% | ✔ | 14 |
-| 2026-12-09 | 2026-12-10 | 12 → 12 | → +0.0% | ? — không có dữ liệu thế giới mới trong ngày thường (collector gap?) | - | - | - | - | - |
-| 2026-12-10 | 2026-12-11 | 12 → 12 | → +0.0% | ? — không có dữ liệu thế giới mới trong ngày thường (collector gap?) | - | - | - | - | - |
-| 2026-12-11 | 2026-12-12 | 12 → 11.5 | ↓ -4.2% | ? — không có dữ liệu thế giới mới trong ngày thường (collector gap?) | - | - | +2.2% | ✘ | - |
+| 2026-12-09 | 2026-12-10 | 12 → 12 | → +0.0% | -5.9% | - | - | - | - | - |
+| 2026-12-10 | 2026-12-11 | 12 → 12 | → +0.0% | -4.9% | - | - | - | - | - |
+| 2026-12-11 | 2026-12-12 | 12 → 11.5 | ↓ -4.2% | -6.9% | - | ✔ | -14.8% | ✔ | 8 |
