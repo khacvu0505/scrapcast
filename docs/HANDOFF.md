@@ -31,6 +31,12 @@ Khi kết thúc session, cập nhật mục "Trạng thái" và "Việc tiếp t
 
 ---
 
+**Sheet 12-17:** Claude thêm 2 dòng Hoàng Huân ngày 16/12 (dòng 75–76): Xingfa 66,5 (khoảng 66–67; 10/12 là 68,5, −2,9%), Bố 41 (không đổi).
+Tin không có giá bình; bỏ Máy, Đà, Dzin… theo quy tắc phase 15.
+Thêm 5 dòng giá vựa mình ngày 16/12 (dòng 77–81): Phế Liệu Sài Gòn **Đồng phế 274** (14/12 là 290, −5,5%; user xác nhận), Đồng mô tơ 314 (317),
+Sắt 8, Nhôm 53 ("như cũ"); Xingfa 70 ("như cũ", nguồn Nhôm Trường Thành như mọi lần). Bộ đọc của bot: 79 dòng, 0 lỗi. Lên web ở lượt bot tới —
+Đồng đổi giá nên mốc đo % thế giới của nhóm Đồng chuyển sang 16/12.
+
 **Sheet 12-14:** Claude thêm 7 dòng giá 14/12 (dòng 68–74): Xingfa 70 (Nhôm Trường Thành, 11/12 là 71); Phế Liệu Sài Gòn
 "giống hôm qua" = giá lưu gần nhất 12/12: Nhôm 53, Đồng mô tơ 317, Đồng phế 290, Bình Honda 21,5, Bình tải 20,5, Sắt 8 (Sheet không có dòng 13/12).
 Bộ đọc của bot: 72 dòng, 0 lỗi. Đã lên web qua Run workflow 14/12 16:17.
