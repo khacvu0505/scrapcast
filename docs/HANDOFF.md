@@ -37,6 +37,16 @@ Thêm 5 dòng giá vựa mình ngày 16/12 (dòng 77–81): Phế Liệu Sài G�
 Sắt 8, Nhôm 53 ("như cũ"); Xingfa 70 ("như cũ", nguồn Nhôm Trường Thành như mọi lần). Bộ đọc của bot: 79 dòng, 0 lỗi. Lên web ở lượt bot tới —
 Đồng đổi giá nên mốc đo % thế giới của nhóm Đồng chuyển sang 16/12.
 Thêm 3 dòng 17/12 (dòng 82–84, Phế Liệu Sài Gòn, "nhôm đồng không đổi giá"): Nhôm 53, Đồng mô tơ 314, Đồng phế 274. Bộ đọc: 82 dòng, 0 lỗi.
+**Phân tích 12-18 (user: "đề xuất gì để chính xác hơn"):** (1) user nhập Bình + Sắt mỗi ngày (Bình chưa báo từ 14/12);
+(2) **Phase 21 — CODE XONG 12-18, CHỜ USER PUSH** (`phase-21-brent-yahoo-fill.md`, `brent_fill.py`): Nhớt "?" 6/8 sáng (11–16/12)
+vì FRED ra theo tuần → lấp khoảng trống bằng % đổi của Yahoo BZ=F (chỉ trong bộ nhớ, CSV không đổi), FRED về thì thay.
+User duyệt: chỉ lấp (không chuyển hẳn), **có chấm điểm các sáng tạm tính — tính từ 18/12** (giai đoạn 2 nhớ tách trước/sau mốc này).
+Chạy lại 12–17/12: 3/5 sáng "?" có số; 205 test Python + 23 web xanh. Sau push: xem ô Nhớt có dòng "tạm tính theo Yahoo BZ=F"; (3) thử quy tắc độ trễ trên bản sao:
+giúp Nhôm (1 ngày 1/8 → 5/8) nhưng hại Nhớt (4/6 → 1/6) → **không đổi quy tắc**, chờ ≥ 15 lần (bảng số trong phase-21).
+
+**Sheet 12-18:** thêm 3 dòng Nhôm Trường Thành 17/12 (dòng 85–87): Xingfa 68 (16/12 là 70), Đà xô 64 (25/11 là 66), Đà trắng (6063) 72 (74).
+Thêm dòng 88: Phế Liệu Sài Gòn Nhớt 17/12 = 11,2 (12/12 là 11,5, −2,6%; web 17/12 dự kiến "giảm nhẹ").
+Bộ đọc: 86 dòng, 0 lỗi. Nhôm máy vựa mình vẫn 53 (17/12) — chờ khoảng 21–24/12.
 **Kiểm sau lượt bot 18/12:** nhóm Đồng lần đầu có điểm "đúng x/y" + độ trễ (dự kiến 16/12 "giảm" và vựa giảm cùng ngày — mới là suy đoán, chưa chạy code để xác nhận).
 
 **Sheet 12-14:** Claude thêm 7 dòng giá 14/12 (dòng 68–74): Xingfa 70 (Nhôm Trường Thành, 11/12 là 71); Phế Liệu Sài Gòn

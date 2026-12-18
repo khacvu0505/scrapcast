@@ -12,8 +12,8 @@ from datetime import date, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from scrapcast import (collector, config, evidence_markdown, evidence_report, signal_log, site_data, web_data,
-                       yard_sheet_reader)
+from scrapcast import (brent_fill, collector, config, evidence_markdown, evidence_report, signal_log, site_data,
+                       web_data, yard_sheet_reader)
 from scrapcast import world_price_store as store
 
 REPORT_FILE = config.DATA_DIR / "evidence.md"
@@ -27,7 +27,7 @@ def _yard_prices(args: argparse.Namespace):
 
 def cmd_site(args: argparse.Namespace) -> int:
     prices, problems = _yard_prices(args)                             # ONE Sheet download for everything
-    series, rows = yard_sheet_reader.daily_series(prices), store.load_rows()
+    series, rows = yard_sheet_reader.daily_series(prices), brent_fill.extend(store.load_rows())   # phase 21
     data = site_data.build(series, problems, rows, store.FETCH_LOG_FILE)
     if args.record_signals:
         # same data as the page, so the signal log always matches what the page showed
@@ -53,7 +53,8 @@ def cmd_alert(args: argparse.Namespace) -> int:
 
 def cmd_report(args: argparse.Namespace) -> int:
     prices, problems = _yard_prices(args)
-    evidence = evidence_report.build_all(yard_sheet_reader.daily_series(prices), store.load_rows())
+    evidence = evidence_report.build_all(yard_sheet_reader.daily_series(prices),
+                                        brent_fill.extend(store.load_rows()))
     now = datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).strftime("%Y-%m-%d %H:%M (giờ VN)")
     REPORT_FILE.parent.mkdir(parents=True, exist_ok=True)
     REPORT_FILE.write_text(evidence_markdown.render(evidence, now, problems), encoding="utf-8")

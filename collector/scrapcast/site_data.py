@@ -12,7 +12,7 @@ from pathlib import Path
 from statistics import median
 from zoneinfo import ZoneInfo
 
-from scrapcast import config, evidence_report
+from scrapcast import brent_fill, config, evidence_report
 from scrapcast import vnd_conversion as conv
 from scrapcast import world_moves as wm
 from scrapcast import world_price_store as store
@@ -96,8 +96,11 @@ def _since_last_price(ev: evidence_report.ItemEvidence, rows: dict, today: date)
     pct = None if m.pct is None else round(m.pct, 1)      # the page shows 1 decimal: decide on that
     signal = 0 if pct is None or abs(pct) < config.ALERT_THRESHOLD_PCT else (1 if pct > 0 else -1)
     src, fx = split_fx(m, wm.move(pts, last_day, today.isoformat(), **args))
+    b = wm.last_index_before(pts, last_day)
+    used = ([pts[b].day] if b is not None else []) + [d for d, _ in m.path]
     return {"pct": pct, "fx_included": m.fx_included, "reason": m.reason, "signal": signal,
             "base_day": last_day, "base_kind": kind, "cross_day": _cross_day(m, pct),
+            "filled_after": None if pct is None else brent_fill.filled_after(rows, used),   # phase 21
             "pct_src": src, "fx_pct": fx, "latest": _latest(pts[-1], rows) if pts else None}
 
 

@@ -251,6 +251,16 @@ def _quiet_reason(since: dict, last_day: str, today: str, label: str, driver: st
 
 
 def outlook(main: dict, label: str, h: int, today: str, ccy: str = "USD", strong: dict | None = None) -> dict:
+    """_outlook + phase 21 note when the world move uses Brent days filled from Yahoo BZ=F (EIA not out yet)."""
+    out = _outlook(main, label, h, today, ccy, strong)
+    after = main["since_last"].get("filled_after")
+    if after:
+        out["fill_note"] = f"số sau {dm(after)} tạm tính theo Yahoo BZ=F, EIA chưa ra"
+        out["why"] = f"{out['why']} ({out['fill_note']})"
+    return out
+
+
+def _outlook(main: dict, label: str, h: int, today: str, ccy: str = "USD", strong: dict | None = None) -> dict:
     """Direction for the next h days from the main item's world move since its last quote.
     level / level_note: how strong the world move is (strong = this series' "rất mạnh" line)."""
     since, ev, last = main["since_last"], main["evidence"], main["last_day"]
