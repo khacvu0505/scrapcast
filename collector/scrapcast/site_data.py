@@ -100,7 +100,7 @@ def _since_last_price(ev: evidence_report.ItemEvidence, rows: dict, today: date)
     used = ([pts[b].day] if b is not None else []) + [d for d, _ in m.path]
     return {"pct": pct, "fx_included": m.fx_included, "reason": m.reason, "signal": signal,
             "base_day": last_day, "base_kind": kind, "cross_day": _cross_day(m, pct),
-            "filled_after": None if pct is None else brent_fill.filled_after(rows, used),   # phase 21
+            "filled_after": None if pct is None else brent_fill.filled_after(rows, ev.driver, used),   # phase 21
             "pct_src": src, "fx_pct": fx, "latest": _latest(pts[-1], rows) if pts else None}
 
 

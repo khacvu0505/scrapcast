@@ -40,7 +40,8 @@ Thêm 3 dòng 17/12 (dòng 82–84, Phế Liệu Sài Gòn, "nhôm đồng khôn
 **Phân tích 12-18 (user: "đề xuất gì để chính xác hơn"):** (1) user nhập Bình + Sắt mỗi ngày (Bình chưa báo từ 14/12);
 (2) **Phase 21 — CODE XONG 12-18, CHỜ USER PUSH** (`phase-21-brent-yahoo-fill.md`, `brent_fill.py`): Nhớt "?" 6/8 sáng (11–16/12)
 vì FRED ra theo tuần → lấp khoảng trống bằng % đổi của Yahoo BZ=F (chỉ trong bộ nhớ, CSV không đổi), FRED về thì thay.
-User duyệt: chỉ lấp (không chuyển hẳn), **có chấm điểm các sáng tạm tính — tính từ 18/12** (giai đoạn 2 nhớ tách trước/sau mốc này).
+User duyệt: chỉ lấp (không chuyển hẳn), **có chấm điểm các sáng tạm tính — tính từ 19/12** (18/12 đã ghi nhật ký lúc 06:30 bằng code cũ; giai đoạn 2 nhớ tách trước/sau mốc này).
+Đã push `58e0525`; sau đó sửa lỗi: ghi chú "tạm tính theo Yahoo" hiện ở MỌI nhóm (chỉ so ngày, không so nguồn) → `filled_after` nhận thêm `key`, chỉ Brent.
 Chạy lại 12–17/12: 3/5 sáng "?" có số; 205 test Python + 23 web xanh. Sau push: xem ô Nhớt có dòng "tạm tính theo Yahoo BZ=F"; (3) thử quy tắc độ trễ trên bản sao:
 giúp Nhôm (1 ngày 1/8 → 5/8) nhưng hại Nhớt (4/6 → 1/6) → **không đổi quy tắc**, chờ ≥ 15 lần (bảng số trong phase-21).
 

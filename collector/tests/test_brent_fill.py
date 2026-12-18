@@ -55,8 +55,9 @@ def test_anchor_on_earlier_yahoo_day_but_not_too_old():
 
 def test_filled_after_names_fred_last_real_day_only_when_a_used_day_is_filled():
     out = brent_fill.extend({**fred({"2026-12-08": 90.0}), **bz({"2026-12-08": 80.0, "2026-12-09": 84.0})})
-    assert brent_fill.filled_after(out, ["2026-12-08", "2026-12-09"]) == "2026-12-08"
-    assert brent_fill.filled_after(out, ["2026-12-08"]) is None
+    assert brent_fill.filled_after(out, "BRENT_FRED", ["2026-12-08", "2026-12-09"]) == "2026-12-08"
+    assert brent_fill.filled_after(out, "BRENT_FRED", ["2026-12-08"]) is None
+    assert brent_fill.filled_after(out, "LME_AL_3M", ["2026-12-08", "2026-12-09"]) is None   # other groups: no note
 
 
 def test_nhot_card_gets_a_number_instead_of_unknown(tmp_path):
@@ -69,6 +70,10 @@ def test_nhot_card_gets_a_number_instead_of_unknown(tmp_path):
     after = site_data.build(series, [], brent_fill.extend(rows), tmp_path / "b.csv", now)["items"][0]["since_last"]
     assert after["pct"] == pytest.approx(-5.0) and after["signal"] == -1
     assert after["filled_after"] == "2026-12-08"
+    al = {**brent_fill.extend(rows), **{("LME_AL_3M", d): {**v, "series_key": "LME_AL_3M", "unit": "USD/t"}
+                                        for (k, d), v in rows.items() if k == "BRENT_YAHOO"}}
+    nhom = site_data.build({"Nhôm": [("2026-12-12", 53.0)]}, [], al, tmp_path / "c.csv", now)["items"][0]["since_last"]
+    assert nhom["pct"] == pytest.approx(-5.0) and nhom["filled_after"] is None             # same dates, not Brent
 
 
 def test_outlook_why_says_the_number_is_temporary():

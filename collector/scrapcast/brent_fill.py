@@ -38,9 +38,9 @@ def extend(rows: dict) -> dict:
     return out
 
 
-def filled_after(rows: dict, days: list[str]) -> str | None:
-    """FRED's last real day when any of `days` is a filled point, else None (for the page note)."""
-    if not any(rows.get((FRED, d), {}).get("source") == FILL_SOURCE for d in days):
+def filled_after(rows: dict, key: str, days: list[str]) -> str | None:
+    """FRED's last real day when series `key` is Brent FRED and any of `days` is a filled point, else None."""
+    if key != FRED or not any(rows.get((FRED, d), {}).get("source") == FILL_SOURCE for d in days):
         return None
     real = [d for (k, d), r in rows.items() if k == FRED and r.get("source") != FILL_SOURCE]
     return max(real) if real else None
