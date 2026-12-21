@@ -748,6 +748,8 @@ BRENT_YAHOO,2026-12-11,84.77,USD/bbl,yahoo,https://query1.finance.yahoo.com/v8/f
 BRENT_YAHOO,2026-12-14,84.78,USD/bbl,yahoo,https://query1.finance.yahoo.com/v8/finance/chart/BZ=F?range=5d&interval=1d,,,2026-12-15T16:52:32+00:00
 BRENT_YAHOO,2026-12-15,83.17,USD/bbl,yahoo,https://query1.finance.yahoo.com/v8/finance/chart/BZ=F?range=5d&interval=1d,,,2026-12-16T10:13:56+00:00
 BRENT_YAHOO,2026-12-16,86.18,USD/bbl,yahoo,https://query1.finance.yahoo.com/v8/finance/chart/BZ=F?range=5d&interval=1d,,,2026-12-17T06:32:54+00:00
+BRENT_YAHOO,2026-12-17,89.66,USD/bbl,yahoo,https://query1.finance.yahoo.com/v8/finance/chart/BZ=F?range=5d&interval=1d,,,2026-12-18T05:51:59+00:00
+BRENT_YAHOO,2026-12-18,90.02,USD/bbl,yahoo,https://query1.finance.yahoo.com/v8/finance/chart/BZ=F?range=5d&interval=1d,,,2026-12-20T23:30:46+00:00
 CNYVND_VCB_SELL,2025-01-01,3546.69,VND/CNY,vietcombank,https://www.vietcombank.com.vn/api/exchangerates?date=2025-01-01,,,2026-12-14T08:28:10+00:00
 CNYVND_VCB_SELL,2025-01-02,3546.54,VND/CNY,vietcombank,https://www.vietcombank.com.vn/api/exchangerates?date=2025-01-02,,,2026-12-14T08:28:15+00:00
 CNYVND_VCB_SELL,2025-01-03,3543.86,VND/CNY,vietcombank,https://www.vietcombank.com.vn/api/exchangerates?date=2025-01-03,,,2026-12-14T08:28:21+00:00
@@ -1464,6 +1466,9 @@ CNYVND_VCB_SELL,2026-12-14,3949.16,VND/CNY,vietcombank,https://www.vietcombank.c
 CNYVND_VCB_SELL,2026-12-15,3952.07,VND/CNY,vietcombank,https://www.vietcombank.com.vn/api/exchangerates?date=2026-12-15,,,2026-12-15T19:50:27+00:00
 CNYVND_VCB_SELL,2026-12-16,3949.14,VND/CNY,vietcombank,https://www.vietcombank.com.vn/api/exchangerates?date=2026-12-16,,,2026-12-16T23:30:44+00:00
 CNYVND_VCB_SELL,2026-12-17,3953.16,VND/CNY,vietcombank,https://www.vietcombank.com.vn/api/exchangerates?date=2026-12-17,,,2026-12-17T23:30:47+00:00
+CNYVND_VCB_SELL,2026-12-18,3949.28,VND/CNY,vietcombank,https://www.vietcombank.com.vn/api/exchangerates?date=2026-12-18,,,2026-12-18T23:31:01+00:00
+CNYVND_VCB_SELL,2026-12-19,3949.28,VND/CNY,vietcombank,https://www.vietcombank.com.vn/api/exchangerates?date=2026-12-19,,,2026-12-19T23:30:47+00:00
+CNYVND_VCB_SELL,2026-12-20,3949.28,VND/CNY,vietcombank,https://www.vietcombank.com.vn/api/exchangerates?date=2026-12-20,,,2026-12-20T23:30:46+00:00
 COMEX_ALI,2026-06-10,3779.75,USD/t,yahoo,https://query1.finance.yahoo.com/v8/finance/chart/ALI=F?range=6mo&interval=1d,,,2026-12-10T09:11:23+00:00
 COMEX_ALI,2026-06-11,3794.5,USD/t,yahoo,https://query1.finance.yahoo.com/v8/finance/chart/ALI=F?range=6mo&interval=1d,,,2026-12-10T09:11:23+00:00
 COMEX_ALI,2026-06-12,3858.75,USD/t,yahoo,https://query1.finance.yahoo.com/v8/finance/chart/ALI=F?range=6mo&interval=1d,,,2026-12-10T09:11:23+00:00
@@ -1596,6 +1601,8 @@ COMEX_ALI,2026-12-11,2901.0,USD/t,yahoo,https://query1.finance.yahoo.com/v8/fina
 COMEX_ALI,2026-12-14,2905.75,USD/t,yahoo,https://query1.finance.yahoo.com/v8/finance/chart/ALI=F?range=5d&interval=1d,,,2026-12-15T16:52:31+00:00
 COMEX_ALI,2026-12-15,2908.0,USD/t,yahoo,https://query1.finance.yahoo.com/v8/finance/chart/ALI=F?range=5d&interval=1d,,,2026-12-16T10:13:56+00:00
 COMEX_ALI,2026-12-16,2899.5,USD/t,yahoo,https://query1.finance.yahoo.com/v8/finance/chart/ALI=F?range=5d&interval=1d,,,2026-12-17T06:32:54+00:00
+COMEX_ALI,2026-12-17,2922.75,USD/t,yahoo,https://query1.finance.yahoo.com/v8/finance/chart/ALI=F?range=5d&interval=1d,,,2026-12-18T05:51:59+00:00
+COMEX_ALI,2026-12-18,2814.0,USD/t,yahoo,https://query1.finance.yahoo.com/v8/finance/chart/ALI=F?range=5d&interval=1d,,,2026-12-20T05:36:56+00:00
 COMEX_HG,2026-06-10,6.249,USD/lb,yahoo,https://query1.finance.yahoo.com/v8/finance/chart/HG=F?range=6mo&interval=1d,,,2026-12-10T09:11:23+00:00
 COMEX_HG,2026-06-11,6.259,USD/lb,yahoo,https://query1.finance.yahoo.com/v8/finance/chart/HG=F?range=6mo&interval=1d,,,2026-12-10T09:11:23+00:00
 COMEX_HG,2026-06-12,6.4305,USD/lb,yahoo,https://query1.finance.yahoo.com/v8/finance/chart/HG=F?range=6mo&interval=1d,,,2026-12-10T09:11:23+00:00
@@ -1728,6 +1735,8 @@ COMEX_HG,2026-12-11,5.389,USD/lb,yahoo,https://query1.finance.yahoo.com/v8/finan
 COMEX_HG,2026-12-14,5.235,USD/lb,yahoo,https://query1.finance.yahoo.com/v8/finance/chart/HG=F?range=5d&interval=1d,,,2026-12-15T16:52:31+00:00
 COMEX_HG,2026-12-15,5.2435,USD/lb,yahoo,https://query1.finance.yahoo.com/v8/finance/chart/HG=F?range=5d&interval=1d,,,2026-12-16T10:13:56+00:00
 COMEX_HG,2026-12-16,5.2225,USD/lb,yahoo,https://query1.finance.yahoo.com/v8/finance/chart/HG=F?range=5d&interval=1d,,,2026-12-17T06:32:54+00:00
+COMEX_HG,2026-12-17,5.4115,USD/lb,yahoo,https://query1.finance.yahoo.com/v8/finance/chart/HG=F?range=5d&interval=1d,,,2026-12-18T05:51:59+00:00
+COMEX_HG,2026-12-18,5.383,USD/lb,yahoo,https://query1.finance.yahoo.com/v8/finance/chart/HG=F?range=5d&interval=1d,,,2026-12-20T23:30:46+00:00
 LME_AL_3M,2025-01-02,2561.0,USD/t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Al_cash&year=2025,,,2026-12-14T08:10:17+00:00
 LME_AL_3M,2025-01-03,2505.0,USD/t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Al_cash&year=2025,,,2026-12-14T08:10:17+00:00
 LME_AL_3M,2025-01-06,2511.0,USD/t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Al_cash&year=2025,,,2026-12-14T08:10:17+00:00
@@ -2226,6 +2235,7 @@ LME_AL_3M,2026-12-14,2714.5,USD/t,westmetall,https://www.westmetall.com/en/markd
 LME_AL_3M,2026-12-15,2669.0,USD/t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Al_cash,,,2026-12-16T10:13:54+00:00
 LME_AL_3M,2026-12-16,2690.5,USD/t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Al_cash,,,2026-12-17T03:19:21+00:00
 LME_AL_3M,2026-12-17,2706.0,USD/t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Al_cash,,,2026-12-18T02:29:19+00:00
+LME_AL_3M,2026-12-18,2713.0,USD/t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Al_cash,,,2026-12-19T02:18:50+00:00
 LME_AL_CASH,2025-01-02,2536.0,USD/t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Al_cash&year=2025,,,2026-12-14T08:10:17+00:00
 LME_AL_CASH,2025-01-03,2475.0,USD/t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Al_cash&year=2025,,,2026-12-14T08:10:17+00:00
 LME_AL_CASH,2025-01-06,2480.0,USD/t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Al_cash&year=2025,,,2026-12-14T08:10:17+00:00
@@ -2724,6 +2734,7 @@ LME_AL_CASH,2026-12-14,3071.0,USD/t,westmetall,https://www.westmetall.com/en/mar
 LME_AL_CASH,2026-12-15,2770.0,USD/t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Al_cash,,,2026-12-16T10:13:54+00:00
 LME_AL_CASH,2026-12-16,2925.0,USD/t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Al_cash,,,2026-12-17T03:19:21+00:00
 LME_AL_CASH,2026-12-17,2872.5,USD/t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Al_cash,,,2026-12-18T02:29:19+00:00
+LME_AL_CASH,2026-12-18,2925.0,USD/t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Al_cash,,,2026-12-19T02:18:50+00:00
 LME_AL_STOCK,2025-01-02,634650.0,t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Al_cash&year=2025,,,2026-12-14T08:10:17+00:00
 LME_AL_STOCK,2025-01-03,630150.0,t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Al_cash&year=2025,,,2026-12-14T08:10:17+00:00
 LME_AL_STOCK,2025-01-06,626775.0,t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Al_cash&year=2025,,,2026-12-14T08:10:17+00:00
@@ -3222,6 +3233,7 @@ LME_AL_STOCK,2026-12-14,208675.0,t,westmetall,https://www.westmetall.com/en/mark
 LME_AL_STOCK,2026-12-15,215275.0,t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Al_cash,,,2026-12-16T10:13:54+00:00
 LME_AL_STOCK,2026-12-16,218400.0,t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Al_cash,,,2026-12-17T03:19:21+00:00
 LME_AL_STOCK,2026-12-17,218025.0,t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Al_cash,,,2026-12-18T02:29:19+00:00
+LME_AL_STOCK,2026-12-18,218350.0,t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Al_cash,,,2026-12-19T02:18:50+00:00
 LME_CU_3M,2025-01-02,8795.0,USD/t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Cu_cash&year=2025,,,2026-12-14T08:10:16+00:00
 LME_CU_3M,2025-01-03,8811.5,USD/t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Cu_cash&year=2025,,,2026-12-14T08:10:16+00:00
 LME_CU_3M,2025-01-06,9000.5,USD/t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Cu_cash&year=2025,,,2026-12-14T08:10:16+00:00
@@ -3720,6 +3732,7 @@ LME_CU_3M,2026-12-14,11758.0,USD/t,westmetall,https://www.westmetall.com/en/mark
 LME_CU_3M,2026-12-15,11580.0,USD/t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Cu_cash,,,2026-12-16T10:13:53+00:00
 LME_CU_3M,2026-12-16,11700.0,USD/t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Cu_cash,,,2026-12-17T03:19:20+00:00
 LME_CU_3M,2026-12-17,11962.0,USD/t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Cu_cash,,,2026-12-18T02:29:18+00:00
+LME_CU_3M,2026-12-18,11920.0,USD/t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Cu_cash,,,2026-12-19T02:18:49+00:00
 LME_CU_CASH,2025-01-02,8685.5,USD/t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Cu_cash&year=2025,,,2026-12-14T08:10:16+00:00
 LME_CU_CASH,2025-01-03,8701.0,USD/t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Cu_cash&year=2025,,,2026-12-14T08:10:16+00:00
 LME_CU_CASH,2025-01-06,8893.5,USD/t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Cu_cash&year=2025,,,2026-12-14T08:10:16+00:00
@@ -4218,6 +4231,7 @@ LME_CU_CASH,2026-12-14,11696.0,USD/t,westmetall,https://www.westmetall.com/en/ma
 LME_CU_CASH,2026-12-15,11510.5,USD/t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Cu_cash,,,2026-12-16T10:13:53+00:00
 LME_CU_CASH,2026-12-16,11637.0,USD/t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Cu_cash,,,2026-12-17T03:19:20+00:00
 LME_CU_CASH,2026-12-17,11892.5,USD/t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Cu_cash,,,2026-12-18T02:29:18+00:00
+LME_CU_CASH,2026-12-18,11866.0,USD/t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Cu_cash,,,2026-12-19T02:18:49+00:00
 LME_CU_STOCK,2025-01-02,271350.0,t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Cu_cash&year=2025,,,2026-12-14T08:10:16+00:00
 LME_CU_STOCK,2025-01-03,269800.0,t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Cu_cash&year=2025,,,2026-12-14T08:10:16+00:00
 LME_CU_STOCK,2025-01-06,268650.0,t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Cu_cash&year=2025,,,2026-12-14T08:10:16+00:00
@@ -4716,6 +4730,7 @@ LME_CU_STOCK,2026-12-14,334325.0,t,westmetall,https://www.westmetall.com/en/mark
 LME_CU_STOCK,2026-12-15,338250.0,t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Cu_cash,,,2026-12-16T10:13:53+00:00
 LME_CU_STOCK,2026-12-16,341700.0,t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Cu_cash,,,2026-12-17T03:19:20+00:00
 LME_CU_STOCK,2026-12-17,340950.0,t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Cu_cash,,,2026-12-18T02:29:18+00:00
+LME_CU_STOCK,2026-12-18,345150.0,t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Cu_cash,,,2026-12-19T02:18:49+00:00
 LME_PB_3M,2025-01-02,1944.0,USD/t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Pb_cash&year=2025,,,2026-12-14T08:10:18+00:00
 LME_PB_3M,2025-01-03,1928.0,USD/t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Pb_cash&year=2025,,,2026-12-14T08:10:18+00:00
 LME_PB_3M,2025-01-06,1954.0,USD/t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Pb_cash&year=2025,,,2026-12-14T08:10:18+00:00
@@ -5214,6 +5229,7 @@ LME_PB_3M,2026-12-14,1880.0,USD/t,westmetall,https://www.westmetall.com/en/markd
 LME_PB_3M,2026-12-15,1869.0,USD/t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Pb_cash,,,2026-12-16T10:13:55+00:00
 LME_PB_3M,2026-12-16,1887.0,USD/t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Pb_cash,,,2026-12-17T03:19:21+00:00
 LME_PB_3M,2026-12-17,1886.0,USD/t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Pb_cash,,,2026-12-18T02:29:20+00:00
+LME_PB_3M,2026-12-18,1872.0,USD/t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Pb_cash,,,2026-12-19T02:18:50+00:00
 LME_PB_CASH,2025-01-02,1915.0,USD/t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Pb_cash&year=2025,,,2026-12-14T08:10:18+00:00
 LME_PB_CASH,2025-01-03,1898.0,USD/t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Pb_cash&year=2025,,,2026-12-14T08:10:18+00:00
 LME_PB_CASH,2025-01-06,1918.0,USD/t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Pb_cash&year=2025,,,2026-12-14T08:10:18+00:00
@@ -5712,6 +5728,7 @@ LME_PB_CASH,2026-12-14,1850.0,USD/t,westmetall,https://www.westmetall.com/en/mar
 LME_PB_CASH,2026-12-15,1835.0,USD/t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Pb_cash,,,2026-12-16T10:13:55+00:00
 LME_PB_CASH,2026-12-16,1862.5,USD/t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Pb_cash,,,2026-12-17T03:19:21+00:00
 LME_PB_CASH,2026-12-17,1863.0,USD/t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Pb_cash,,,2026-12-18T02:29:20+00:00
+LME_PB_CASH,2026-12-18,1847.0,USD/t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Pb_cash,,,2026-12-19T02:18:50+00:00
 LME_PB_STOCK,2025-01-02,242200.0,t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Pb_cash&year=2025,,,2026-12-14T08:10:18+00:00
 LME_PB_STOCK,2025-01-03,238000.0,t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Pb_cash&year=2025,,,2026-12-14T08:10:18+00:00
 LME_PB_STOCK,2025-01-06,234900.0,t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Pb_cash&year=2025,,,2026-12-14T08:10:18+00:00
@@ -6210,6 +6227,7 @@ LME_PB_STOCK,2026-12-14,234000.0,t,westmetall,https://www.westmetall.com/en/mark
 LME_PB_STOCK,2026-12-15,233225.0,t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Pb_cash,,,2026-12-16T10:13:55+00:00
 LME_PB_STOCK,2026-12-16,231725.0,t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Pb_cash,,,2026-12-17T03:19:21+00:00
 LME_PB_STOCK,2026-12-17,229850.0,t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Pb_cash,,,2026-12-18T02:29:20+00:00
+LME_PB_STOCK,2026-12-18,228825.0,t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Pb_cash,,,2026-12-19T02:18:50+00:00
 SHFE_AL,2025-01-02,19890.0,CNY/t,shfe,https://www.shfe.com.cn/data/tradedata/future/dailydata/kx20250102.dat,2502,19790.0,2026-12-14T08:10:25+00:00
 SHFE_AL,2025-01-03,19900.0,CNY/t,shfe,https://www.shfe.com.cn/data/tradedata/future/dailydata/kx20250103.dat,2502,19890.0,2026-12-14T08:10:28+00:00
 SHFE_AL,2025-01-06,19670.0,CNY/t,shfe,https://www.shfe.com.cn/data/tradedata/future/dailydata/kx20250106.dat,2502,19900.0,2026-12-14T08:10:32+00:00
@@ -6685,6 +6703,7 @@ SHFE_AL,2026-12-14,18975.0,CNY/t,shfe,https://www.shfe.com.cn/data/tradedata/fut
 SHFE_AL,2026-12-15,18895.0,CNY/t,shfe,https://www.shfe.com.cn/data/tradedata/future/dailydata/kx20261215.dat,2702,18975.0,2026-12-15T16:52:33+00:00
 SHFE_AL,2026-12-16,18855.0,CNY/t,shfe,https://www.shfe.com.cn/data/tradedata/future/dailydata/kx20261216.dat,2702,18895.0,2026-12-16T23:30:47+00:00
 SHFE_AL,2026-12-17,18975.0,CNY/t,shfe,https://www.shfe.com.cn/data/tradedata/future/dailydata/kx20261217.dat,2702,18855.0,2026-12-17T23:30:50+00:00
+SHFE_AL,2026-12-18,19160.0,CNY/t,shfe,https://www.shfe.com.cn/data/tradedata/future/dailydata/kx20261218.dat,2702,18975.0,2026-12-18T23:31:03+00:00
 SHFE_CU,2025-01-02,73300.0,CNY/t,shfe,https://www.shfe.com.cn/data/tradedata/future/dailydata/kx20250102.dat,2502,73800.0,2026-12-14T08:10:25+00:00
 SHFE_CU,2025-01-03,73020.0,CNY/t,shfe,https://www.shfe.com.cn/data/tradedata/future/dailydata/kx20250103.dat,2502,73300.0,2026-12-14T08:10:28+00:00
 SHFE_CU,2025-01-06,73660.0,CNY/t,shfe,https://www.shfe.com.cn/data/tradedata/future/dailydata/kx20250106.dat,2502,73020.0,2026-12-14T08:10:32+00:00
@@ -7160,6 +7179,7 @@ SHFE_CU,2026-12-14,91640.0,CNY/t,shfe,https://www.shfe.com.cn/data/tradedata/fut
 SHFE_CU,2026-12-15,89690.0,CNY/t,shfe,https://www.shfe.com.cn/data/tradedata/future/dailydata/kx20261215.dat,2701,91640.0,2026-12-15T16:52:33+00:00
 SHFE_CU,2026-12-16,90700.0,CNY/t,shfe,https://www.shfe.com.cn/data/tradedata/future/dailydata/kx20261216.dat,2701,89690.0,2026-12-16T23:30:47+00:00
 SHFE_CU,2026-12-17,92120.0,CNY/t,shfe,https://www.shfe.com.cn/data/tradedata/future/dailydata/kx20261217.dat,2701,90700.0,2026-12-17T23:30:50+00:00
+SHFE_CU,2026-12-18,91160.0,CNY/t,shfe,https://www.shfe.com.cn/data/tradedata/future/dailydata/kx20261218.dat,2702,89740.0,2026-12-18T23:31:03+00:00
 SHFE_HC,2025-01-02,3422.0,CNY/t,shfe,https://www.shfe.com.cn/data/tradedata/future/dailydata/kx20250102.dat,2505,3423.0,2026-12-14T08:10:25+00:00
 SHFE_HC,2025-01-03,3391.0,CNY/t,shfe,https://www.shfe.com.cn/data/tradedata/future/dailydata/kx20250103.dat,2505,3422.0,2026-12-14T08:10:28+00:00
 SHFE_HC,2025-01-06,3371.0,CNY/t,shfe,https://www.shfe.com.cn/data/tradedata/future/dailydata/kx20250106.dat,2505,3391.0,2026-12-14T08:10:32+00:00
@@ -7635,6 +7655,7 @@ SHFE_HC,2026-12-14,3097.0,CNY/t,shfe,https://www.shfe.com.cn/data/tradedata/futu
 SHFE_HC,2026-12-15,3088.0,CNY/t,shfe,https://www.shfe.com.cn/data/tradedata/future/dailydata/kx20261215.dat,2705,3097.0,2026-12-15T16:52:33+00:00
 SHFE_HC,2026-12-16,3121.0,CNY/t,shfe,https://www.shfe.com.cn/data/tradedata/future/dailydata/kx20261216.dat,2705,3088.0,2026-12-16T23:30:47+00:00
 SHFE_HC,2026-12-17,3135.0,CNY/t,shfe,https://www.shfe.com.cn/data/tradedata/future/dailydata/kx20261217.dat,2705,3121.0,2026-12-17T23:30:50+00:00
+SHFE_HC,2026-12-18,3124.0,CNY/t,shfe,https://www.shfe.com.cn/data/tradedata/future/dailydata/kx20261218.dat,2705,3135.0,2026-12-18T23:31:03+00:00
 SHFE_RB,2025-01-02,3311.0,CNY/t,shfe,https://www.shfe.com.cn/data/tradedata/future/dailydata/kx20250102.dat,2505,3312.0,2026-12-14T08:10:25+00:00
 SHFE_RB,2025-01-03,3280.0,CNY/t,shfe,https://www.shfe.com.cn/data/tradedata/future/dailydata/kx20250103.dat,2505,3311.0,2026-12-14T08:10:28+00:00
 SHFE_RB,2025-01-06,3266.0,CNY/t,shfe,https://www.shfe.com.cn/data/tradedata/future/dailydata/kx20250106.dat,2505,3280.0,2026-12-14T08:10:32+00:00
@@ -8110,6 +8131,7 @@ SHFE_RB,2026-12-14,2950.0,CNY/t,shfe,https://www.shfe.com.cn/data/tradedata/futu
 SHFE_RB,2026-12-15,2941.0,CNY/t,shfe,https://www.shfe.com.cn/data/tradedata/future/dailydata/kx20261215.dat,2705,2950.0,2026-12-15T16:52:33+00:00
 SHFE_RB,2026-12-16,2963.0,CNY/t,shfe,https://www.shfe.com.cn/data/tradedata/future/dailydata/kx20261216.dat,2705,2941.0,2026-12-16T23:30:47+00:00
 SHFE_RB,2026-12-17,2966.0,CNY/t,shfe,https://www.shfe.com.cn/data/tradedata/future/dailydata/kx20261217.dat,2705,2963.0,2026-12-17T23:30:50+00:00
+SHFE_RB,2026-12-18,2959.0,CNY/t,shfe,https://www.shfe.com.cn/data/tradedata/future/dailydata/kx20261218.dat,2705,2966.0,2026-12-18T23:31:03+00:00
 USDVND_VCB_SELL,2025-01-01,25551.0,VND/USD,vietcombank,https://www.vietcombank.com.vn/api/exchangerates?date=2025-01-01,,,2026-12-14T08:28:10+00:00
 USDVND_VCB_SELL,2025-01-02,25559.0,VND/USD,vietcombank,https://www.vietcombank.com.vn/api/exchangerates?date=2025-01-02,,,2026-12-14T08:28:15+00:00
 USDVND_VCB_SELL,2025-01-03,25550.0,VND/USD,vietcombank,https://www.vietcombank.com.vn/api/exchangerates?date=2025-01-03,,,2026-12-14T08:28:21+00:00
@@ -8826,3 +8848,6 @@ USDVND_VCB_SELL,2026-12-14,26180.0,VND/USD,vietcombank,https://www.vietcombank.c
 USDVND_VCB_SELL,2026-12-15,26240.0,VND/USD,vietcombank,https://www.vietcombank.com.vn/api/exchangerates?date=2026-12-15,,,2026-12-15T19:50:27+00:00
 USDVND_VCB_SELL,2026-12-16,26260.0,VND/USD,vietcombank,https://www.vietcombank.com.vn/api/exchangerates?date=2026-12-16,,,2026-12-16T23:30:44+00:00
 USDVND_VCB_SELL,2026-12-17,26290.0,VND/USD,vietcombank,https://www.vietcombank.com.vn/api/exchangerates?date=2026-12-17,,,2026-12-17T23:30:47+00:00
+USDVND_VCB_SELL,2026-12-18,26250.0,VND/USD,vietcombank,https://www.vietcombank.com.vn/api/exchangerates?date=2026-12-18,,,2026-12-18T23:31:01+00:00
+USDVND_VCB_SELL,2026-12-19,26250.0,VND/USD,vietcombank,https://www.vietcombank.com.vn/api/exchangerates?date=2026-12-19,,,2026-12-19T23:30:47+00:00
+USDVND_VCB_SELL,2026-12-20,26250.0,VND/USD,vietcombank,https://www.vietcombank.com.vn/api/exchangerates?date=2026-12-20,,,2026-12-20T23:30:46+00:00
