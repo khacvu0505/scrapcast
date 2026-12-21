@@ -31,6 +31,9 @@ Khi kết thúc session, cập nhật mục "Trạng thái" và "Việc tiếp t
 
 ---
 
+**Sheet 12-21:** Claude thêm 1 dòng (dòng 89): Phế Liệu Sài Gòn **Bình Honda (bình nhỏ) 21** ngày 21/12 (giá lưu trước là 21,5 ngày 14/12, −2,3%;
+Sheet không có dòng 20/12). Ghi bằng `update_values` A89:G89, đã đọc lại để kiểm tra.
+
 **Sheet 12-17:** Claude thêm 2 dòng Hoàng Huân ngày 16/12 (dòng 75–76): Xingfa 66,5 (khoảng 66–67; 10/12 là 68,5, −2,9%), Bố 41 (không đổi).
 Tin không có giá bình; bỏ Máy, Đà, Dzin… theo quy tắc phase 15.
 Thêm 5 dòng giá vựa mình ngày 16/12 (dòng 77–81): Phế Liệu Sài Gòn **Đồng phế 274** (14/12 là 290, −5,5%; user xác nhận), Đồng mô tơ 314 (317),
