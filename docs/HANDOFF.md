@@ -31,6 +31,10 @@ Khi kết thúc session, cập nhật mục "Trạng thái" và "Việc tiếp t
 
 ---
 
+**Sheet 12-22:** Claude thêm 2 dòng giá ngày 21/12 (dòng 90–91): Nhôm Trường Thành **Xingfa 68** (17/12 là 68, không đổi); Phế Liệu Sài Gòn
+**Bình tải 19** (14/12 là 20,5, −7,3%). Bộ đọc: 89 dòng, 0 lỗi. **CHỜ USER:** cùng ngày 21/12 user báo thêm Bình nhỏ **20**, nhưng dòng 89 đang ghi **21** →
+chưa thêm (bot lấy trung vị = 20,5); nếu 20 đúng thì user tự sửa ô E89 (và F89) thành 20.
+
 **Sheet 12-21:** Claude thêm 1 dòng (dòng 89): Phế Liệu Sài Gòn **Bình Honda (bình nhỏ) 21** ngày 21/12 (giá lưu trước là 21,5 ngày 14/12, −2,3%;
 Sheet không có dòng 20/12). Ghi bằng `update_values` A89:G89, đã đọc lại để kiểm tra.
 
