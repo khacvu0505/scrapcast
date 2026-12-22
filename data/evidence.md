@@ -1,6 +1,6 @@
 # Bằng chứng: giá vựa có đi theo giá thế giới không?
 
-Cập nhật: 2026-12-21 06:30 (giờ VN). Chỉ dùng giá thế giới có TRƯỚC ngày vựa báo giá.
+Cập nhật: 2026-12-22 10:58 (giờ VN). Chỉ dùng giá thế giới có TRƯỚC ngày vựa báo giá.
 Vựa đổi < 0.5% coi như không đổi; thế giới phải đổi ≥ 1% mới tính là cùng chiều.
 `?` = chưa có dữ liệu thế giới cho khoảng này (không đoán). "Trễ" = số ngày từ lúc thế giới đổi ≥ ngưỡng đến lúc vựa đổi giá, chỉ tính khi khớp chiều.
 Lưu ý: hai lần đổi giá sát nhau có thể dùng chung cửa sổ 14 ngày (một biến động thế giới bị đếm nhiều lần), nên tỉ lệ "14 ngày" dễ trông tốt hơn thực tế.
@@ -145,13 +145,13 @@ Lưu ý: hai lần đổi giá sát nhau có thể dùng chung cửa sổ 14 ng�
 
 ## Bình Honda
 
-- Theo dõi: `LME_PB_3M` · 9 ngày có giá · ▓▓▓▓▓▓░░░░░░░░░░░░░░░░░░░ 6/25 lần đổi giá (chưa đủ dữ liệu)
-- Cùng chiều thế giới khi vựa đổi giá (từ lần báo giá trước): 3/6 (50%)
-- Cùng chiều trong 14 ngày trước khi vựa đổi giá: 2/6 (33%)
-- Theo từng nguồn: LME_PB_3M 3/6 (50%)
+- Theo dõi: `LME_PB_3M` · 10 ngày có giá · ▓▓▓▓▓▓▓░░░░░░░░░░░░░░░░░░ 7/25 lần đổi giá (chưa đủ dữ liệu)
+- Cùng chiều thế giới khi vựa đổi giá (từ lần báo giá trước): 3/7 (43%)
+- Cùng chiều trong 14 ngày trước khi vựa đổi giá: 2/7 (29%)
+- Theo từng nguồn: LME_PB_3M 3/7 (43%)
 - Độ trễ (ngày): trung vị 1.5, từ 1 đến 2
-- Quy tắc ±2% đoán đúng: 3/8 (38%) · mốc "giá không đổi": 2/8 (25%)
-- Giá vựa / giá thế giới (VND): 45% (lệch ±1%, n=9)
+- Quy tắc ±2% đoán đúng: 3/9 (33%) · mốc "giá không đổi": 2/9 (22%)
+- Giá vựa / giá thế giới (VND): 44% (lệch ±1%, n=10)
 
 | Từ | Đến | Giá vựa | Đổi | Thế giới | Đối chiếu | Khớp | TG 14 ngày | Khớp 14n | Trễ |
 |---|---|---|---|---|---|---|---|---|---|
@@ -163,6 +163,7 @@ Lưu ý: hai lần đổi giá sát nhau có thể dùng chung cửa sổ 14 ng�
 | 2026-12-10 | 2026-12-11 | 22 → 21.7 | ↓ -1.4% | +1.3% | - | ✘ | +3.0% | ✘ | - |
 | 2026-12-11 | 2026-12-12 | 21.7 → 21.5 | ↓ -0.9% | -1.1% | - | ✔ | +1.7% | ✘ | - |
 | 2026-12-12 | 2026-12-14 | 21.5 → 21.5 | → +0.0% | +0.0% | - | - | - | - | - |
+| 2026-12-14 | 2026-12-21 | 21.5 → 21 | ↓ -2.3% | -0.7% | - | ✘ | -0.9% | ✘ | - |
 
 ## Bình tải
 
