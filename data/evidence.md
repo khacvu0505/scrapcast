@@ -1,6 +1,6 @@
 # Bằng chứng: giá vựa có đi theo giá thế giới không?
 
-Cập nhật: 2026-12-23 13:30 (giờ VN). Chỉ dùng giá thế giới có TRƯỚC ngày vựa báo giá.
+Cập nhật: 2026-12-24 06:30 (giờ VN). Chỉ dùng giá thế giới có TRƯỚC ngày vựa báo giá.
 Vựa đổi < 0.5% coi như không đổi; thế giới phải đổi ≥ 1% mới tính là cùng chiều.
 `?` = chưa có dữ liệu thế giới cho khoảng này (không đoán). "Trễ" = số ngày từ lúc thế giới đổi ≥ ngưỡng đến lúc vựa đổi giá, chỉ tính khi khớp chiều.
 Lưu ý: hai lần đổi giá sát nhau có thể dùng chung cửa sổ 14 ngày (một biến động thế giới bị đếm nhiều lần), nên tỉ lệ "14 ngày" dễ trông tốt hơn thực tế.
@@ -196,7 +196,7 @@ Lưu ý: hai lần đổi giá sát nhau có thể dùng chung cửa sổ 14 ng�
 - Theo từng nguồn: BRENT_FRED 2/5 (40%)
 - Độ trễ (ngày): trung vị 12, từ 4 đến 14
 - Quy tắc ±2% đoán đúng: 2/7 (29%) · mốc "giá không đổi": 2/7 (29%)
-- Giá vựa / giá thế giới (VND): 73% (lệch ±8%, n=8)
+- Giá vựa / giá thế giới (VND): 74% (lệch ±8%, n=8)
 
 | Từ | Đến | Giá vựa | Đổi | Thế giới | Đối chiếu | Khớp | TG 14 ngày | Khớp 14n | Trễ |
 |---|---|---|---|---|---|---|---|---|---|
@@ -206,4 +206,4 @@ Lưu ý: hai lần đổi giá sát nhau có thể dùng chung cửa sổ 14 ng�
 | 2026-12-09 | 2026-12-10 | 12 → 12 | → +0.0% | -5.9% | - | - | - | - | - |
 | 2026-12-10 | 2026-12-11 | 12 → 12 | → +0.0% | -4.9% | - | - | - | - | - |
 | 2026-12-11 | 2026-12-12 | 12 → 11.5 | ↓ -4.2% | -6.9% | - | ✔ | -14.8% | ✔ | 8 |
-| 2026-12-12 | 2026-12-17 | 11.5 → 11.2 | ↓ -2.6% | +2.4% | - | ✘ | -15.5% | ✔ | 13 |
+| 2026-12-12 | 2026-12-17 | 11.5 → 11.2 | ↓ -2.6% | +1.2% | - | ✘ | -16.5% | ✔ | 13 |
