@@ -1482,6 +1482,7 @@ CNYVND_VCB_SELL,2026-12-21,3962.14,VND/CNY,vietcombank,https://www.vietcombank.c
 CNYVND_VCB_SELL,2026-12-22,3951.6,VND/CNY,vietcombank,https://www.vietcombank.com.vn/api/exchangerates?date=2026-12-22,,,2026-12-22T23:31:01+00:00
 CNYVND_VCB_SELL,2026-12-23,3949.16,VND/CNY,vietcombank,https://www.vietcombank.com.vn/api/exchangerates?date=2026-12-23,,,2026-12-23T23:30:44+00:00
 CNYVND_VCB_SELL,2026-12-24,3947.21,VND/CNY,vietcombank,https://www.vietcombank.com.vn/api/exchangerates?date=2026-12-24,,,2026-12-24T23:30:47+00:00
+CNYVND_VCB_SELL,2026-12-25,3939.91,VND/CNY,vietcombank,https://www.vietcombank.com.vn/api/exchangerates?date=2026-12-25,,,2026-12-25T23:30:47+00:00
 COMEX_ALI,2026-06-10,3779.75,USD/t,yahoo,https://query1.finance.yahoo.com/v8/finance/chart/ALI=F?range=6mo&interval=1d,,,2026-12-10T09:11:23+00:00
 COMEX_ALI,2026-06-11,3794.5,USD/t,yahoo,https://query1.finance.yahoo.com/v8/finance/chart/ALI=F?range=6mo&interval=1d,,,2026-12-10T09:11:23+00:00
 COMEX_ALI,2026-06-12,3858.75,USD/t,yahoo,https://query1.finance.yahoo.com/v8/finance/chart/ALI=F?range=6mo&interval=1d,,,2026-12-10T09:11:23+00:00
@@ -6756,6 +6757,7 @@ SHFE_AL,2026-12-21,19165.0,CNY/t,shfe,https://www.shfe.com.cn/data/tradedata/fut
 SHFE_AL,2026-12-22,19205.0,CNY/t,shfe,https://www.shfe.com.cn/data/tradedata/future/dailydata/kx20261222.dat,2702,19165.0,2026-12-22T23:31:03+00:00
 SHFE_AL,2026-12-23,19055.0,CNY/t,shfe,https://www.shfe.com.cn/data/tradedata/future/dailydata/kx20261223.dat,2702,19205.0,2026-12-23T23:30:47+00:00
 SHFE_AL,2026-12-24,18670.0,CNY/t,shfe,https://www.shfe.com.cn/data/tradedata/future/dailydata/kx20261224.dat,2702,19055.0,2026-12-24T23:30:50+00:00
+SHFE_AL,2026-12-25,18330.0,CNY/t,shfe,https://www.shfe.com.cn/data/tradedata/future/dailydata/kx20261225.dat,2702,18670.0,2026-12-25T23:30:50+00:00
 SHFE_CU,2025-01-02,73300.0,CNY/t,shfe,https://www.shfe.com.cn/data/tradedata/future/dailydata/kx20250102.dat,2502,73800.0,2026-12-14T08:10:25+00:00
 SHFE_CU,2025-01-03,73020.0,CNY/t,shfe,https://www.shfe.com.cn/data/tradedata/future/dailydata/kx20250103.dat,2502,73300.0,2026-12-14T08:10:28+00:00
 SHFE_CU,2025-01-06,73660.0,CNY/t,shfe,https://www.shfe.com.cn/data/tradedata/future/dailydata/kx20250106.dat,2502,73020.0,2026-12-14T08:10:32+00:00
@@ -7236,6 +7238,7 @@ SHFE_CU,2026-12-21,91760.0,CNY/t,shfe,https://www.shfe.com.cn/data/tradedata/fut
 SHFE_CU,2026-12-22,91750.0,CNY/t,shfe,https://www.shfe.com.cn/data/tradedata/future/dailydata/kx20261222.dat,2702,91760.0,2026-12-22T23:31:03+00:00
 SHFE_CU,2026-12-23,90990.0,CNY/t,shfe,https://www.shfe.com.cn/data/tradedata/future/dailydata/kx20261223.dat,2702,91750.0,2026-12-23T23:30:47+00:00
 SHFE_CU,2026-12-24,91340.0,CNY/t,shfe,https://www.shfe.com.cn/data/tradedata/future/dailydata/kx20261224.dat,2702,90990.0,2026-12-24T23:30:50+00:00
+SHFE_CU,2026-12-25,92040.0,CNY/t,shfe,https://www.shfe.com.cn/data/tradedata/future/dailydata/kx20261225.dat,2702,91340.0,2026-12-25T23:30:50+00:00
 SHFE_HC,2025-01-02,3422.0,CNY/t,shfe,https://www.shfe.com.cn/data/tradedata/future/dailydata/kx20250102.dat,2505,3423.0,2026-12-14T08:10:25+00:00
 SHFE_HC,2025-01-03,3391.0,CNY/t,shfe,https://www.shfe.com.cn/data/tradedata/future/dailydata/kx20250103.dat,2505,3422.0,2026-12-14T08:10:28+00:00
 SHFE_HC,2025-01-06,3371.0,CNY/t,shfe,https://www.shfe.com.cn/data/tradedata/future/dailydata/kx20250106.dat,2505,3391.0,2026-12-14T08:10:32+00:00
@@ -7716,6 +7719,7 @@ SHFE_HC,2026-12-21,3111.0,CNY/t,shfe,https://www.shfe.com.cn/data/tradedata/futu
 SHFE_HC,2026-12-22,3104.0,CNY/t,shfe,https://www.shfe.com.cn/data/tradedata/future/dailydata/kx20261222.dat,2705,3111.0,2026-12-22T23:31:03+00:00
 SHFE_HC,2026-12-23,3120.0,CNY/t,shfe,https://www.shfe.com.cn/data/tradedata/future/dailydata/kx20261223.dat,2705,3104.0,2026-12-23T23:30:47+00:00
 SHFE_HC,2026-12-24,3128.0,CNY/t,shfe,https://www.shfe.com.cn/data/tradedata/future/dailydata/kx20261224.dat,2705,3120.0,2026-12-24T23:30:50+00:00
+SHFE_HC,2026-12-25,3115.0,CNY/t,shfe,https://www.shfe.com.cn/data/tradedata/future/dailydata/kx20261225.dat,2705,3128.0,2026-12-25T23:30:50+00:00
 SHFE_RB,2025-01-02,3311.0,CNY/t,shfe,https://www.shfe.com.cn/data/tradedata/future/dailydata/kx20250102.dat,2505,3312.0,2026-12-14T08:10:25+00:00
 SHFE_RB,2025-01-03,3280.0,CNY/t,shfe,https://www.shfe.com.cn/data/tradedata/future/dailydata/kx20250103.dat,2505,3311.0,2026-12-14T08:10:28+00:00
 SHFE_RB,2025-01-06,3266.0,CNY/t,shfe,https://www.shfe.com.cn/data/tradedata/future/dailydata/kx20250106.dat,2505,3280.0,2026-12-14T08:10:32+00:00
@@ -8196,6 +8200,7 @@ SHFE_RB,2026-12-21,2952.0,CNY/t,shfe,https://www.shfe.com.cn/data/tradedata/futu
 SHFE_RB,2026-12-22,2942.0,CNY/t,shfe,https://www.shfe.com.cn/data/tradedata/future/dailydata/kx20261222.dat,2705,2952.0,2026-12-22T23:31:03+00:00
 SHFE_RB,2026-12-23,2963.0,CNY/t,shfe,https://www.shfe.com.cn/data/tradedata/future/dailydata/kx20261223.dat,2705,2942.0,2026-12-23T23:30:47+00:00
 SHFE_RB,2026-12-24,2975.0,CNY/t,shfe,https://www.shfe.com.cn/data/tradedata/future/dailydata/kx20261224.dat,2705,2963.0,2026-12-24T23:30:50+00:00
+SHFE_RB,2026-12-25,2965.0,CNY/t,shfe,https://www.shfe.com.cn/data/tradedata/future/dailydata/kx20261225.dat,2705,2975.0,2026-12-25T23:30:50+00:00
 USDVND_VCB_SELL,2025-01-01,25551.0,VND/USD,vietcombank,https://www.vietcombank.com.vn/api/exchangerates?date=2025-01-01,,,2026-12-14T08:28:10+00:00
 USDVND_VCB_SELL,2025-01-02,25559.0,VND/USD,vietcombank,https://www.vietcombank.com.vn/api/exchangerates?date=2025-01-02,,,2026-12-14T08:28:15+00:00
 USDVND_VCB_SELL,2025-01-03,25550.0,VND/USD,vietcombank,https://www.vietcombank.com.vn/api/exchangerates?date=2025-01-03,,,2026-12-14T08:28:21+00:00
@@ -8919,3 +8924,4 @@ USDVND_VCB_SELL,2026-12-21,26340.0,VND/USD,vietcombank,https://www.vietcombank.c
 USDVND_VCB_SELL,2026-12-22,26270.0,VND/USD,vietcombank,https://www.vietcombank.com.vn/api/exchangerates?date=2026-12-22,,,2026-12-22T23:31:01+00:00
 USDVND_VCB_SELL,2026-12-23,26250.0,VND/USD,vietcombank,https://www.vietcombank.com.vn/api/exchangerates?date=2026-12-23,,,2026-12-23T23:30:44+00:00
 USDVND_VCB_SELL,2026-12-24,26150.0,VND/USD,vietcombank,https://www.vietcombank.com.vn/api/exchangerates?date=2026-12-24,,,2026-12-24T23:30:47+00:00
+USDVND_VCB_SELL,2026-12-25,26100.0,VND/USD,vietcombank,https://www.vietcombank.com.vn/api/exchangerates?date=2026-12-25,,,2026-12-25T23:30:47+00:00
