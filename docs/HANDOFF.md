@@ -36,7 +36,7 @@ Tin không có giá bình; bỏ Máy, Bếp, Mon, Đà, Dzin, Lá báo, Niềng 
 Thêm 3 dòng Nhôm Trường Thành ngày 24/12 (dòng 94–96): Xingfa 68, Đà xô 64, Đà trắng (6063) 72 — đều không đổi. Tin ghi "gửi lại giá nhận ngày 21/12",
 user xác nhận là giá hôm qua (24/12).
 Thêm 5 dòng Phế Liệu Sài Gòn ngày 25/12 (dòng 97–101): Bình Honda 20, Bình tải 19, Nhôm 53 (đều không đổi), Đồng mô tơ 316 (314, +0,6%),
-Đồng phế 276 (274, +0,7%; tin ghi "Phế: 276").
+Đồng phế 276 (274, +0,7%; tin ghi "Phế: 276"). Thêm dòng 102: Bố thắng xe máy 42 (27/11 là 42, không đổi).
 
 **Sheet 12-22:** Claude thêm 2 dòng giá ngày 21/12 (dòng 90–91): Nhôm Trường Thành **Xingfa 68** (17/12 là 68, không đổi); Phế Liệu Sài Gòn
 **Bình tải 19** (14/12 là 20,5, −7,3%). Bộ đọc: 89 dòng, 0 lỗi. **CHỜ USER:** cùng ngày 21/12 user báo thêm Bình nhỏ **20**, nhưng dòng 89 đang ghi **21** →
