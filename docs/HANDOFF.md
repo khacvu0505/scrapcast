@@ -35,6 +35,7 @@ Khi kết thúc session, cập nhật mục "Trạng thái" và "Việc tiếp t
 Nhớt **11,4** (17/12 là 11,2, +1,8%), Nhôm 53, Đồng mô tơ 316, Đồng phế 276 (đều không đổi); Nhôm Trường Thành **Xingfa 67** (24/12 là 68, −1,5%).
 Thêm 3 dòng Nhôm Trường Thành **báo trước** ngày 30/12 cho ngày **31/12** (dòng 110–112): Xingfa **66** (29/12 là 67, −1,5%), Đà xô **62** (24/12 là 64, −3,1%),
 Đà trắng (6063) **69** (24/12 là 72, −4,2%). Bộ đọc bỏ qua ngày tương lai → tính từ 31/12.
+Thêm dòng 113: Phế Liệu Sài Gòn **Sắt 7,8** ngày 30/12 (16/12 là 8, −2,5%).
 **CHỜ USER:** ô E89 (Bình Honda 21/12) vẫn ghi 21 → user tự sửa E89 = 20, F89 = "Bình nhỏ: 20".
 
 **Sheet 12-25:** Claude thêm 2 dòng Hoàng Huân ngày 25/12 (dòng 92–93): Xingfa 67 (16/12 là 66,5 = giữa khoảng 66–67, +0,8%), Bố 42 (41, +2,4%).
