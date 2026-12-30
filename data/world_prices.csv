@@ -760,6 +760,7 @@ BRENT_YAHOO,2026-12-22,93.9,USD/bbl,yahoo,https://query1.finance.yahoo.com/v8/fi
 BRENT_YAHOO,2026-12-23,90.65,USD/bbl,yahoo,https://query1.finance.yahoo.com/v8/finance/chart/BZ=F?range=5d&interval=1d,,,2026-12-24T06:40:37+00:00
 BRENT_YAHOO,2026-12-24,90.8,USD/bbl,yahoo,https://query1.finance.yahoo.com/v8/finance/chart/BZ=F?range=5d&interval=1d,,,2026-12-27T23:30:47+00:00
 BRENT_YAHOO,2026-12-28,90.15,USD/bbl,yahoo,https://query1.finance.yahoo.com/v8/finance/chart/BZ=F?range=5d&interval=1d,,,2026-12-29T07:38:36+00:00
+BRENT_YAHOO,2026-12-29,89.37,USD/bbl,yahoo,https://query1.finance.yahoo.com/v8/finance/chart/BZ=F?range=5d&interval=1d,,,2026-12-30T07:12:26+00:00
 CNYVND_VCB_SELL,2025-01-01,3546.69,VND/CNY,vietcombank,https://www.vietcombank.com.vn/api/exchangerates?date=2025-01-01,,,2026-12-14T08:28:10+00:00
 CNYVND_VCB_SELL,2025-01-02,3546.54,VND/CNY,vietcombank,https://www.vietcombank.com.vn/api/exchangerates?date=2025-01-02,,,2026-12-14T08:28:15+00:00
 CNYVND_VCB_SELL,2025-01-03,3543.86,VND/CNY,vietcombank,https://www.vietcombank.com.vn/api/exchangerates?date=2025-01-03,,,2026-12-14T08:28:21+00:00
@@ -1627,6 +1628,7 @@ COMEX_ALI,2026-12-22,2852.75,USD/t,yahoo,https://query1.finance.yahoo.com/v8/fin
 COMEX_ALI,2026-12-23,2756.25,USD/t,yahoo,https://query1.finance.yahoo.com/v8/finance/chart/ALI=F?range=5d&interval=1d,,,2026-12-24T06:40:37+00:00
 COMEX_ALI,2026-12-24,2735.5,USD/t,yahoo,https://query1.finance.yahoo.com/v8/finance/chart/ALI=F?range=5d&interval=1d,,,2026-12-27T23:30:47+00:00
 COMEX_ALI,2026-12-28,2655.75,USD/t,yahoo,https://query1.finance.yahoo.com/v8/finance/chart/ALI=F?range=5d&interval=1d,,,2026-12-29T07:38:36+00:00
+COMEX_ALI,2026-12-29,2670.0,USD/t,yahoo,https://query1.finance.yahoo.com/v8/finance/chart/ALI=F?range=5d&interval=1d,,,2026-12-30T07:12:25+00:00
 COMEX_HG,2026-06-10,6.249,USD/lb,yahoo,https://query1.finance.yahoo.com/v8/finance/chart/HG=F?range=6mo&interval=1d,,,2026-12-10T09:11:23+00:00
 COMEX_HG,2026-06-11,6.259,USD/lb,yahoo,https://query1.finance.yahoo.com/v8/finance/chart/HG=F?range=6mo&interval=1d,,,2026-12-10T09:11:23+00:00
 COMEX_HG,2026-06-12,6.4305,USD/lb,yahoo,https://query1.finance.yahoo.com/v8/finance/chart/HG=F?range=6mo&interval=1d,,,2026-12-10T09:11:23+00:00
@@ -1766,6 +1768,7 @@ COMEX_HG,2026-12-22,5.3885,USD/lb,yahoo,https://query1.finance.yahoo.com/v8/fina
 COMEX_HG,2026-12-23,5.411,USD/lb,yahoo,https://query1.finance.yahoo.com/v8/finance/chart/HG=F?range=5d&interval=1d,,,2026-12-24T06:40:37+00:00
 COMEX_HG,2026-12-24,5.455,USD/lb,yahoo,https://query1.finance.yahoo.com/v8/finance/chart/HG=F?range=5d&interval=1d,,,2026-12-27T23:30:47+00:00
 COMEX_HG,2026-12-28,5.395,USD/lb,yahoo,https://query1.finance.yahoo.com/v8/finance/chart/HG=F?range=5d&interval=1d,,,2026-12-29T07:38:36+00:00
+COMEX_HG,2026-12-29,5.378,USD/lb,yahoo,https://query1.finance.yahoo.com/v8/finance/chart/HG=F?range=5d&interval=1d,,,2026-12-30T07:12:25+00:00
 LME_AL_3M,2025-01-02,2561.0,USD/t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Al_cash&year=2025,,,2026-12-14T08:10:17+00:00
 LME_AL_3M,2025-01-03,2505.0,USD/t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Al_cash&year=2025,,,2026-12-14T08:10:17+00:00
 LME_AL_3M,2025-01-06,2511.0,USD/t,westmetall,https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Al_cash&year=2025,,,2026-12-14T08:10:17+00:00
