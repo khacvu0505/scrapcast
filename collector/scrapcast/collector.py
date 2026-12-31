@@ -19,7 +19,7 @@ from scrapcast.sources import fred_brent, shfe_daily, vietcombank_history, westm
 
 SHFE_LOOKBACK_DAYS = 5          # weekdays in this window are retried until stored
 SHFE_PAUSE_SECONDS = 1.0
-SHFE_SERIES = set(shfe_daily.PRODUCTS.values())
+SHFE_SERIES = set(shfe_daily.PRODUCTS.values()) - shfe_daily.TEST_ONLY   # required: what the page uses
 FRED_SINCE = "2026-01-01"       # keep the CSV small; backfill can go further
 FX_LOOKBACK_DAYS = 5            # closed days in this window are fetched until stored
 FX_PAUSE_SECONDS = 5.0          # Vietcombank API limit unknown: stay slow
@@ -42,7 +42,7 @@ def vietnam_today(now: datetime | None = None) -> date:
 
 def _run(name: str, fetch: Callable[[], list[Observation]], prices: Path, *,
          protect_before: str | None, not_found: str = "FAILED",
-         expected: set[str] | None = None) -> FetchLogEntry:
+         expected: set[str] | None = None, optional: frozenset[str] = frozenset()) -> FetchLogEntry:
     try:
         rows = fetch()
         if not rows:
@@ -52,9 +52,11 @@ def _run(name: str, fetch: Callable[[], list[Observation]], prices: Path, *,
         return FetchLogEntry(name, not_found, detail="HTTP 404")
     except Exception as exc:  # noqa: BLE001 — every source error is logged, never raised
         return FetchLogEntry(name, "FAILED", detail=f"{type(exc).__name__}: {exc}"[:300])
-    missing = sorted((expected or set()) - {r.series_key for r in rows})
+    got = {r.series_key for r in rows}
+    missing, missing_optional = sorted((expected or set()) - got), sorted(optional - got)
     status = "PARTIAL" if missing else "OK"
     detail = f"added={added} changed={changed}" + (f" missing={','.join(missing)}" if missing else "")
+    detail += f" missing_test_only={','.join(missing_optional)}" if missing_optional else ""   # logged, never a failure
     return FetchLogEntry(name, status, rows=len(rows), detail=detail)
 
 
@@ -89,6 +91,7 @@ def fx_days_to_fetch(first: date, end: date, prices: Path) -> list[date]:
 
 def _fetch_days(name: str, fetch: Callable[[date], list[Observation]], days: list[date], pause: float,
                 prices: Path, protect: str | None, expected: set[str], not_found: str = "FAILED",
+                optional: frozenset[str] = frozenset(),
                 on_result: Callable[[FetchLogEntry], None] | None = None) -> list[FetchLogEntry]:
     """One request per day, with a pause between requests. Stops at the first 4xx refusal."""
     results = []
@@ -96,7 +99,8 @@ def _fetch_days(name: str, fetch: Callable[[date], list[Observation]], days: lis
         if i:
             time.sleep(pause)
         entry = _run(f"{name}:{day.isoformat()}", lambda d=day: fetch(d), prices,
-                     protect_before=protect, not_found=not_found, expected=expected)
+                     protect_before=protect, not_found=not_found, expected=expected,
+                     optional=optional)
         results.append(entry)
         if on_result:
             on_result(entry)
@@ -114,7 +118,7 @@ def fetch_fx_days(days: list[date], prices: Path, protect: str | None,
 def fetch_shfe_days(days: list[date], prices: Path, protect: str | None,
                     on_result: Callable[[FetchLogEntry], None] | None = None) -> list[FetchLogEntry]:
     return _fetch_days("shfe", shfe_daily.fetch, days, SHFE_PAUSE_SECONDS, prices, protect, SHFE_SERIES,
-                       not_found="NO_TRADING", on_result=on_result)
+                       not_found="NO_TRADING", optional=shfe_daily.TEST_ONLY, on_result=on_result)
 
 
 def _collect_shfe(today: date, prices: Path, protect: str) -> list[FetchLogEntry]:

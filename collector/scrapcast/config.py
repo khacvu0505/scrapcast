@@ -38,6 +38,7 @@ SERIES_LABELS: dict[str, str] = {
     "LME_AL_3M": "Nhôm LME", "COMEX_ALI": "Nhôm COMEX", "SHFE_AL": "Nhôm SHFE",
     "LME_CU_3M": "Đồng LME", "COMEX_HG": "Đồng COMEX", "SHFE_CU": "Đồng SHFE",
     "SHFE_RB": "Thép thanh SHFE", "SHFE_HC": "Thép cuộn SHFE", "LME_PB_3M": "Chì LME", "BRENT_FRED": "Dầu Brent",
+    "SHFE_PB": "Chì SHFE", "SHFE_AD": "Nhôm đúc SHFE",   # background test only (phase 23), not on the page
     "BRENT_YAHOO": "Dầu Brent (Yahoo)",   # stored only (phase 10); not in ITEM_DRIVERS, so not shown yet
 }
 
@@ -81,6 +82,18 @@ EVIDENCE_WINDOW_DAYS = 14    # fixed look-back before each yard change (yards la
 BASE_MAX_DAYS = 14           # phase 18: the world move is measured from the yard's last price CHANGE, at most this many
                              # days back (a repeat quote at the same price no longer resets it; yards lag 10–13 days).
                              # User 13/12: tune later with more data (e.g. per group from its own lag).
+
+# Background test of other world sources (phase 23): scored in data/evidence.md only; the page, Telegram and
+# data/signals.csv never read this. Quotes from SHADOW_FROM on are the test (older ones were used to pick the sources).
+# Switching a source needs EVIDENCE_TARGETS[0] price changes in total, SHADOW_MIN_NEW of them new, and the user's OK.
+SHADOW_SOURCES: dict[str, tuple[str, ...]] = {
+    "Nhôm": ("SHFE_AL", "SHFE_AD", "COMEX_ALI"),
+    "Xingfa + sàn cont": ("SHFE_AL", "SHFE_AD"),
+    "Bình Honda": ("SHFE_PB",),
+    "Bình tải": ("SHFE_PB",),
+}
+SHADOW_FROM = "2027-01-01"
+SHADOW_MIN_NEW = 8
 
 # Weekdays on which a market was officially closed (phase 22): no session was missed, so they count like a weekend.
 # Key = start of the series key ("LME_AL_3M" -> "LME"). Only dates from the exchange's own notice; never guess one.

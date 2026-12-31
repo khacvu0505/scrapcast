@@ -12,8 +12,8 @@ from datetime import date, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from scrapcast import (brent_fill, collector, config, evidence_markdown, evidence_report, signal_log, site_data,
-                       web_data, yard_sheet_reader)
+from scrapcast import (brent_fill, collector, config, evidence_markdown, evidence_report, shadow_report, signal_log,
+                       site_data, web_data, yard_sheet_reader)
 from scrapcast import world_price_store as store
 
 REPORT_FILE = config.DATA_DIR / "evidence.md"
@@ -53,11 +53,13 @@ def cmd_alert(args: argparse.Namespace) -> int:
 
 def cmd_report(args: argparse.Namespace) -> int:
     prices, problems = _yard_prices(args)
-    evidence = evidence_report.build_all(yard_sheet_reader.daily_series(prices),
-                                        brent_fill.extend(store.load_rows()))
-    now = datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).strftime("%Y-%m-%d %H:%M (giờ VN)")
+    rows = brent_fill.extend(store.load_rows())
+    evidence = evidence_report.build_all(yard_sheet_reader.daily_series(prices), rows)
+    now_vn = datetime.now(ZoneInfo("Asia/Ho_Chi_Minh"))
+    now = now_vn.strftime("%Y-%m-%d %H:%M (giờ VN)")
+    shadow = shadow_report.build(evidence, rows, now_vn.date().isoformat())       # phase 23: background test
     REPORT_FILE.parent.mkdir(parents=True, exist_ok=True)
-    REPORT_FILE.write_text(evidence_markdown.render(evidence, now, problems), encoding="utf-8")
+    REPORT_FILE.write_text(evidence_markdown.render(evidence, now, problems, shadow), encoding="utf-8")
     print("\n".join(evidence_markdown.summary(evidence)))
     print(f"report: {REPORT_FILE} ({len(prices)} yard prices, {len(problems)} skipped rows)")
     return 0

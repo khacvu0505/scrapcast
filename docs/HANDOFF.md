@@ -8,7 +8,7 @@
 "Quyết định đã chốt", "Bẫy đã biết"), rồi docs/plans/261210-1515-phase-1-collector-evidence-alert/plan.md.
 
 Bước 1 — Kiểm tra máy (chỉ đọc):
-- (cd collector && ../.venv/bin/python -m pytest -q)  → kỳ vọng 216 test xanh (Windows: ../.venv/Scripts/python)
+- (cd collector && ../.venv/bin/python -m pytest -q)  → kỳ vọng 225 test xanh (Windows: ../.venv/Scripts/python)
 - (cd web && npm test && npm run lint)  → kỳ vọng 23 test xanh; thiếu gói thì `npm ci` trước
 - git status + git log --oneline -8, so với mục "Trạng thái" trong HANDOFF.
 
@@ -46,6 +46,11 @@ Nhớ thêm lịch 2028: LME ~09/2027, SHFE ~12/2027.
 **Đổi chữ 12-31 (user: "đứng yên" dễ hiểu nhầm là giá vựa không đổi):** nhãn "→ Đứng yên" → **"→ Chưa có tín hiệu"**, thêm dòng "vựa vẫn có thể đổi giá";
 Telegram "đứng yên" → "chưa có tín hiệu", "về ĐỨNG YÊN" → "HẾT TÍN HIỆU tăng/giảm". Cách tính và cách chấm không đổi (vẫn đúng khi vựa giữ giá).
 Lý do có số: 39 lần trang báo "đứng yên" trước 5 ngày thì vựa chỉ giữ giá 10 lần (giảm 24, tăng 5). "Thế giới gần như đứng yên" trên biểu đồ giữ nguyên.
+
+**Phase 23 — user duyệt + đã code 12-31, CHỜ USER PUSH** (`phase-23-shadow-sources.md`): chạy ngầm nguồn khác (chì SHFE cho Bình; SHFE / nhôm đúc / COMEX cho Nhôm), chỉ hiện ở `evidence.md`.
+Bình nhỏ, dự kiến 5 ngày: chì SHFE đúng 8/12, chì LME (đang dùng) 3/12, "luôn giảm" 8/12. Tiêu chí đổi nguồn đã chốt trước trong plan, chỉ tính giá từ 01/01/2027.
+Code: `shadow_report.py` + mục "So sánh nguồn thử nghiệm" trong `evidence.md`; `config.SHADOW_SOURCES / SHADOW_FROM / SHADOW_MIN_NEW`. Đã backfill SHFE_PB, SHFE_AD từ 26/10.
+Trang, Telegram, `signals.csv` không đổi. **Xem lại khoảng 02–03/2027** (cần ≥ 15 lần đổi giá, ≥ 8 lần từ 01/01/2027); đổi nguồn phải hỏi user, từng mặt hàng một.
 
 **Sheet 12-30:** Claude thêm 7 dòng giá ngày 29/12 (dòng 103–109): Phế Liệu Sài Gòn Bình Honda **21** (25/12 là 20, +5,0%), Bình tải **20** (19, +5,3%),
 Nhớt **11,4** (17/12 là 11,2, +1,8%), Nhôm 53, Đồng mô tơ 316, Đồng phế 276 (đều không đổi); Nhôm Trường Thành **Xingfa 67** (24/12 là 68, −1,5%).
@@ -286,7 +291,13 @@ Không tính vào chấm 3/5/7/10 ngày (nhật ký tín hiệu bắt đầu 11/
 
 ## Việc tiếp theo & hạn chót
 
-**Mới nhất (14/12):**
+**Mới nhất (31/12, phase 23):**
+- **Sau khi user push:** bấm Run workflow 1 lần (hoặc chờ 06:30) → `data/evidence.md` phải có mục "So sánh nguồn thử nghiệm"; log SHFE phải `rows=6`.
+- **Hằng ngày (user):** thêm giá Bình + Sắt đều hơn; gửi giá Hoàng Huân mỗi lần có, kể cả không đổi.
+- **~02–03/2027:** đọc bảng đó, xét đổi nguồn cho Bình / Nhôm theo tiêu chí trong plan phase 23.
+- **~09/2027 và ~12/2027:** thêm lịch nghỉ 2028 của LME và SHFE vào `config.MARKET_HOLIDAYS`.
+
+**14/12:**
 - **02/2027:** xem lại `STATS_FROM` (dùng thêm dữ liệu 2025 cho "rất mạnh" / "Nên xem lại"?) cùng lúc với các ngưỡng khác.
 
 **13/12 hết session:**
@@ -398,7 +409,9 @@ trên cùng các lần; ghi lại mọi thay đổi (ngày, lý do, số liệu 
 
 - (13/12) **Mốc đo % thế giới = lần vựa ĐỔI giá gần nhất, tối đa 14 ngày** (phase 18) — không phải lần báo giá cuối. Chỉnh lại khi có thêm dữ liệu.
 - (13/12) **Telegram**: nhắn riêng user; chỉ khi nhóm đổi trạng thái (±2%) + tóm tắt sáng thứ Hai; tin ngắn; không nhắc vào ngày "Nên xem lại".
-- (13/12) **Giá Hoàng Huân**: chỉ thêm vào Sheet khi CÓ mặt hàng đổi giá so với lần lưu cuối của Hoàng Huân (giá y nguyên thì bỏ qua —
+- (31/12, thay quy tắc 13/12) **Giá Hoàng Huân: thêm vào Sheet MỌI lần user gửi, kể cả không đổi** — để đo xem vựa này có báo trước vựa mình không (mới thấy 1 lần:
+  Xingfa 16/12 → 17/12). Vẫn chỉ tham khảo, không vào dự kiến.
+- (13/12, ĐÃ THAY bằng dòng trên) Giá Hoàng Huân: chỉ thêm vào Sheet khi CÓ mặt hàng đổi giá so với lần lưu cuối của Hoàng Huân (giá y nguyên thì bỏ qua —
   chỉ để so sánh, không ảnh hưởng dự kiến). Bảng 13/12 y hệt 10/12 → không thêm. Map như phase 15 (Xingfa giữa khoảng, Bố, Bình tải/Honda).
 - (13/12) Ô DỰ KIẾN: mỗi nhóm có dự kiến + ngày Nên xem lại riêng (không có "một dự kiến chung"); 06:30 chỉ là cách máy tính lại.
 

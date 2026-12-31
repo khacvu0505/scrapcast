@@ -14,8 +14,11 @@ from scrapcast.models import Observation
 
 URL = "https://www.shfe.com.cn/data/tradedata/future/dailydata/kx{ymd}.dat"
 
-# SHFE product id -> our series key
-PRODUCTS = {"cu_f": "SHFE_CU", "al_f": "SHFE_AL", "rb_f": "SHFE_RB", "hc_f": "SHFE_HC"}
+# SHFE product id -> our series key. pb (lead) and ad (cast aluminium alloy) are stored for the background
+# source test only (phase 23): not in config.ITEM_DRIVERS, so never shown on the page.
+PRODUCTS = {"cu_f": "SHFE_CU", "al_f": "SHFE_AL", "rb_f": "SHFE_RB", "hc_f": "SHFE_HC",
+            "pb_f": "SHFE_PB", "ad_f": "SHFE_AD"}
+TEST_ONLY = frozenset({"SHFE_PB", "SHFE_AD"})   # nice to have: a day without them is still complete
 
 
 def _num(value) -> float | None:

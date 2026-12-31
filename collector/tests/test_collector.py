@@ -103,6 +103,17 @@ def test_partial_shfe_file_is_flagged_and_refetched(paths, monkeypatch):
     assert date(2026, 12, 9) in calls                       # incomplete day asked again
 
 
+def test_shfe_file_without_test_only_series_is_still_complete(paths, monkeypatch):
+    # phase 23: lead and cast alloy are a background test; the page must not show SHFE as failed without them
+    calls = []
+    patch_sources(monkeypatch, calls=calls)                 # SHFE_KEYS = the series the page uses
+    entry = next(r for r in collector.collect(date(2026, 12, 10), *paths) if r.source == "shfe:2026-12-09")
+    assert entry.status == "OK" and "missing_test_only=SHFE_AD,SHFE_PB" in entry.detail
+    calls.clear()
+    collector.collect(date(2026, 12, 10), *paths)
+    assert calls == []                                      # and the day is not asked again
+
+
 def test_zero_rows_counts_as_failure(paths, monkeypatch):
     patch_sources(monkeypatch, fx=lambda day: [])
     vcb = next(r for r in collector.collect(date(2026, 12, 10), *paths) if r.source == "vietcombank:2026-12-09")

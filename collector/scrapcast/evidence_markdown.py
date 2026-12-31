@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from statistics import mean, median, pstdev
 
-from scrapcast import config
+from scrapcast import config, shadow_report
 from scrapcast.evidence_report import ItemEvidence
 
 ARROW = {1: "↑", 0: "→", -1: "↓"}
@@ -65,7 +65,39 @@ def item_section(ev: ItemEvidence) -> list[str]:
     return lines + [""]
 
 
-def render(evidence: list[ItemEvidence], generated_at: str, problems: list[str]) -> str:
+def _shadow_table(scores: dict, item: shadow_report.ShadowItem) -> list[str]:
+    if not any(x.n for x in scores.values()):
+        return ["Chưa có lần báo giá nào để chấm.", ""]
+    lines = ["| Nguồn | " + " | ".join(f"{h} ngày" for h in scores) + " |", "|---|" + "---|" * len(scores)]
+    for s in (item.current, *item.candidates):
+        name = config.SERIES_LABELS.get(s, s) + (" (đang dùng)" if s == item.current else "")
+        lines.append(f"| {name} | " + " | ".join(f"{x.right[s]}/{x.n}" for x in scores.values()) + " |")
+    lines.append("| Đoán \"giữ giá\" | " + " | ".join(f"{x.hold}/{x.n}" for x in scores.values()) + " |")
+    lines.append("| Đoán \"luôn giảm\" | " + " | ".join(f"{x.down}/{x.n}" for x in scores.values()) + " |")
+    return lines + [""]
+
+
+def shadow_section(shadow: list[shadow_report.ShadowItem]) -> list[str]:
+    start = "/".join(reversed(config.SHADOW_FROM.split("-")))
+    lines = ["## So sánh nguồn thử nghiệm (chưa dùng trên trang)", "",
+             "Số lần đoán đúng / số lần chấm, cùng quy tắc và cùng các lần báo giá cho mọi nguồn (tính lại, không lấy từ nhật ký).",
+             f"Chỉ giá báo từ {start} mới tính là kiểm chứng; giá cũ hơn đã dùng để chọn nguồn nên dễ trông tốt hơn thực tế.",
+             "LME và COMEX được tính thêm một phiên so với lúc 06:30, nên bảng hơi có lợi cho hai nguồn này.", ""]
+    for it in shadow:
+        total, new = it.missing
+        lines += [f"### {it.item}", "",
+                  f"- Đổi giá: {it.changes}/{config.EVIDENCE_TARGETS[0]} lần, trong đó {it.new_changes}/{config.SHADOW_MIN_NEW} "
+                  f"lần từ {start}" + (" → chưa đủ dữ liệu để xét" if total or new else " → đủ để xét")]
+        for s in it.candidates:
+            if (ok := it.passes(s)) is not None:
+                lines.append(f"- {config.SERIES_LABELS.get(s, s)}: " + ("ĐẠT tiêu chí, nên xem xét đổi nguồn" if ok else "chưa đạt tiêu chí"))
+        lines += ["", f"Từ {start}:", "", *_shadow_table(it.test, it), f"Trước {start} (chỉ để tham khảo):", "",
+                  *_shadow_table(it.before, it)]
+    return lines
+
+
+def render(evidence: list[ItemEvidence], generated_at: str, problems: list[str],
+           shadow: list[shadow_report.ShadowItem] = ()) -> str:
     lines = [f"# Bằng chứng: giá vựa có đi theo giá thế giới không?", "",
              f"Cập nhật: {generated_at}. Chỉ dùng giá thế giới có TRƯỚC ngày vựa báo giá.",
              f"Vựa đổi < {config.NOISE_FLOOR_PCT:g}% coi như không đổi; thế giới phải đổi ≥ "
@@ -76,6 +108,8 @@ def render(evidence: list[ItemEvidence], generated_at: str, problems: list[str])
              "(một biến động thế giới bị đếm nhiều lần), nên tỉ lệ \"14 ngày\" dễ trông tốt hơn thực tế.", ""]
     for ev in evidence:
         lines += item_section(ev)
+    if shadow:
+        lines += shadow_section(shadow)
     if problems:
         lines += ["## Dòng trong Sheet bị bỏ qua", ""] + [f"- {p}" for p in problems] + [""]
     return "\n".join(lines)

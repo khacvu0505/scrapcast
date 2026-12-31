@@ -49,7 +49,7 @@ def test_westmetall_url_adds_year_only_for_past_years():
 def test_shfe_picks_main_contract_and_keeps_prev_settlement():
     rows = shfe_daily.parse(read("shfe_kx20261209.json"), date(2026, 12, 9))
     got = {r.series_key: r for r in rows}
-    assert set(got) == {"SHFE_CU", "SHFE_AL", "SHFE_RB", "SHFE_HC"}
+    assert set(got) == {"SHFE_CU", "SHFE_AL", "SHFE_RB", "SHFE_HC", "SHFE_PB", "SHFE_AD"}
     for r in rows:
         assert r.contract.isdigit() and len(r.contract) == 4
         assert r.prev_value is not None and r.value > 0
