@@ -1,6 +1,6 @@
 # Bằng chứng: giá vựa có đi theo giá thế giới không?
 
-Cập nhật: 2026-12-31 06:30 (giờ VN). Chỉ dùng giá thế giới có TRƯỚC ngày vựa báo giá.
+Cập nhật: 2026-12-31 10:44 (giờ VN). Chỉ dùng giá thế giới có TRƯỚC ngày vựa báo giá.
 Vựa đổi < 0.5% coi như không đổi; thế giới phải đổi ≥ 1% mới tính là cùng chiều.
 `?` = chưa có dữ liệu thế giới cho khoảng này (không đoán). "Trễ" = số ngày từ lúc thế giới đổi ≥ ngưỡng đến lúc vựa đổi giá, chỉ tính khi khớp chiều.
 Lưu ý: hai lần đổi giá sát nhau có thể dùng chung cửa sổ 14 ngày (một biến động thế giới bị đếm nhiều lần), nên tỉ lệ "14 ngày" dễ trông tốt hơn thực tế.
@@ -36,7 +36,7 @@ Lưu ý: hai lần đổi giá sát nhau có thể dùng chung cửa sổ 14 ng�
 - Theo từng nguồn: LME_AL_3M 3/5 (60%) · SHFE_AL 3/5 (60%) · COMEX_ALI 1/5 (20%)
 - Độ trễ (ngày): trung vị 7, từ 5 đến 8
 - Quy tắc ±2% đoán đúng: 4/9 (44%) · mốc "giá không đổi": 4/9 (44%)
-- Giá vựa / giá thế giới (VND): 97% (lệch ±1%, n=10)
+- Giá vựa / giá thế giới (VND): 97% (lệch ±2%, n=10)
 
 | Từ | Đến | Giá vựa | Đổi | Thế giới | Đối chiếu | Khớp | TG 14 ngày | Khớp 14n | Trễ |
 |---|---|---|---|---|---|---|---|---|---|
@@ -48,7 +48,7 @@ Lưu ý: hai lần đổi giá sát nhau có thể dùng chung cửa sổ 14 ng�
 | 2026-12-17 | 2026-12-21 | 68 → 68 | → +0.0% | +0.8% | SHFE_AL:+1.6% COMEX_ALI:+1.0% | - | - | - | - |
 | 2026-12-21 | 2026-12-24 | 68 → 68 | → +0.0% | -1.6% | SHFE_AL:-0.6% COMEX_ALI:-5.9% | - | - | - | - |
 | 2026-12-24 | 2026-12-29 | 68 → 67 | ↓ -1.5% | -1.5% | SHFE_AL:-4.7% COMEX_ALI:-4.0% | ✔ | -2.9% | ✔ | 5 |
-| 2026-12-29 | 2026-12-31 | 67 → 66 | ↓ -1.5% | -3.0% | SHFE_AL:-1.5% COMEX_ALI:+0.5% | ✔ | -5.2% | ✔ | 7 |
+| 2026-12-29 | 2026-12-31 | 67 → 66 | ↓ -1.5% | -4.1% | SHFE_AL:-1.5% COMEX_ALI:+0.5% | ✔ | -6.3% | ✔ | 7 |
 
 ## Đà xô
 
@@ -58,13 +58,13 @@ Lưu ý: hai lần đổi giá sát nhau có thể dùng chung cửa sổ 14 ng�
 - Theo từng nguồn: LME_AL_3M 2/2 (100%) · SHFE_AL 2/2 (100%) · COMEX_ALI 1/2 (50%)
 - Độ trễ (ngày): trung vị 7.5, từ 7 đến 8
 - Quy tắc ±2% đoán đúng: 3/3 (100%) · mốc "giá không đổi": 1/3 (33%)
-- Giá vựa / giá thế giới (VND): 91% (lệch ±1%, n=4)
+- Giá vựa / giá thế giới (VND): 92% (lệch ±1%, n=4)
 
 | Từ | Đến | Giá vựa | Đổi | Thế giới | Đối chiếu | Khớp | TG 14 ngày | Khớp 14n | Trễ |
 |---|---|---|---|---|---|---|---|---|---|
 | 2026-11-25 | 2026-12-17 | 66 → 64 | ↓ -3.0% | -2.5% | SHFE_AL:-10.1% COMEX_ALI:+2.0% | ✔ | -5.8% | ✔ | 8 |
 | 2026-12-17 | 2026-12-24 | 64 → 64 | → +0.0% | -0.8% | SHFE_AL:+1.1% COMEX_ALI:-5.0% | - | - | - | - |
-| 2026-12-24 | 2026-12-31 | 64 → 62 | ↓ -3.1% | -4.4% | SHFE_AL:-6.2% COMEX_ALI:-3.5% | ✔ | -5.2% | ✔ | 7 |
+| 2026-12-24 | 2026-12-31 | 64 → 62 | ↓ -3.1% | -5.5% | SHFE_AL:-6.2% COMEX_ALI:-3.5% | ✔ | -6.3% | ✔ | 7 |
 
 ## Đà trắng (6063)
 
@@ -74,13 +74,13 @@ Lưu ý: hai lần đổi giá sát nhau có thể dùng chung cửa sổ 14 ng�
 - Theo từng nguồn: LME_AL_3M 2/2 (100%) · SHFE_AL 2/2 (100%) · COMEX_ALI 1/2 (50%)
 - Độ trễ (ngày): trung vị 7.5, từ 7 đến 8
 - Quy tắc ±2% đoán đúng: 3/3 (100%) · mốc "giá không đổi": 1/3 (33%)
-- Giá vựa / giá thế giới (VND): 102% (lệch ±0%, n=4)
+- Giá vựa / giá thế giới (VND): 103% (lệch ±1%, n=4)
 
 | Từ | Đến | Giá vựa | Đổi | Thế giới | Đối chiếu | Khớp | TG 14 ngày | Khớp 14n | Trễ |
 |---|---|---|---|---|---|---|---|---|---|
 | 2026-11-25 | 2026-12-17 | 74 → 72 | ↓ -2.7% | -2.5% | SHFE_AL:-10.1% COMEX_ALI:+2.0% | ✔ | -5.8% | ✔ | 8 |
 | 2026-12-17 | 2026-12-24 | 72 → 72 | → +0.0% | -0.8% | SHFE_AL:+1.1% COMEX_ALI:-5.0% | - | - | - | - |
-| 2026-12-24 | 2026-12-31 | 72 → 69 | ↓ -4.2% | -4.4% | SHFE_AL:-6.2% COMEX_ALI:-3.5% | ✔ | -5.2% | ✔ | 7 |
+| 2026-12-24 | 2026-12-31 | 72 → 69 | ↓ -4.2% | -5.5% | SHFE_AL:-6.2% COMEX_ALI:-3.5% | ✔ | -6.3% | ✔ | 7 |
 
 ## Máy xô
 
