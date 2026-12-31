@@ -182,6 +182,14 @@ def test_collector_gap_is_not_reworded_as_normal_for_metals():
     assert o["quiet"] == "chưa đo được: thiếu giá Nhôm LME ngày thường gần đây (có thể lỗi thu thập)"
 
 
+def test_one_late_session_is_named_instead_of_blaming_the_collector():      # phase 22
+    late = "chưa có giá phiên 24/12 (nguồn ra chậm)"
+    o = gd.outlook(card("Nhôm", [("2026-12-05", 53)], pct=None, reason=late), "Nhôm LME", 3, TODAY)
+    assert o["quiet"] == "chưa đo được: Nhôm LME chưa có giá phiên 24/12 (nguồn ra chậm)" and o["bucket"] == "unknown"
+    oil = gd.outlook(card("Nhớt", [("2026-12-09", 12)], pct=None, driver="BRENT_FRED", reason=late), "Dầu Brent", 3, TODAY)
+    assert oil["quiet"].endswith("(EIA ra số theo tuần)")              # Brent keeps its own weekly note
+
+
 def test_flat_world_move_has_a_flat_arrow():
     # 12-11: "Nhôm LME ↑ 0%" right after a quote looked like a rise
     o = gd.outlook(card("Nhôm", [("2026-12-11", 53)], pct=0.0, reason="không có phiên giao dịch nào ở giữa"), "Nhôm LME", 1, TODAY)

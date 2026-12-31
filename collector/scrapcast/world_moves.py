@@ -4,7 +4,8 @@
   roll (2701 -> 2702, ~2% apart) never looks like a price move. A missing trading day
   breaks the chain -> None. A roll is only accepted right after the previous weekday.
 - Other series are continuous: plain ratio.
-- No new data across a weekday = collector gap -> None (never "flat").
+- No new data across a weekday = collector gap -> None (never "flat"). Days the market was officially
+  closed (config.MARKET_HOLIDAYS, phase 22) count like a weekend, also for the MAX_STALE_DAYS limit.
 - A day with an unconfirmed spike (SUSPECT) inside the window -> None.
 - FX (VND) is applied to the whole path when every day has a rate <= 7 days old;
   otherwise the move stays in the source currency and says so (fx_included=False).
@@ -15,12 +16,16 @@ from dataclasses import dataclass, field
 from datetime import date, timedelta
 from statistics import pstdev
 
+from scrapcast import config
 from scrapcast import vnd_conversion as conv
 from scrapcast import world_price_store as store
 
 MAX_STALE_DAYS = 5          # newest usable value may be at most this many days before the date asked
+                            # (days the market was closed are not counted)
 SUSPECT_SIGMA = 4.0
 SUSPECT_MIN_HISTORY = 20
+GAP_REASON = "không có dữ liệu thế giới mới trong ngày thường (collector gap?)"
+LATE_REASON = "chưa có giá phiên"          # + " dd/mm (nguồn ra chậm)": exactly one session missing (phase 22)
 FX_SERIES = {"USD": "USDVND_VCB_SELL", "CNY": "CNYVND_VCB_SELL"}
 
 
@@ -31,6 +36,7 @@ class Point:
     prev: float | None = None      # SHFE: previous settlement of the same contract
     contract: str = ""
     unit: str = ""
+    market: str = ""               # key of config.MARKET_HOLIDAYS ("LME"); "" = no holiday list
 
 
 @dataclass
@@ -42,11 +48,11 @@ class Move:
 
 
 def load_points(rows: dict, series_key: str) -> list[Point]:
-    pts = []
+    pts, market = [], series_key.split("_")[0]
     for (key, day), r in rows.items():
         if key == series_key:
             prev = float(r["prev_value"]) if r.get("prev_value") not in (None, "") else None
-            pts.append(Point(day, float(r["value"]), prev, r.get("contract", ""), r.get("unit", "")))
+            pts.append(Point(day, float(r["value"]), prev, r.get("contract", ""), r.get("unit", ""), market))
     return sorted(pts, key=lambda p: p.day)
 
 
@@ -54,10 +60,15 @@ def _days(a: str, b: str) -> int:
     return (date.fromisoformat(b) - date.fromisoformat(a)).days
 
 
-def _weekdays_between(a: str, b: str) -> int:
-    """Mon-Fri strictly between two dates."""
+def _closed(market: str) -> frozenset[str]:
+    return config.MARKET_HOLIDAYS.get(market, frozenset())
+
+
+def _sessions_between(a: str, b: str, market: str = "") -> list[str]:
+    """Days strictly between two dates on which the market should have traded: Mon-Fri minus its holidays."""
     d0 = date.fromisoformat(a)
-    return sum((d0 + timedelta(days=i)).weekday() < 5 for i in range(1, _days(a, b)))
+    days = (d0 + timedelta(days=i) for i in range(1, _days(a, b)))
+    return [d.isoformat() for d in days if d.weekday() < 5 and d.isoformat() not in _closed(market)]
 
 
 def last_index_before(points: list[Point], day: str) -> int | None:
@@ -66,9 +77,11 @@ def last_index_before(points: list[Point], day: str) -> int | None:
     for i, p in enumerate(points):
         if p.day < day:
             idx = i
-    if idx is None or _days(points[idx].day, day) > MAX_STALE_DAYS:
+    if idx is None:
         return None
-    return idx
+    last = points[idx]
+    closed = sum(last.day < d < day for d in _closed(last.market))
+    return None if _days(last.day, day) - closed > MAX_STALE_DAYS else idx
 
 
 def _returns(points: list[Point]) -> dict[str, float]:
@@ -107,7 +120,7 @@ def _path(points: list[Point], base: int, end: int, chained: bool) -> tuple[list
             if p.contract == before.contract:
                 if abs(p.prev - before.value) > 1e-6 * max(1.0, before.value):
                     return [], f"thiếu phiên giao dịch trước {p.day} (gap)"
-            elif _weekdays_between(before.day, p.day):
+            elif _sessions_between(before.day, p.day, p.market):
                 return [], f"đổi hợp đồng (roll) ngày {p.day} sau một phiên bị thiếu"
             ratio *= p.value / p.prev
         else:
@@ -138,8 +151,11 @@ def move(points: list[Point], from_day: str, to_day: str, *, chained: bool = Fal
     if base is None or end is None:
         return Move(None, reason="thiếu dữ liệu thế giới gần các ngày này")
     if end <= base:
-        if _weekdays_between(points[base].day, to_day):
-            return Move(None, reason="không có dữ liệu thế giới mới trong ngày thường (collector gap?)")
+        missed = _sessions_between(points[base].day, to_day, points[base].market)
+        if len(missed) == 1:
+            return Move(None, reason=f"{LATE_REASON} {missed[0][8:10]}/{missed[0][5:7]} (nguồn ra chậm)")
+        if missed:
+            return Move(None, reason=GAP_REASON)
         # No new session: FX is read on session days, so the VND move is 0% too (when a rate exists).
         fx = _in_vnd([(points[base].day, 0.0)], points[base].day, points[base].unit.split("/")[0], fx_rows)
         return Move(0.0, fx_included=fx is not None, reason="không có phiên giao dịch nào ở giữa")

@@ -8,7 +8,7 @@
 "Quyết định đã chốt", "Bẫy đã biết"), rồi docs/plans/261210-1515-phase-1-collector-evidence-alert/plan.md.
 
 Bước 1 — Kiểm tra máy (chỉ đọc):
-- (cd collector && ../.venv/bin/python -m pytest -q)  → kỳ vọng 198 test xanh (Windows: ../.venv/Scripts/python)
+- (cd collector && ../.venv/bin/python -m pytest -q)  → kỳ vọng 216 test xanh (Windows: ../.venv/Scripts/python)
 - (cd web && npm test && npm run lint)  → kỳ vọng 23 test xanh; thiếu gói thì `npm ci` trước
 - git status + git log --oneline -8, so với mục "Trạng thái" trong HANDOFF.
 
@@ -30,6 +30,18 @@ Cập nhật lần cuối: **2026-12-13 chiều (giờ VN)**, máy Mac `~/Docume
 Khi kết thúc session, cập nhật mục "Trạng thái" và "Việc tiếp theo".
 
 ---
+
+**Sheet 12-31:** Claude thêm 7 dòng Phế Liệu Sài Gòn ngày 31/12 (dòng 114–120): Sắt 7,8, Bình Honda 21, Bình tải 20, Đồng mô tơ 316 (đều không đổi),
+Đồng phế **280** (29/12 là 276, +1,4%), Nhớt **11,5** (11,4, +0,9%), Nhôm **50** (53, −5,7%).
+Nhôm Trường Thành đổi giá trong ngày 31/12: **Xingfa 61** (báo trước hôm 30/12 là 66; user xác nhận) → Claude sửa ô E110 từ 66 thành 61
+(không thêm dòng mới vì bot lấy trung vị cùng ngày = 63,5). F110/G110 vẫn là chữ của tin 30/12 ("66,000").
+**Kiểm thuật toán 12-31 (dự kiến 5 ngày trước mỗi lần báo giá, 71 lần, phần lớn tính lại):** trang đúng 34, "giữ giá" 19, "luôn giảm" 37.
+Khi báo tăng/giảm và vựa có đổi: đúng chiều 23, sai 2 (từ 14/12: 15/0). Tốt: Đồng, Nhớt. Yếu: Nhôm đúng chiều nhưng chậm (báo giảm từ 13/12, vựa giảm 31/12),
+Bình không theo chì LME (vựa −7%, chì +1,4% từ 11/11). Chưa nhóm nào đủ 15 lần → **không đổi quy tắc**. Thử lại khi đủ: tỉ lệ vựa/thế giới (giúp Nhôm, hại Bình).
+**Phase 22 — CODE XONG 12-31, CHỜ USER PUSH** (`phase-22-market-holidays.md`, `config.MARKET_HOLIDAYS`): ngày sàn LME nghỉ lễ tính như cuối tuần, không còn là
+"thiếu dữ liệu". Chạy lại 18–30/12: "?" 22 → 12 (12 còn lại là phiên thật nhưng nguồn ra giá chậm → trang ghi "chưa có giá phiên dd/mm"), 133 dự kiến khác y nguyên.
+Đã có lịch LME + SHFE 2027 (gồm Tết 05–13/02, SHFE 公告〔2026〕302号). Quy tắc dự đoán không đổi. 216 test Python + 23 web xanh.
+Nhớ thêm lịch 2028: LME ~09/2027, SHFE ~12/2027.
 
 **Sheet 12-30:** Claude thêm 7 dòng giá ngày 29/12 (dòng 103–109): Phế Liệu Sài Gòn Bình Honda **21** (25/12 là 20, +5,0%), Bình tải **20** (19, +5,3%),
 Nhớt **11,4** (17/12 là 11,2, +1,8%), Nhôm 53, Đồng mô tơ 316, Đồng phế 276 (đều không đổi); Nhôm Trường Thành **Xingfa 67** (24/12 là 68, −1,5%).

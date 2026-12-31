@@ -82,6 +82,18 @@ BASE_MAX_DAYS = 14           # phase 18: the world move is measured from the yar
                              # days back (a repeat quote at the same price no longer resets it; yards lag 10–13 days).
                              # User 13/12: tune later with more data (e.g. per group from its own lag).
 
+# Weekdays on which a market was officially closed (phase 22): no session was missed, so they count like a weekend.
+# Key = start of the series key ("LME_AL_3M" -> "LME"). Only dates from the exchange's own notice; never guess one.
+# LME: Notice 26/231 (21/09/2026); 2028 list expected ~09/2027. SHFE: 公告〔2026〕302号 (18/12/2026); 2028 list ~12/2027.
+MARKET_HOLIDAYS: dict[str, frozenset[str]] = {
+    "LME": frozenset({"2026-12-25", "2026-12-28", "2027-01-01", "2027-03-26", "2027-03-29", "2027-05-03", "2027-05-31",
+                      "2027-08-30", "2027-12-27", "2027-12-28", "2028-01-03"}),
+    "SHFE": frozenset({"2027-01-01",
+                       "2027-02-05", "2027-02-08", "2027-02-09", "2027-02-10", "2027-02-11", "2027-02-12",      # Tết
+                       "2027-04-05", "2027-05-03", "2027-05-04", "2027-05-05", "2027-06-09", "2027-09-15",
+                       "2027-10-01", "2027-10-04", "2027-10-05", "2027-10-06", "2027-10-07"}),
+}
+
 # Yards kept APART from our main yard series (phase 15, user 12-11): their quotes never mix with ours, because a steady
 # level gap (Hoàng Huân ≈ 1 below on every item) would look like a price move. label -> "Nguồn" values (lower case).
 SEPARATE_SOURCES: dict[str, tuple[str, ...]] = {

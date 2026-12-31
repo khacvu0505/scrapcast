@@ -238,9 +238,12 @@ def _quiet_reason(since: dict, last_day: str, today: str, label: str, driver: st
     base = since.get("base_day") or last_day
     phrase = base_phrase(since, last_day)
     if since["pct"] is None:
-        if since["reason"].startswith("không có dữ liệu thế giới mới"):
+        late = since["reason"].startswith(wm.LATE_REASON)
+        if late or since["reason"] == wm.GAP_REASON:
             if driver == "BRENT_FRED":                   # normal: EIA publishes weekly
                 return f"chưa đo được: chưa có phiên {label} nào sau {phrase}{BRENT_NOTE}"
+            if late:                                     # one session not published yet: say which one (phase 22)
+                return f"chưa đo được: {label} {since['reason']}"
             return f"chưa đo được: thiếu giá {label} ngày thường gần đây (có thể lỗi thu thập)"
         return f"chưa đo được: {since['reason']}"
     if since["reason"] == "không có phiên giao dịch nào ở giữa":
