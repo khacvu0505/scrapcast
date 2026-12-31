@@ -1,19 +1,19 @@
 # Bằng chứng: giá vựa có đi theo giá thế giới không?
 
-Cập nhật: 2026-12-31 14:15 (giờ VN). Chỉ dùng giá thế giới có TRƯỚC ngày vựa báo giá.
+Cập nhật: 2026-12-31 15:48 (giờ VN). Chỉ dùng giá thế giới có TRƯỚC ngày vựa báo giá.
 Vựa đổi < 0.5% coi như không đổi; thế giới phải đổi ≥ 1% mới tính là cùng chiều.
 `?` = chưa có dữ liệu thế giới cho khoảng này (không đoán). "Trễ" = số ngày từ lúc thế giới đổi ≥ ngưỡng đến lúc vựa đổi giá, chỉ tính khi khớp chiều.
 Lưu ý: hai lần đổi giá sát nhau có thể dùng chung cửa sổ 14 ngày (một biến động thế giới bị đếm nhiều lần), nên tỉ lệ "14 ngày" dễ trông tốt hơn thực tế.
 
 ## Nhôm
 
-- Theo dõi: `LME_AL_3M` · 11 ngày có giá · ▓▓▓░░░░░░░░░░░░░░░░░░░░░░ 3/25 lần đổi giá (chưa đủ dữ liệu)
-- Cùng chiều thế giới khi vựa đổi giá (từ lần báo giá trước): 2/3 (67%)
-- Cùng chiều trong 14 ngày trước khi vựa đổi giá: 3/3 (100%)
-- Theo từng nguồn: LME_AL_3M 2/3 (67%) · SHFE_AL 1/3 (33%) · COMEX_ALI 2/3 (67%)
-- Độ trễ (ngày): trung vị 11.5, từ 10 đến 13
-- Quy tắc ±2% đoán đúng: 4/9 (44%) · mốc "giá không đổi": 7/10 (70%)
-- Giá vựa / giá thế giới (VND): 73% (lệch ±2%, n=11)
+- Theo dõi: `LME_AL_3M` · 12 ngày có giá · ▓▓▓▓░░░░░░░░░░░░░░░░░░░░░ 4/25 lần đổi giá (chưa đủ dữ liệu)
+- Cùng chiều thế giới khi vựa đổi giá (từ lần báo giá trước): 3/4 (75%)
+- Cùng chiều trong 14 ngày trước khi vựa đổi giá: 4/4 (100%)
+- Theo từng nguồn: LME_AL_3M 3/4 (75%) · SHFE_AL 2/4 (50%) · COMEX_ALI 2/4 (50%)
+- Độ trễ (ngày): trung vị 10, từ 7 đến 13
+- Quy tắc ±2% đoán đúng: 6/11 (55%) · mốc "giá không đổi": 7/11 (64%)
+- Giá vựa / giá thế giới (VND): 74% (lệch ±2%, n=12)
 
 | Từ | Đến | Giá vựa | Đổi | Thế giới | Đối chiếu | Khớp | TG 14 ngày | Khớp 14n | Trễ |
 |---|---|---|---|---|---|---|---|---|---|
@@ -26,7 +26,8 @@ Lưu ý: hai lần đổi giá sát nhau có thể dùng chung cửa sổ 14 ng�
 | 2026-12-14 | 2026-12-16 | 53 → 53 | → +0.0% | -3.2% | SHFE_AL:-2.7% COMEX_ALI:+0.2% | - | - | - | - |
 | 2026-12-16 | 2026-12-17 | 53 → 53 | → +0.0% | +0.9% | SHFE_AL:-0.3% COMEX_ALI:-0.2% | - | - | - | - |
 | 2026-12-17 | 2026-12-25 | 53 → 53 | → +0.0% | -2.3% | SHFE_AL:-1.0% COMEX_ALI:-6.1% | - | - | - | - |
-| 2026-12-25 | 2026-12-29 | 53 → 53 | → +0.0% | ? — không có dữ liệu thế giới mới trong ngày thường (collector gap?) | SHFE_AL:-2.7% COMEX_ALI:-2.9% | - | - | - | - |
+| 2026-12-25 | 2026-12-29 | 53 → 53 | → +0.0% | +0.0% | SHFE_AL:-2.7% COMEX_ALI:-2.9% | - | - | - | - |
+| 2026-12-29 | 2026-12-31 | 53 → 50 | ↓ -5.7% | -4.1% | SHFE_AL:-1.5% COMEX_ALI:+0.5% | ✔ | -6.3% | ✔ | 7 |
 
 ## Xingfa + sàn cont
 
@@ -36,7 +37,7 @@ Lưu ý: hai lần đổi giá sát nhau có thể dùng chung cửa sổ 14 ng�
 - Theo từng nguồn: LME_AL_3M 3/5 (60%) · SHFE_AL 3/5 (60%) · COMEX_ALI 1/5 (20%)
 - Độ trễ (ngày): trung vị 7, từ 5 đến 8
 - Quy tắc ±2% đoán đúng: 4/9 (44%) · mốc "giá không đổi": 4/9 (44%)
-- Giá vựa / giá thế giới (VND): 97% (lệch ±2%, n=10)
+- Giá vựa / giá thế giới (VND): 96% (lệch ±2%, n=10)
 
 | Từ | Đến | Giá vựa | Đổi | Thế giới | Đối chiếu | Khớp | TG 14 ngày | Khớp 14n | Trễ |
 |---|---|---|---|---|---|---|---|---|---|
@@ -48,7 +49,7 @@ Lưu ý: hai lần đổi giá sát nhau có thể dùng chung cửa sổ 14 ng�
 | 2026-12-17 | 2026-12-21 | 68 → 68 | → +0.0% | +0.8% | SHFE_AL:+1.6% COMEX_ALI:+1.0% | - | - | - | - |
 | 2026-12-21 | 2026-12-24 | 68 → 68 | → +0.0% | -1.6% | SHFE_AL:-0.6% COMEX_ALI:-5.9% | - | - | - | - |
 | 2026-12-24 | 2026-12-29 | 68 → 67 | ↓ -1.5% | -1.5% | SHFE_AL:-4.7% COMEX_ALI:-4.0% | ✔ | -2.9% | ✔ | 5 |
-| 2026-12-29 | 2026-12-31 | 67 → 66 | ↓ -1.5% | -4.1% | SHFE_AL:-1.5% COMEX_ALI:+0.5% | ✔ | -6.3% | ✔ | 7 |
+| 2026-12-29 | 2026-12-31 | 67 → 61 | ↓ -9.0% | -4.1% | SHFE_AL:-1.5% COMEX_ALI:+0.5% | ✔ | -6.3% | ✔ | 7 |
 
 ## Đà xô
 
@@ -104,13 +105,13 @@ Lưu ý: hai lần đổi giá sát nhau có thể dùng chung cửa sổ 14 ng�
 
 ## Đồng mô tơ
 
-- Theo dõi: `LME_CU_3M` · 8 ngày có giá · ▓▓░░░░░░░░░░░░░░░░░░░░░░░ 2/25 lần đổi giá (chưa đủ dữ liệu)
+- Theo dõi: `LME_CU_3M` · 9 ngày có giá · ▓▓░░░░░░░░░░░░░░░░░░░░░░░ 2/25 lần đổi giá (chưa đủ dữ liệu)
 - Cùng chiều thế giới khi vựa đổi giá (từ lần báo giá trước): 2/2 (100%)
 - Cùng chiều trong 14 ngày trước khi vựa đổi giá: 1/2 (50%)
 - Theo từng nguồn: LME_CU_3M 2/2 (100%) · SHFE_CU 2/2 (100%) · COMEX_HG 2/2 (100%)
 - Độ trễ (ngày): trung vị 2, từ 2 đến 2
-- Quy tắc ±2% đoán đúng: 6/6 (100%) · mốc "giá không đổi": 5/7 (71%)
-- Giá vựa / giá thế giới (VND): 101% (lệch ±1%, n=8)
+- Quy tắc ±2% đoán đúng: 8/8 (100%) · mốc "giá không đổi": 6/8 (75%)
+- Giá vựa / giá thế giới (VND): 101% (lệch ±1%, n=9)
 
 | Từ | Đến | Giá vựa | Đổi | Thế giới | Đối chiếu | Khớp | TG 14 ngày | Khớp 14n | Trễ |
 |---|---|---|---|---|---|---|---|---|---|
@@ -120,17 +121,18 @@ Lưu ý: hai lần đổi giá sát nhau có thể dùng chung cửa sổ 14 ng�
 | 2026-12-14 | 2026-12-16 | 317 → 314 | ↓ -0.9% | -4.0% | SHFE_CU:-3.7% COMEX_HG:-2.7% | ✔ | -5.7% | ✔ | 2 |
 | 2026-12-16 | 2026-12-17 | 314 → 314 | → +0.0% | +1.1% | SHFE_CU:+1.1% COMEX_HG:-0.3% | - | - | - | - |
 | 2026-12-17 | 2026-12-25 | 314 → 316 | ↑ +0.6% | +2.1% | SHFE_CU:+3.3% COMEX_HG:+4.0% | ✔ | -2.5% | ✘ | - |
-| 2026-12-25 | 2026-12-29 | 316 → 316 | → +0.0% | ? — không có dữ liệu thế giới mới trong ngày thường (collector gap?) | SHFE_CU:+2.1% COMEX_HG:-1.1% | - | - | - | - |
+| 2026-12-25 | 2026-12-29 | 316 → 316 | → +0.0% | +0.0% | SHFE_CU:+2.1% COMEX_HG:-1.1% | - | - | - | - |
+| 2026-12-29 | 2026-12-31 | 316 → 316 | → +0.0% | +0.1% | SHFE_CU:-1.7% COMEX_HG:-0.4% | - | - | - | - |
 
 ## Đồng phế
 
-- Theo dõi: `LME_CU_3M` · 7 ngày có giá · ▓▓▓░░░░░░░░░░░░░░░░░░░░░░ 3/25 lần đổi giá (chưa đủ dữ liệu)
-- Cùng chiều thế giới khi vựa đổi giá (từ lần báo giá trước): 3/3 (100%)
-- Cùng chiều trong 14 ngày trước khi vựa đổi giá: 2/3 (67%)
-- Theo từng nguồn: LME_CU_3M 3/3 (100%) · SHFE_CU 2/3 (67%) · COMEX_HG 3/3 (100%)
-- Độ trễ (ngày): trung vị 2, từ 2 đến 2
-- Quy tắc ±2% đoán đúng: 4/5 (80%) · mốc "giá không đổi": 3/6 (50%)
-- Giá vựa / giá thế giới (VND): 90% (lệch ±2%, n=7)
+- Theo dõi: `LME_CU_3M` · 8 ngày có giá · ▓▓▓▓░░░░░░░░░░░░░░░░░░░░░ 4/25 lần đổi giá (chưa đủ dữ liệu)
+- Cùng chiều thế giới khi vựa đổi giá (từ lần báo giá trước): 3/4 (75%)
+- Cùng chiều trong 14 ngày trước khi vựa đổi giá: 3/4 (75%)
+- Theo từng nguồn: LME_CU_3M 3/4 (75%) · SHFE_CU 2/4 (50%) · COMEX_HG 3/4 (75%)
+- Độ trễ (ngày): trung vị 8, từ 2 đến 14
+- Quy tắc ±2% đoán đúng: 5/7 (71%) · mốc "giá không đổi": 3/7 (43%)
+- Giá vựa / giá thế giới (VND): 90% (lệch ±1%, n=8)
 
 | Từ | Đến | Giá vựa | Đổi | Thế giới | Đối chiếu | Khớp | TG 14 ngày | Khớp 14n | Trễ |
 |---|---|---|---|---|---|---|---|---|---|
@@ -139,17 +141,18 @@ Lưu ý: hai lần đổi giá sát nhau có thể dùng chung cửa sổ 14 ng�
 | 2026-12-14 | 2026-12-16 | 290 → 274 | ↓ -5.5% | -4.0% | SHFE_CU:-3.7% COMEX_HG:-2.7% | ✔ | -5.7% | ✔ | 2 |
 | 2026-12-16 | 2026-12-17 | 274 → 274 | → +0.0% | +1.1% | SHFE_CU:+1.1% COMEX_HG:-0.3% | - | - | - | - |
 | 2026-12-17 | 2026-12-25 | 274 → 276 | ↑ +0.7% | +2.1% | SHFE_CU:+3.3% COMEX_HG:+4.0% | ✔ | -2.5% | ✘ | - |
-| 2026-12-25 | 2026-12-29 | 276 → 276 | → +0.0% | ? — không có dữ liệu thế giới mới trong ngày thường (collector gap?) | SHFE_CU:+2.1% COMEX_HG:-1.1% | - | - | - | - |
+| 2026-12-25 | 2026-12-29 | 276 → 276 | → +0.0% | +0.0% | SHFE_CU:+2.1% COMEX_HG:-1.1% | - | - | - | - |
+| 2026-12-29 | 2026-12-31 | 276 → 280 | ↑ +1.4% | +0.1% | SHFE_CU:-1.7% COMEX_HG:-0.4% | ✘ | +2.2% | ✔ | 14 |
 
 ## Sắt
 
-- Theo dõi: `SHFE_RB` · 6 ngày có giá · ▓▓░░░░░░░░░░░░░░░░░░░░░░░ 2/25 lần đổi giá (chưa đủ dữ liệu)
+- Theo dõi: `SHFE_RB` · 7 ngày có giá · ▓▓░░░░░░░░░░░░░░░░░░░░░░░ 2/25 lần đổi giá (chưa đủ dữ liệu)
 - Cùng chiều thế giới khi vựa đổi giá (từ lần báo giá trước): 0/2 (0%)
 - Cùng chiều trong 14 ngày trước khi vựa đổi giá: 0/2 (0%)
 - Theo từng nguồn: SHFE_RB 0/2 (0%) · SHFE_HC 0/2 (0%)
 - Độ trễ (ngày): chưa đo được
-- Quy tắc ±2% đoán đúng: 3/5 (60%) · mốc "giá không đổi": 3/5 (60%)
-- Giá vựa / giá thế giới (VND): 68% (lệch ±1%, n=6)
+- Quy tắc ±2% đoán đúng: 4/6 (67%) · mốc "giá không đổi": 4/6 (67%)
+- Giá vựa / giá thế giới (VND): 68% (lệch ±1%, n=7)
 
 | Từ | Đến | Giá vựa | Đổi | Thế giới | Đối chiếu | Khớp | TG 14 ngày | Khớp 14n | Trễ |
 |---|---|---|---|---|---|---|---|---|---|
@@ -158,16 +161,17 @@ Lưu ý: hai lần đổi giá sát nhau có thể dùng chung cửa sổ 14 ng�
 | 2026-12-12 | 2026-12-14 | 8 → 8 | → +0.0% | +0.0% | SHFE_HC:+0.0% | - | - | - | - |
 | 2026-12-14 | 2026-12-16 | 8 → 8 | → +0.0% | -1.7% | SHFE_HC:-1.4% | - | - | - | - |
 | 2026-12-16 | 2026-12-30 | 8 → 7.8 | ↓ -2.5% | +0.4% | SHFE_HC:+0.1% | ✘ | +0.4% | ✘ | - |
+| 2026-12-30 | 2026-12-31 | 7.8 → 7.8 | → +0.0% | -0.3% | SHFE_HC:-0.3% | - | - | - | - |
 
 ## Bình Honda
 
-- Theo dõi: `LME_PB_3M` · 12 ngày có giá · ▓▓▓▓▓▓▓▓▓░░░░░░░░░░░░░░░░ 9/25 lần đổi giá (chưa đủ dữ liệu)
-- Cùng chiều thế giới khi vựa đổi giá (từ lần báo giá trước): 3/8 (38%)
+- Theo dõi: `LME_PB_3M` · 13 ngày có giá · ▓▓▓▓▓▓▓▓▓░░░░░░░░░░░░░░░░ 9/25 lần đổi giá (chưa đủ dữ liệu)
+- Cùng chiều thế giới khi vựa đổi giá (từ lần báo giá trước): 3/9 (33%)
 - Cùng chiều trong 14 ngày trước khi vựa đổi giá: 3/9 (33%)
-- Theo từng nguồn: LME_PB_3M 3/8 (38%)
+- Theo từng nguồn: LME_PB_3M 3/9 (33%)
 - Độ trễ (ngày): trung vị 2, từ 1 đến 10
-- Quy tắc ±2% đoán đúng: 3/10 (30%) · mốc "giá không đổi": 2/11 (18%)
-- Giá vựa / giá thế giới (VND): 44% (lệch ±2%, n=12)
+- Quy tắc ±2% đoán đúng: 4/12 (33%) · mốc "giá không đổi": 3/12 (25%)
+- Giá vựa / giá thế giới (VND): 44% (lệch ±2%, n=13)
 
 | Từ | Đến | Giá vựa | Đổi | Thế giới | Đối chiếu | Khớp | TG 14 ngày | Khớp 14n | Trễ |
 |---|---|---|---|---|---|---|---|---|---|
@@ -181,17 +185,18 @@ Lưu ý: hai lần đổi giá sát nhau có thể dùng chung cửa sổ 14 ng�
 | 2026-12-12 | 2026-12-14 | 21.5 → 21.5 | → +0.0% | +0.0% | - | - | - | - | - |
 | 2026-12-14 | 2026-12-21 | 21.5 → 21 | ↓ -2.3% | -0.7% | - | ✘ | -0.9% | ✘ | - |
 | 2026-12-21 | 2026-12-25 | 21 → 20 | ↓ -4.8% | +0.6% | - | ✘ | -1.3% | ✔ | 10 |
-| 2026-12-25 | 2026-12-29 | 20 → 21 | ↑ +5.0% | ? — không có dữ liệu thế giới mới trong ngày thường (collector gap?) | - | - | +0.4% | ✘ | - |
+| 2026-12-25 | 2026-12-29 | 20 → 21 | ↑ +5.0% | +0.0% | - | ✘ | +0.4% | ✘ | - |
+| 2026-12-29 | 2026-12-31 | 21 → 21 | → +0.0% | -0.3% | - | - | - | - | - |
 
 ## Bình tải
 
-- Theo dõi: `LME_PB_3M` · 12 ngày có giá · ▓▓▓▓▓▓▓▓░░░░░░░░░░░░░░░░░ 8/25 lần đổi giá (chưa đủ dữ liệu)
-- Cùng chiều thế giới khi vựa đổi giá (từ lần báo giá trước): 3/7 (43%)
+- Theo dõi: `LME_PB_3M` · 13 ngày có giá · ▓▓▓▓▓▓▓▓░░░░░░░░░░░░░░░░░ 8/25 lần đổi giá (chưa đủ dữ liệu)
+- Cùng chiều thế giới khi vựa đổi giá (từ lần báo giá trước): 3/8 (38%)
 - Cùng chiều trong 14 ngày trước khi vựa đổi giá: 2/8 (25%)
-- Theo từng nguồn: LME_PB_3M 3/7 (43%)
+- Theo từng nguồn: LME_PB_3M 3/8 (38%)
 - Độ trễ (ngày): trung vị 1.5, từ 1 đến 2
-- Quy tắc ±2% đoán đúng: 4/10 (40%) · mốc "giá không đổi": 3/11 (27%)
-- Giá vựa / giá thế giới (VND): 42% (lệch ±2%, n=12)
+- Quy tắc ±2% đoán đúng: 5/12 (42%) · mốc "giá không đổi": 4/12 (33%)
+- Giá vựa / giá thế giới (VND): 42% (lệch ±2%, n=13)
 
 | Từ | Đến | Giá vựa | Đổi | Thế giới | Đối chiếu | Khớp | TG 14 ngày | Khớp 14n | Trễ |
 |---|---|---|---|---|---|---|---|---|---|
@@ -205,17 +210,18 @@ Lưu ý: hai lần đổi giá sát nhau có thể dùng chung cửa sổ 14 ng�
 | 2026-12-12 | 2026-12-14 | 20.5 → 20.5 | → +0.0% | +0.0% | - | - | - | - | - |
 | 2026-12-14 | 2026-12-21 | 20.5 → 19 | ↓ -7.3% | -0.7% | - | ✘ | -0.9% | ✘ | - |
 | 2026-12-21 | 2026-12-25 | 19 → 19 | → +0.0% | +0.6% | - | - | - | - | - |
-| 2026-12-25 | 2026-12-29 | 19 → 20 | ↑ +5.3% | ? — không có dữ liệu thế giới mới trong ngày thường (collector gap?) | - | - | +0.4% | ✘ | - |
+| 2026-12-25 | 2026-12-29 | 19 → 20 | ↑ +5.3% | +0.0% | - | ✘ | +0.4% | ✘ | - |
+| 2026-12-29 | 2026-12-31 | 20 → 20 | → +0.0% | -0.3% | - | - | - | - | - |
 
 ## Nhớt
 
-- Theo dõi: `BRENT_FRED` · 9 ngày có giá · ▓▓▓▓▓▓░░░░░░░░░░░░░░░░░░░ 6/25 lần đổi giá (chưa đủ dữ liệu)
-- Cùng chiều thế giới khi vựa đổi giá (từ lần báo giá trước): 3/6 (50%)
-- Cùng chiều trong 14 ngày trước khi vựa đổi giá: 6/6 (100%)
-- Theo từng nguồn: BRENT_FRED 3/6 (50%)
+- Theo dõi: `BRENT_FRED` · 10 ngày có giá · ▓▓▓▓▓▓▓░░░░░░░░░░░░░░░░░░ 7/25 lần đổi giá (chưa đủ dữ liệu)
+- Cùng chiều thế giới khi vựa đổi giá (từ lần báo giá trước): 3/7 (43%)
+- Cùng chiều trong 14 ngày trước khi vựa đổi giá: 7/7 (100%)
+- Theo từng nguồn: BRENT_FRED 3/7 (43%)
 - Độ trễ (ngày): trung vị 12, từ 4 đến 14
-- Quy tắc ±2% đoán đúng: 3/8 (38%) · mốc "giá không đổi": 2/8 (25%)
-- Giá vựa / giá thế giới (VND): 74% (lệch ±8%, n=9)
+- Quy tắc ±2% đoán đúng: 3/9 (33%) · mốc "giá không đổi": 2/9 (22%)
+- Giá vựa / giá thế giới (VND): 74% (lệch ±7%, n=10)
 
 | Từ | Đến | Giá vựa | Đổi | Thế giới | Đối chiếu | Khớp | TG 14 ngày | Khớp 14n | Trễ |
 |---|---|---|---|---|---|---|---|---|---|
@@ -227,3 +233,4 @@ Lưu ý: hai lần đổi giá sát nhau có thể dùng chung cửa sổ 14 ng�
 | 2026-12-11 | 2026-12-12 | 12 → 11.5 | ↓ -4.2% | -6.9% | - | ✔ | -14.8% | ✔ | 8 |
 | 2026-12-12 | 2026-12-17 | 11.5 → 11.2 | ↓ -2.6% | +1.2% | - | ✘ | -16.5% | ✔ | 13 |
 | 2026-12-17 | 2026-12-29 | 11.2 → 11.4 | ↑ +1.8% | +5.1% | - | ✔ | +6.8% | ✔ | 12 |
+| 2026-12-29 | 2026-12-31 | 11.4 → 11.5 | ↑ +0.9% | -2.2% | - | ✘ | +2.7% | ✔ | 14 |
