@@ -1,6 +1,6 @@
 # Phase 22 — Market holidays are not missing data
 
-Date: 2026-12-31. Status: **code done 2026-12-31, waiting for user push.** User approved all 3 steps.
+Date: 2026-12-31. Status: **live 2026-12-31 (`bcab184`).** User approved all 3 steps.
 
 ## Result (2026-12-31)
 - **SHFE 2027 dates added after code review:** without them 01/01/2027 would show "chưa có giá phiên 01/01", a session that never took

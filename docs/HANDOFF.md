@@ -34,11 +34,11 @@ Khi kết thúc session, cập nhật mục "Trạng thái" và "Việc tiếp t
 **Sheet 12-31:** Claude thêm 7 dòng Phế Liệu Sài Gòn ngày 31/12 (dòng 114–120): Sắt 7,8, Bình Honda 21, Bình tải 20, Đồng mô tơ 316 (đều không đổi),
 Đồng phế **280** (29/12 là 276, +1,4%), Nhớt **11,5** (11,4, +0,9%), Nhôm **50** (53, −5,7%).
 Nhôm Trường Thành đổi giá trong ngày 31/12: **Xingfa 61** (báo trước hôm 30/12 là 66; user xác nhận) → Claude sửa ô E110 từ 66 thành 61
-(không thêm dòng mới vì bot lấy trung vị cùng ngày = 63,5). F110/G110 vẫn là chữ của tin 30/12 ("66,000").
+(không thêm dòng mới vì bot lấy trung vị cùng ngày = 63,5). F110/G110 cũng đã sửa theo giá 61 (user nhờ).
 **Kiểm thuật toán 12-31 (dự kiến 5 ngày trước mỗi lần báo giá, 71 lần, phần lớn tính lại):** trang đúng 34, "giữ giá" 19, "luôn giảm" 37.
 Khi báo tăng/giảm và vựa có đổi: đúng chiều 23, sai 2 (từ 14/12: 15/0). Tốt: Đồng, Nhớt. Yếu: Nhôm đúng chiều nhưng chậm (báo giảm từ 13/12, vựa giảm 31/12),
 Bình không theo chì LME (vựa −7%, chì +1,4% từ 11/11). Chưa nhóm nào đủ 15 lần → **không đổi quy tắc**. Thử lại khi đủ: tỉ lệ vựa/thế giới (giúp Nhôm, hại Bình).
-**Phase 22 — CODE XONG 12-31, CHỜ USER PUSH** (`phase-22-market-holidays.md`, `config.MARKET_HOLIDAYS`): ngày sàn LME nghỉ lễ tính như cuối tuần, không còn là
+**Phase 22 — ĐÃ PUSH 12-31 `bcab184`, Run workflow `52934183416` (bot `c7ef3ea`), Vercel có 10 giá 31/12** (`phase-22-market-holidays.md`, `config.MARKET_HOLIDAYS`): ngày sàn LME nghỉ lễ tính như cuối tuần, không còn là
 "thiếu dữ liệu". Chạy lại 18–30/12: "?" 22 → 12 (12 còn lại là phiên thật nhưng nguồn ra giá chậm → trang ghi "chưa có giá phiên dd/mm"), 133 dự kiến khác y nguyên.
 Đã có lịch LME + SHFE 2027 (gồm Tết 05–13/02, SHFE 公告〔2026〕302号). Quy tắc dự đoán không đổi. 216 test Python + 23 web xanh.
 Nhớ thêm lịch 2028: LME ~09/2027, SHFE ~12/2027.
@@ -48,7 +48,7 @@ Nhớt **11,4** (17/12 là 11,2, +1,8%), Nhôm 53, Đồng mô tơ 316, Đồng 
 Thêm 3 dòng Nhôm Trường Thành **báo trước** ngày 30/12 cho ngày **31/12** (dòng 110–112): Xingfa **66** (29/12 là 67, −1,5%), Đà xô **62** (24/12 là 64, −3,1%),
 Đà trắng (6063) **69** (24/12 là 72, −4,2%). Bộ đọc bỏ qua ngày tương lai → tính từ 31/12.
 Thêm dòng 113: Phế Liệu Sài Gòn **Sắt 7,8** ngày 30/12 (16/12 là 8, −2,5%).
-**CHỜ USER:** ô E89 (Bình Honda 21/12) vẫn ghi 21 → user tự sửa E89 = 20, F89 = "Bình nhỏ: 20".
+**Xong 12-31:** user nhờ, Claude sửa E89 (Bình Honda 21/12) từ 21 thành 20, F89 thành "Bình nhỏ: 20".
 
 **Sheet 12-25:** Claude thêm 2 dòng Hoàng Huân ngày 25/12 (dòng 92–93): Xingfa 67 (16/12 là 66,5 = giữa khoảng 66–67, +0,8%), Bố 42 (41, +2,4%).
 Tin không có giá bình; bỏ Máy, Bếp, Mon, Đà, Dzin, Lá báo, Niềng theo quy tắc phase 15. Chỉ tham khảo, không vào dự kiến. **Bình Honda 21/12 = 20** (user xác nhận 25/12; 14/12 là 21,5, −7,0%) → user tự sửa E89 = 20, F89 = "Bình nhỏ: 20" (Claude không sửa dòng cũ).
