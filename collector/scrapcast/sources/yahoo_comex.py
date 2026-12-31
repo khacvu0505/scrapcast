@@ -13,6 +13,8 @@ from scrapcast import http_client
 from scrapcast.models import Observation
 
 URL = "https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?range={range}&interval=1d"
+# Yahoo dropped "5d" for these futures on 2026-12-30/31 (reply without prices; meta.validRanges starts at "1mo").
+DAILY_RANGE = "1mo"
 SYMBOLS = {"HG=F": ("COMEX_HG", "USD/lb"), "ALI=F": ("COMEX_ALI", "USD/t"), "BZ=F": ("BRENT_YAHOO", "USD/bbl")}
 
 
@@ -51,6 +53,6 @@ def parse(raw: str, symbol: str, url: str = "", now: float | None = None) -> lis
     return out
 
 
-def fetch(symbol: str, range_: str = "5d") -> list[Observation]:
+def fetch(symbol: str, range_: str = DAILY_RANGE) -> list[Observation]:
     url = URL.format(symbol=symbol, range=range_)
     return parse(http_client.get(url, browser_ua=True).text, symbol, url)

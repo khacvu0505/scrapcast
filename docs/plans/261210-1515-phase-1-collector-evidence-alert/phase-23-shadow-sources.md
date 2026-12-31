@@ -1,6 +1,6 @@
 # Phase 23 — Test other world sources in the background ("chạy ngầm")
 
-Date: 2026-12-31. Status: **approved by the user and coded 2026-12-31**; waiting for the user to push.
+Date: 2026-12-31. Status: **live since 2026-12-31** (`5c76031`; the section shows in `evidence.md` after run 52941797070).
 
 ## Why (evidence, measured 31/12)
 Same rule as the page (±1% / ±2%, phase 18 base), only the world source is swapped. "Right / yard quotes scored".

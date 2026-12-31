@@ -148,3 +148,14 @@ def test_yahoo_weekend_reply_still_drops_friday_while_friday_is_open():
     friday_noon_ny = datetime(2026, 12, 11, 17, 0, tzinfo=timezone.utc).timestamp()
     rows = yahoo_comex.parse(read("yahoo_hg_weekend.json"), "HG=F", now=friday_noon_ny)
     assert rows[-1].as_of_date == "2026-12-10"
+
+
+def test_yahoo_daily_request_uses_a_range_yahoo_still_serves(monkeypatch):
+    # 2026-12-31: "5d" came back without prices; validRanges was 1mo, 3mo, 6mo, 1y, 2y, 5y, 10y, ytd, max
+    urls = []
+
+    class Reply:
+        text = read("yahoo_hg.json")
+    monkeypatch.setattr(yahoo_comex.http_client, "get", lambda url, **kw: urls.append(url) or Reply)
+    assert yahoo_comex.fetch("HG=F")
+    assert "range=1mo&" in urls[0]

@@ -8,7 +8,7 @@
 "Quyết định đã chốt", "Bẫy đã biết"), rồi docs/plans/261210-1515-phase-1-collector-evidence-alert/plan.md.
 
 Bước 1 — Kiểm tra máy (chỉ đọc):
-- (cd collector && ../.venv/bin/python -m pytest -q)  → kỳ vọng 225 test xanh (Windows: ../.venv/Scripts/python)
+- (cd collector && ../.venv/bin/python -m pytest -q)  → kỳ vọng 226 test xanh (Windows: ../.venv/Scripts/python)
 - (cd web && npm test && npm run lint)  → kỳ vọng 23 test xanh; thiếu gói thì `npm ci` trước
 - git status + git log --oneline -8, so với mục "Trạng thái" trong HANDOFF.
 
@@ -47,7 +47,10 @@ Nhớ thêm lịch 2028: LME ~09/2027, SHFE ~12/2027.
 Telegram "đứng yên" → "chưa có tín hiệu", "về ĐỨNG YÊN" → "HẾT TÍN HIỆU tăng/giảm". Cách tính và cách chấm không đổi (vẫn đúng khi vựa giữ giá).
 Lý do có số: 39 lần trang báo "đứng yên" trước 5 ngày thì vựa chỉ giữ giá 10 lần (giảm 24, tăng 5). "Thế giới gần như đứng yên" trên biểu đồ giữ nguyên.
 
-**Phase 23 — user duyệt + đã code 12-31, CHỜ USER PUSH** (`phase-23-shadow-sources.md`): chạy ngầm nguồn khác (chì SHFE cho Bình; SHFE / nhôm đúc / COMEX cho Nhôm), chỉ hiện ở `evidence.md`.
+**Sửa lỗi Yahoo 12-31 (CHỜ USER PUSH):** Yahoo bỏ `range=5d` cho hợp đồng tương lai (trả về không có giá) → HG=F, ALI=F, BZ=F FAILED từ run 30/12 23:30 UTC.
+Đổi sang `1mo` (`yahoo_comex.DAILY_RANGE`); đã so: chỉ thêm giá 30/12 còn thiếu, 0 số cũ đổi. Lượt chạy tới tự bù.
+
+**Phase 23 — user duyệt, ĐÃ PUSH + chạy OK 12-31 (`5c76031`, run 52941797070)** (`phase-23-shadow-sources.md`): chạy ngầm nguồn khác (chì SHFE cho Bình; SHFE / nhôm đúc / COMEX cho Nhôm), chỉ hiện ở `evidence.md`.
 Bình nhỏ, dự kiến 5 ngày: chì SHFE đúng 8/12, chì LME (đang dùng) 3/12, "luôn giảm" 8/12. Tiêu chí đổi nguồn đã chốt trước trong plan, chỉ tính giá từ 01/01/2027.
 Code: `shadow_report.py` + mục "So sánh nguồn thử nghiệm" trong `evidence.md`; `config.SHADOW_SOURCES / SHADOW_FROM / SHADOW_MIN_NEW`. Đã backfill SHFE_PB, SHFE_AD từ 26/10.
 Trang, Telegram, `signals.csv` không đổi. **Xem lại khoảng 02–03/2027** (cần ≥ 15 lần đổi giá, ≥ 8 lần từ 01/01/2027); đổi nguồn phải hỏi user, từng mặt hàng một.
@@ -292,7 +295,7 @@ Không tính vào chấm 3/5/7/10 ngày (nhật ký tín hiệu bắt đầu 11/
 ## Việc tiếp theo & hạn chót
 
 **Mới nhất (31/12, phase 23):**
-- **Sau khi user push:** bấm Run workflow 1 lần (hoặc chờ 06:30) → `data/evidence.md` phải có mục "So sánh nguồn thử nghiệm"; log SHFE phải `rows=6`.
+- **01/01/2027 sáng:** `fetch_log.csv` phải có `yahoo:…` = OK (sau khi push bản sửa); phiên SHFE 31/12 phải `rows=6`.
 - **Hằng ngày (user):** thêm giá Bình + Sắt đều hơn; gửi giá Hoàng Huân mỗi lần có, kể cả không đổi.
 - **~02–03/2027:** đọc bảng đó, xét đổi nguồn cho Bình / Nhôm theo tiêu chí trong plan phase 23.
 - **~09/2027 và ~12/2027:** thêm lịch nghỉ 2028 của LME và SHFE vào `config.MARKET_HOLIDAYS`.
