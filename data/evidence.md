@@ -1,6 +1,6 @@
 # Bằng chứng: giá vựa có đi theo giá thế giới không?
 
-Cập nhật: 2026-12-31 16:13 (giờ VN). Chỉ dùng giá thế giới có TRƯỚC ngày vựa báo giá.
+Cập nhật: 2026-12-31 16:43 (giờ VN). Chỉ dùng giá thế giới có TRƯỚC ngày vựa báo giá.
 Vựa đổi < 0.5% coi như không đổi; thế giới phải đổi ≥ 1% mới tính là cùng chiều.
 `?` = chưa có dữ liệu thế giới cho khoảng này (không đoán). "Trễ" = số ngày từ lúc thế giới đổi ≥ ngưỡng đến lúc vựa đổi giá, chỉ tính khi khớp chiều.
 Lưu ý: hai lần đổi giá sát nhau có thể dùng chung cửa sổ 14 ngày (một biến động thế giới bị đếm nhiều lần), nên tỉ lệ "14 ngày" dễ trông tốt hơn thực tế.
@@ -217,11 +217,11 @@ Lưu ý: hai lần đổi giá sát nhau có thể dùng chung cửa sổ 14 ng�
 
 - Theo dõi: `BRENT_FRED` · 10 ngày có giá · ▓▓▓▓▓▓▓░░░░░░░░░░░░░░░░░░ 7/25 lần đổi giá (chưa đủ dữ liệu)
 - Cùng chiều thế giới khi vựa đổi giá (từ lần báo giá trước): 3/7 (43%)
-- Cùng chiều trong 14 ngày trước khi vựa đổi giá: 7/7 (100%)
+- Cùng chiều trong 14 ngày trước khi vựa đổi giá: 6/7 (86%)
 - Theo từng nguồn: BRENT_FRED 3/7 (43%)
 - Độ trễ (ngày): trung vị 12, từ 4 đến 14
 - Quy tắc ±2% đoán đúng: 3/9 (33%) · mốc "giá không đổi": 2/9 (22%)
-- Giá vựa / giá thế giới (VND): 74% (lệch ±7%, n=10)
+- Giá vựa / giá thế giới (VND): 75% (lệch ±8%, n=10)
 
 | Từ | Đến | Giá vựa | Đổi | Thế giới | Đối chiếu | Khớp | TG 14 ngày | Khớp 14n | Trễ |
 |---|---|---|---|---|---|---|---|---|---|
@@ -233,4 +233,81 @@ Lưu ý: hai lần đổi giá sát nhau có thể dùng chung cửa sổ 14 ng�
 | 2026-12-11 | 2026-12-12 | 12 → 11.5 | ↓ -4.2% | -6.9% | - | ✔ | -14.8% | ✔ | 8 |
 | 2026-12-12 | 2026-12-17 | 11.5 → 11.2 | ↓ -2.6% | +1.2% | - | ✘ | -16.5% | ✔ | 13 |
 | 2026-12-17 | 2026-12-29 | 11.2 → 11.4 | ↑ +1.8% | +5.1% | - | ✔ | +6.8% | ✔ | 12 |
-| 2026-12-29 | 2026-12-31 | 11.4 → 11.5 | ↑ +0.9% | -2.2% | - | ✘ | +2.7% | ✔ | 14 |
+| 2026-12-29 | 2026-12-31 | 11.4 → 11.5 | ↑ +0.9% | -4.8% | - | ✘ | +0.0% | ✘ | - |
+
+## So sánh nguồn thử nghiệm (chưa dùng trên trang)
+
+Số lần đoán đúng / số lần chấm, cùng quy tắc và cùng các lần báo giá cho mọi nguồn (tính lại, không lấy từ nhật ký).
+Chỉ giá báo từ 01/01/2027 mới tính là kiểm chứng; giá cũ hơn đã dùng để chọn nguồn nên dễ trông tốt hơn thực tế.
+LME và COMEX được tính thêm một phiên so với lúc 06:30, nên bảng hơi có lợi cho hai nguồn này.
+
+### Nhôm
+
+- Đổi giá: 4/15 lần, trong đó 0/8 lần từ 01/01/2027 → chưa đủ dữ liệu để xét
+
+Từ 01/01/2027:
+
+Chưa có lần báo giá nào để chấm.
+
+Trước 01/01/2027 (chỉ để tham khảo):
+
+| Nguồn | 3 ngày | 5 ngày | 7 ngày | 10 ngày |
+|---|---|---|---|---|
+| Nhôm LME (đang dùng) | 2/11 | 4/11 | 3/11 | 4/10 |
+| Nhôm SHFE | 2/11 | 5/11 | 6/11 | 5/10 |
+| Nhôm đúc SHFE | 3/11 | 3/11 | 4/11 | 6/10 |
+| Nhôm COMEX | 3/11 | 6/11 | 7/11 | 7/10 |
+| Đoán "giữ giá" | 7/11 | 7/11 | 5/11 | 4/10 |
+| Đoán "luôn giảm" | 3/11 | 3/11 | 3/11 | 3/10 |
+
+### Xingfa + sàn cont
+
+- Đổi giá: 5/15 lần, trong đó 0/8 lần từ 01/01/2027 → chưa đủ dữ liệu để xét
+
+Từ 01/01/2027:
+
+Chưa có lần báo giá nào để chấm.
+
+Trước 01/01/2027 (chỉ để tham khảo):
+
+| Nguồn | 3 ngày | 5 ngày | 7 ngày | 10 ngày |
+|---|---|---|---|---|
+| Nhôm LME (đang dùng) | 8/9 | 6/9 | 3/9 | 1/9 |
+| Nhôm SHFE | 5/9 | 3/9 | 4/9 | 4/9 |
+| Nhôm đúc SHFE | 6/9 | 4/9 | 6/9 | 3/9 |
+| Đoán "giữ giá" | 4/9 | 4/9 | 3/9 | 3/9 |
+| Đoán "luôn giảm" | 4/9 | 4/9 | 5/9 | 5/9 |
+
+### Bình Honda
+
+- Đổi giá: 8/15 lần, trong đó 0/8 lần từ 01/01/2027 → chưa đủ dữ liệu để xét
+
+Từ 01/01/2027:
+
+Chưa có lần báo giá nào để chấm.
+
+Trước 01/01/2027 (chỉ để tham khảo):
+
+| Nguồn | 3 ngày | 5 ngày | 7 ngày | 10 ngày |
+|---|---|---|---|---|
+| Chì LME (đang dùng) | 4/12 | 3/12 | 2/12 | 2/12 |
+| Chì SHFE | 7/12 | 8/12 | 8/12 | 6/12 |
+| Đoán "giữ giá" | 3/12 | 2/12 | 0/12 | 2/12 |
+| Đoán "luôn giảm" | 7/12 | 8/12 | 9/12 | 10/12 |
+
+### Bình tải
+
+- Đổi giá: 8/15 lần, trong đó 0/8 lần từ 01/01/2027 → chưa đủ dữ liệu để xét
+
+Từ 01/01/2027:
+
+Chưa có lần báo giá nào để chấm.
+
+Trước 01/01/2027 (chỉ để tham khảo):
+
+| Nguồn | 3 ngày | 5 ngày | 7 ngày | 10 ngày |
+|---|---|---|---|---|
+| Chì LME (đang dùng) | 4/12 | 3/12 | 2/12 | 2/12 |
+| Chì SHFE | 7/12 | 8/12 | 8/12 | 6/12 |
+| Đoán "giữ giá" | 3/12 | 2/12 | 0/12 | 2/12 |
+| Đoán "luôn giảm" | 7/12 | 8/12 | 9/12 | 10/12 |
