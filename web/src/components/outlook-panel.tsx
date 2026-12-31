@@ -8,7 +8,7 @@ const SECTIONS: { col: Column; title: (h: number) => string; tone: string }[] = 
   { col: "up", title: () => "▲ CÓ THỂ TĂNG", tone: "text-up-fg" },
   { col: "down", title: () => "▼ CÓ THỂ GIẢM", tone: "text-down-fg" },
   { col: "wait", title: () => "⏱ CẦN ĐỂ Ý", tone: "text-flat-fg" },
-  { col: "quiet", title: () => "→ CHƯA CÓ GÌ", tone: "text-fg2" },
+  { col: "quiet", title: () => "→ CHƯA CÓ TÍN HIỆU", tone: "text-fg2" },
 ];
 
 /** Direction per group (phase 14): one-sentence answer, one row per group (click = detail of that group right below),
@@ -80,6 +80,7 @@ export function OutlookPanel({ groups, horizons, horizon, today, generatedAt, se
         return (
           <div key={col} className="mt-3">
             <h3 className={`text-[11px] font-semibold tracking-wide ${tone}`}>{title(h)}</h3>
+            {col === "quiet" && <p className="mt-0.5 text-xs text-fg2">Giá thế giới chưa nói lên điều gì — vựa vẫn có thể đổi giá.</p>}
             {shared && <p className="mt-0.5 text-xs text-fg2">{shared[0].toUpperCase() + shared.slice(1)}.</p>}
             <div className="mt-1.5 grid gap-1.5">
               {list.map((g) => {

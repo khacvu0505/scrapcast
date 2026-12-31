@@ -41,7 +41,7 @@ def test_first_run_sends_a_summary_with_one_line_per_call():
                           "▼ Nhôm các loại (53): có thể GIẢM\n"
                           "   thế giới −3,1% từ 05/12 · vựa thường theo sau 10–13 ngày → khoảng 21–24/12\n"
                           "↘ Đồng: giảm nhẹ, chưa rõ — xem lại 15/12\n"
-                          "→ Bình ắc quy, Sắt: đứng yên — xem lại 19/12\n"
+                          "→ Bình ắc quy, Sắt: chưa có tín hiệu — xem lại 19/12\n"
                           "? Nhớt: chờ giá dầu mới (EIA, giữa tuần)\n\nscrapcastcheck.vercel.app")
 
 
@@ -62,7 +62,7 @@ def test_change_message_is_short_and_says_why_and_when():
 def test_nothing_changed_no_message_and_unknown_is_never_a_change():
     flat = [grp("Nhôm các loại", "quiet")] + QUIET
     assert alert.plan(site(flat), rows(SAME), weekday=2) == []
-    # Nhớt was "đứng yên" once, now "?": still no message (last known state kept)
+    # Nhớt was "chưa có tín hiệu" once, now "?": still no message (last known state kept)
     assert alert.plan(site(flat), rows({**SAME, "Nhớt": "flat"}), weekday=2) == []
 
 
@@ -70,7 +70,7 @@ def test_back_to_flat_says_the_yard_changed_or_the_world_turned():
     last = rows({**SAME, "Nhôm các loại": "down"})
     yard = grp("Nhôm các loại", "quiet", pct=0.0, day="2026-12-17", last_quote="2026-12-17", price=52, recheck="2026-12-22")
     text = alert.plan(site([yard] + QUIET, "2026-12-18"), last, weekday=4)[0][1]
-    assert "→ Nhôm các loại (52): về ĐỨNG YÊN — xem lại 22/12\n   vựa đã đổi giá 17/12\n" in text
+    assert "→ Nhôm các loại (52): HẾT TÍN HIỆU tăng/giảm — xem lại 22/12\n   vựa đã đổi giá 17/12\n" in text
     world = grp("Nhôm các loại", "lean", -1, -0.8)
     assert "   thế giới giờ chỉ còn −0,8%\n" in alert.plan(site([world] + QUIET), last, weekday=4)[0][1]
 

@@ -110,7 +110,7 @@ export function PredictionHistory({ groups, horizons, selected }: {
             <tbody>
               <tr><td className="px-2 py-1 text-fg2">Giá thế giới</td><td className="px-2 py-1">100</td><td className="px-2 py-1">99,5</td>
                 <td className="px-2 py-1">102</td><td className="px-2 py-1">101</td></tr>
-              <tr><td className="px-2 py-1 text-fg2">So với mốc</td><td className="px-2 py-1">—</td><td className="px-2 py-1">−0,5% → đứng yên</td>
+              <tr><td className="px-2 py-1 text-fg2">So với mốc</td><td className="px-2 py-1">—</td><td className="px-2 py-1">−0,5% → chưa có tín hiệu</td>
                 <td className="px-2 py-1">+2% → tăng mạnh</td>
                 <td className="px-2 py-1">+1% → tăng nhẹ <span className="text-fg2">(dù giảm so với hôm qua)</span></td></tr>
             </tbody>
@@ -199,7 +199,7 @@ export function PredictionHistory({ groups, horizons, selected }: {
       </div>
 
       <p className="mt-3 text-xs text-fg2">
-        Vựa đổi ≥ 0,5% mới tính là tăng/giảm. &quot;Đứng yên&quot; đúng khi vựa giữ giá. &quot;Cứ đoán vựa giữ giá&quot; là cách đoán đơn giản
+        Vựa đổi ≥ 0,5% mới tính là tăng/giảm. &quot;Chưa có tín hiệu&quot; được chấm là đúng khi vựa giữ giá. &quot;Cứ đoán vựa giữ giá&quot; là cách đoán đơn giản
         nhất — trang chỉ có ích nếu đúng nhiều hơn cách này. Dưới {s.target} lần = chưa đủ để tin. Lần chưa báo lại thì chưa chấm.
         Ô &quot;–&quot; = chưa có lần báo giá nào có dự kiến đủ N ngày trước. <strong>Tính lại</strong> = dự kiến của những sáng trước khi bot bắt
         đầu ghi{H.logged_from ? ` (${dm(H.logged_from)})` : ""}, tính bằng giá thế giới có trước sáng hôm đó và giá vựa trong Sheet hôm nay

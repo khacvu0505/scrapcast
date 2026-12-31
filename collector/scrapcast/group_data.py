@@ -47,11 +47,13 @@ def _sign(x: float | None, floor: float) -> int | None:
 
 
 # ---- strength level of a world move vs the mốc (phase 13) ----
-LEVEL_LABELS = {"very_up": "▲▲ Tăng rất mạnh", "up": "▲ Tăng mạnh", "lean_up": "↗ Tăng nhẹ", "quiet": "→ Đứng yên",
+# "quiet" was "Đứng yên" until 31/12: it read like "the yard price will not change", but it only means the world has not
+# moved enough to say anything (user 31/12). Scoring is unchanged: it is right when the yard held its price.
+LEVEL_LABELS = {"very_up": "▲▲ Tăng rất mạnh", "up": "▲ Tăng mạnh", "lean_up": "↗ Tăng nhẹ", "quiet": "→ Chưa có tín hiệu",
                 "lean_down": "↘ Giảm nhẹ", "down": "▼ Giảm mạnh", "very_down": "▼▼ Giảm rất mạnh",
                 "unknown": "? Chưa đo được"}
 LEVEL_DIR = {"very_up": 1, "up": 1, "lean_up": 1, "quiet": 0, "lean_down": -1, "down": -1, "very_down": -1}
-LEVEL_WORD = {"very": "rất mạnh", "up": "mạnh", "down": "mạnh", "lean": "nhẹ", "quiet": "đứng yên"}
+LEVEL_WORD = {"very": "rất mạnh", "up": "mạnh", "down": "mạnh", "lean": "nhẹ", "quiet": "chưa có tín hiệu"}
 
 
 def _stats_points(points: list[list]) -> list[list]:

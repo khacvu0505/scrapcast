@@ -120,7 +120,7 @@ def test_bands_classify_each_interval():
            {"prev_day": "2026-12-09", "day": "2026-12-10", "world_pct": 0.5, "change_pct": 3.0},
            {"prev_day": "2026-12-10", "day": "2026-12-11", "world_pct": None, "change_pct": 3.0}]
     ivs.append({"prev_day": "2026-12-11", "day": "2026-12-12", "world_pct": 2.2, "change_pct": 0.0})
-    # world "?" stays unknown (never "đứng yên"); a flat yard is not "ngược chiều"
+    # world "?" stays unknown (never "chưa có tín hiệu"); a flat yard is not "ngược chiều"
     assert [b["kind"] for b in gd._bands(card("X", [("2026-12-11", 1)], intervals=ivs))] == \
         ["same", "opp", "flat", "unknown", "yard_flat"]
 
@@ -193,7 +193,7 @@ def test_one_late_session_is_named_instead_of_blaming_the_collector():      # ph
 def test_flat_world_move_has_a_flat_arrow():
     # 12-11: "Nhôm LME ↑ 0%" right after a quote looked like a rise
     o = gd.outlook(card("Nhôm", [("2026-12-11", 53)], pct=0.0, reason="không có phiên giao dịch nào ở giữa"), "Nhôm LME", 1, TODAY)
-    assert o["facts"]["world"] == "Nhôm LME → 0% từ 11/12" and o["label"] == "→ Đứng yên"
+    assert o["facts"]["world"] == "Nhôm LME → 0% từ 11/12" and o["label"] == "→ Chưa có tín hiệu"
     up = gd.outlook(card("Nhôm", [("2026-12-05", 53)], pct=0.3), "Nhôm LME", 1, TODAY)
     assert up["facts"]["world"] == "Nhôm LME ↑ 0,3% từ 05/12"
 

@@ -133,14 +133,14 @@ def group_lines(g: dict, h: str, old: str | None = None, changed: bool = False) 
             why = f"vựa đã đổi giá {_dm(since['day'])}"
         else:
             why = "thế giới đã quay lại" if pct is None else f"thế giới giờ chỉ còn {_pct(pct)}"
-        return [f"{head}{_price(g)}: về ĐỨNG YÊN{_recheck(g)}", f"   {why}"]
+        return [f"{head}{_price(g)}: HẾT TÍN HIỆU tăng/giảm{_recheck(g)}", f"   {why}"]
     if o["bucket"] == "lean":
         return [f"{head}: {'tăng' if o['dir'] > 0 else 'giảm'} nhẹ, chưa rõ{_recheck(g)}"]
-    return [f"{head}: {'đứng yên' if state == 'flat' else _unknown(g)}{_recheck(g)}"]
+    return [f"{head}: {'chưa có tín hiệu' if state == 'flat' else _unknown(g)}{_recheck(g)}"]
 
 
 def _others(groups: list[dict], h: str) -> list[str]:
-    """Groups that are not ▲/▼, same words + same day merged: '→ Bình ắc quy, Sắt: đứng yên — xem lại 19/12'."""
+    """Groups that are not ▲/▼, same words + same day merged: '→ Bình ắc quy, Sắt: chưa có tín hiệu — xem lại 19/12'."""
     merged: dict[str, list[str]] = {}
     for g in groups:
         text = group_lines(g, h)[0]

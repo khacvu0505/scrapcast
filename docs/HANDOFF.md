@@ -43,6 +43,10 @@ Bình không theo chì LME (vựa −7%, chì +1,4% từ 11/11). Chưa nhóm nà
 Đã có lịch LME + SHFE 2027 (gồm Tết 05–13/02, SHFE 公告〔2026〕302号). Quy tắc dự đoán không đổi. 216 test Python + 23 web xanh.
 Nhớ thêm lịch 2028: LME ~09/2027, SHFE ~12/2027.
 
+**Đổi chữ 12-31 (user: "đứng yên" dễ hiểu nhầm là giá vựa không đổi):** nhãn "→ Đứng yên" → **"→ Chưa có tín hiệu"**, thêm dòng "vựa vẫn có thể đổi giá";
+Telegram "đứng yên" → "chưa có tín hiệu", "về ĐỨNG YÊN" → "HẾT TÍN HIỆU tăng/giảm". Cách tính và cách chấm không đổi (vẫn đúng khi vựa giữ giá).
+Lý do có số: 39 lần trang báo "đứng yên" trước 5 ngày thì vựa chỉ giữ giá 10 lần (giảm 24, tăng 5). "Thế giới gần như đứng yên" trên biểu đồ giữ nguyên.
+
 **Sheet 12-30:** Claude thêm 7 dòng giá ngày 29/12 (dòng 103–109): Phế Liệu Sài Gòn Bình Honda **21** (25/12 là 20, +5,0%), Bình tải **20** (19, +5,3%),
 Nhớt **11,4** (17/12 là 11,2, +1,8%), Nhôm 53, Đồng mô tơ 316, Đồng phế 276 (đều không đổi); Nhôm Trường Thành **Xingfa 67** (24/12 là 68, −1,5%).
 Thêm 3 dòng Nhôm Trường Thành **báo trước** ngày 30/12 cho ngày **31/12** (dòng 110–112): Xingfa **66** (29/12 là 67, −1,5%), Đà xô **62** (24/12 là 64, −3,1%),

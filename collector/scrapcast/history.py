@@ -6,7 +6,7 @@ For the group's MAIN item (same as the group page):
     Days in data/signals.csv with the same base quote are "bot đã ghi" (logged %), the rest "tính lại";
   - each later yard quote is scored once per horizon N: the call shown on the morning exactly N days before
     it, vs the yard move from the price in force that morning (the call's base) to the quote.
-    No fallback: a morning before the first quote -> status "none". "Đứng yên" is right when the yard held;
+    No fallback: a morning before the first quote -> status "none". "Chưa có tín hiệu" is right when the yard held;
   - the "vựa giữ giá" guess is counted on the same quotes (hold);
   - while the yard has not quoted again: which call a quote TOMORROW would be scored on, the world since that
     morning (a hint, never scored), and when today's call gets scored.
@@ -120,7 +120,7 @@ def _hint(call: dict, after: float | None) -> dict:
     if w == 0:
         tone, txt = "flat", "gần như đi ngang"
     elif d == 0:
-        tone, txt = "moved", "đã đổi, dù dự kiến là đứng yên"
+        tone, txt = "moved", "đã đổi, dù sáng đó chưa có tín hiệu"
     else:
         tone, txt = ("same", "đang đi cùng hướng dự kiến") if w == d else ("opp", "đang đi ngược hướng dự kiến")
     return {"pct": after, "tone": tone, "text": f"thế giới từ sáng {dm(call['day'])} đến nay {signed(after)} → {txt}."}
