@@ -1,6 +1,6 @@
 # Bằng chứng: giá vựa có đi theo giá thế giới không?
 
-Cập nhật: 2026-12-31 15:48 (giờ VN). Chỉ dùng giá thế giới có TRƯỚC ngày vựa báo giá.
+Cập nhật: 2026-12-31 16:13 (giờ VN). Chỉ dùng giá thế giới có TRƯỚC ngày vựa báo giá.
 Vựa đổi < 0.5% coi như không đổi; thế giới phải đổi ≥ 1% mới tính là cùng chiều.
 `?` = chưa có dữ liệu thế giới cho khoảng này (không đoán). "Trễ" = số ngày từ lúc thế giới đổi ≥ ngưỡng đến lúc vựa đổi giá, chỉ tính khi khớp chiều.
 Lưu ý: hai lần đổi giá sát nhau có thể dùng chung cửa sổ 14 ngày (một biến động thế giới bị đếm nhiều lần), nên tỉ lệ "14 ngày" dễ trông tốt hơn thực tế.
@@ -165,12 +165,12 @@ Lưu ý: hai lần đổi giá sát nhau có thể dùng chung cửa sổ 14 ng�
 
 ## Bình Honda
 
-- Theo dõi: `LME_PB_3M` · 13 ngày có giá · ▓▓▓▓▓▓▓▓▓░░░░░░░░░░░░░░░░ 9/25 lần đổi giá (chưa đủ dữ liệu)
-- Cùng chiều thế giới khi vựa đổi giá (từ lần báo giá trước): 3/9 (33%)
-- Cùng chiều trong 14 ngày trước khi vựa đổi giá: 3/9 (33%)
-- Theo từng nguồn: LME_PB_3M 3/9 (33%)
-- Độ trễ (ngày): trung vị 2, từ 1 đến 10
-- Quy tắc ±2% đoán đúng: 4/12 (33%) · mốc "giá không đổi": 3/12 (25%)
+- Theo dõi: `LME_PB_3M` · 13 ngày có giá · ▓▓▓▓▓▓▓▓░░░░░░░░░░░░░░░░░ 8/25 lần đổi giá (chưa đủ dữ liệu)
+- Cùng chiều thế giới khi vựa đổi giá (từ lần báo giá trước): 3/8 (38%)
+- Cùng chiều trong 14 ngày trước khi vựa đổi giá: 2/8 (25%)
+- Theo từng nguồn: LME_PB_3M 3/8 (38%)
+- Độ trễ (ngày): trung vị 1.5, từ 1 đến 2
+- Quy tắc ±2% đoán đúng: 5/12 (42%) · mốc "giá không đổi": 4/12 (33%)
 - Giá vựa / giá thế giới (VND): 44% (lệch ±2%, n=13)
 
 | Từ | Đến | Giá vựa | Đổi | Thế giới | Đối chiếu | Khớp | TG 14 ngày | Khớp 14n | Trễ |
@@ -183,8 +183,8 @@ Lưu ý: hai lần đổi giá sát nhau có thể dùng chung cửa sổ 14 ng�
 | 2026-12-10 | 2026-12-11 | 22 → 21.7 | ↓ -1.4% | +1.3% | - | ✘ | +3.0% | ✘ | - |
 | 2026-12-11 | 2026-12-12 | 21.7 → 21.5 | ↓ -0.9% | -1.1% | - | ✔ | +1.7% | ✘ | - |
 | 2026-12-12 | 2026-12-14 | 21.5 → 21.5 | → +0.0% | +0.0% | - | - | - | - | - |
-| 2026-12-14 | 2026-12-21 | 21.5 → 21 | ↓ -2.3% | -0.7% | - | ✘ | -0.9% | ✘ | - |
-| 2026-12-21 | 2026-12-25 | 21 → 20 | ↓ -4.8% | +0.6% | - | ✘ | -1.3% | ✔ | 10 |
+| 2026-12-14 | 2026-12-21 | 21.5 → 20 | ↓ -7.0% | -0.7% | - | ✘ | -0.9% | ✘ | - |
+| 2026-12-21 | 2026-12-25 | 20 → 20 | → +0.0% | +0.6% | - | - | - | - | - |
 | 2026-12-25 | 2026-12-29 | 20 → 21 | ↑ +5.0% | +0.0% | - | ✘ | +0.4% | ✘ | - |
 | 2026-12-29 | 2026-12-31 | 21 → 21 | → +0.0% | -0.3% | - | - | - | - | - |
 
