@@ -1934,3 +1934,10 @@ run_at,source,status,rows,detail
 2027-01-01T03:51:16+00:00,yahoo:HG=F,OK,22,added=0 changed=0
 2027-01-01T03:51:16+00:00,yahoo:ALI=F,OK,22,added=0 changed=0
 2027-01-01T03:51:16+00:00,yahoo:BZ=F,OK,22,added=0 changed=0
+2027-01-01T07:36:11+00:00,westmetall:CU,FAILED,0,parsed 0 rows (layout change?)
+2027-01-01T07:36:11+00:00,westmetall:AL,FAILED,0,parsed 0 rows (layout change?)
+2027-01-01T07:36:11+00:00,westmetall:PB,FAILED,0,parsed 0 rows (layout change?)
+2027-01-01T07:36:11+00:00,fred:brent,OK,251,added=0 changed=0
+2027-01-01T07:36:11+00:00,yahoo:HG=F,OK,22,added=1 changed=0
+2027-01-01T07:36:12+00:00,yahoo:ALI=F,OK,22,added=1 changed=0
+2027-01-01T07:36:12+00:00,yahoo:BZ=F,OK,22,added=1 changed=0
