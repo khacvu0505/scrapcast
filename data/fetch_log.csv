@@ -1958,3 +1958,11 @@ run_at,source,status,rows,detail
 2027-01-02T03:32:23+00:00,yahoo:ALI=F,OK,22,added=0 changed=0
 2027-01-02T03:32:23+00:00,yahoo:BZ=F,OK,22,added=0 changed=0
 2027-01-02T03:32:25+00:00,shfe:2027-01-01,NO_TRADING,0,HTTP 404
+2027-01-02T07:01:38+00:00,westmetall:CU,FAILED,0,parsed 0 rows (layout change?)
+2027-01-02T07:01:39+00:00,westmetall:AL,FAILED,0,parsed 0 rows (layout change?)
+2027-01-02T07:01:40+00:00,westmetall:PB,FAILED,0,parsed 0 rows (layout change?)
+2027-01-02T07:01:41+00:00,fred:brent,OK,251,added=0 changed=0
+2027-01-02T07:01:41+00:00,yahoo:HG=F,OK,22,added=0 changed=0
+2027-01-02T07:01:41+00:00,yahoo:ALI=F,OK,22,added=0 changed=0
+2027-01-02T07:01:41+00:00,yahoo:BZ=F,OK,22,added=0 changed=0
+2027-01-02T07:01:43+00:00,shfe:2027-01-01,NO_TRADING,0,HTTP 404
